@@ -124,6 +124,21 @@ def _adjust_pvalues(values: Any, method: str) -> Any:
     return adjusted
 
 
+def _popup_html(row: Any, value_col: str) -> str:
+    """Pop-up text for one observation: identity, score and its local spatial result."""
+    import html
+
+    lines = []
+    if "capture_id" in row and row["capture_id"] == row["capture_id"]:
+        lines.append(f"<b>{html.escape(str(row['capture_id']))}</b>")
+    lines.append(f"{html.escape(value_col)} = {row[value_col]:.2f}")
+    if "lisa_label" in row and isinstance(row["lisa_label"], str):
+        lines.append(f"LISA quadrant: {html.escape(row['lisa_label'])}")
+    if "lisa_p_adj" in row and row["lisa_p_adj"] == row["lisa_p_adj"]:
+        lines.append(f"FDR-adjusted p = {float(row['lisa_p_adj']):.3f}")
+    return "<br>".join(lines)
+
+
 def make_map(
     gdf: Any,
     value_col: str,
@@ -176,7 +191,7 @@ def make_map(
             fill=True,
             fill_color=cmap(r[value_col]),
             fill_opacity=0.7,
-            popup=f"{value_col}={r[value_col]:.2f}",
+            popup=folium.Popup(_popup_html(r, value_col), max_width=320),
         ).add_to(pts)
     pts.add_to(m)
 
