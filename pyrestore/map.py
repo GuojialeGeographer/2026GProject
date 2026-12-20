@@ -132,10 +132,12 @@ def _popup_html(row: Any, value_col: str) -> str:
     if "capture_id" in row and row["capture_id"] == row["capture_id"]:
         lines.append(f"<b>{html.escape(str(row['capture_id']))}</b>")
     lines.append(f"{html.escape(value_col)} = {row[value_col]:.2f}")
-    if "lisa_label" in row and isinstance(row["lisa_label"], str):
-        lines.append(f"LISA quadrant: {html.escape(row['lisa_label'])}")
+    if "lisa_q" in row and row["lisa_q"] in _LISA_LABELS:
+        lines.append(f"LISA quadrant: {_LISA_LABELS[row['lisa_q']]}")
     if "lisa_p_adj" in row and row["lisa_p_adj"] == row["lisa_p_adj"]:
         lines.append(f"FDR-adjusted p = {float(row['lisa_p_adj']):.3f}")
+    if "lisa_label" in row and isinstance(row["lisa_label"], str):
+        lines.append(f"Screening result: {html.escape(row['lisa_label'])}")
     return "<br>".join(lines)
 
 

@@ -22,7 +22,8 @@ def test_popup_shows_capture_score_and_lisa_result(tmp_path):
         {
             "capture_id": ["sz-001"],
             "score": [0.4567],
-            "lisa_label": ["Low-Low"],
+            "lisa_q": [3],
+            "lisa_label": ["Not significant"],
             "lisa_p_adj": [0.2325],
             "candidate_low_cluster": [False],
         },
@@ -35,3 +36,4 @@ def test_popup_shows_capture_score_and_lisa_result(tmp_path):
     assert "score = 0.46" in html
     assert "LISA quadrant: Low-Low" in html
     assert "FDR-adjusted p = 0.233" in html
+    assert "Screening result: Not significant" in html
