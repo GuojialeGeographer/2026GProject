@@ -1,11 +1,21 @@
-"""Create the submission map with QGIS/PyQGIS as the cartographic engine."""
+"""Create the submission map (report Figure 7) with QGIS/PyQGIS as the cartographic engine.
+
+Run it with the Python interpreter that ships with QGIS, for example on macOS:
+
+    /Applications/QGIS-LTR.app/Contents/MacOS/bin/python3 scripts/build_qgis_submission_map.py
+
+Set ``QGIS_PREFIX_PATH`` when QGIS is installed elsewhere. The layout keeps the two maps, one
+legend, a kilometre scale bar and a north arrow; statistics stay in the figure caption.
+"""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from qgis.core import (
     QgsApplication,
+    QgsBasicNumericFormat,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFillSymbol,
@@ -14,15 +24,18 @@ from qgis.core import (
     QgsLayoutItemLabel,
     QgsLayoutItemLegend,
     QgsLayoutItemMap,
+    QgsLayoutItemPicture,
     QgsLayoutItemScaleBar,
     QgsLayoutPoint,
     QgsLayoutSize,
+    QgsLegendRenderer,
     QgsLegendStyle,
     QgsMarkerSymbol,
     QgsPrintLayout,
     QgsProject,
     QgsRectangle,
     QgsRendererRange,
+    QgsScaleBarSettings,
     QgsUnitTypes,
     QgsVectorLayer,
 )
@@ -31,7 +44,7 @@ from qgis.PyQt.QtGui import QColor, QFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "submission" / "assets" / "maps"
-QGIS_PREFIX = "/Applications/QGIS-LTR.app/Contents/MacOS"
+QGIS_PREFIX = os.environ.get("QGIS_PREFIX_PATH", "/Applications/QGIS-LTR.app/Contents/MacOS")
 BOUNDARY_PATH = ROOT / "assets" / "boundaries" / "shenzhen_districts.gpkg"
 PRS_PATH = ROOT / "outputs" / "submission" / "restorative_quality_prs11" / "spatial_screening.gpkg"
 SIXDIM_PATH = ROOT / "outputs" / "submission" / "urban_perception_sixdim" / "spatial_screening.gpkg"
@@ -184,6 +197,10 @@ def main() -> int:
         for child in list(legend_root.children()):
             if child.name() != prs.name():
                 legend_root.removeChildNode(child)
+        # One heading only: the legend title. The layer name itself is hidden.
+        for child in legend_root.children():
+            QgsLegendRenderer.setNodeLegendStyle(child, QgsLegendStyle.Hidden)
+        legend.refresh()
         legend.setStyleFont(QgsLegendStyle.Title, QFont("Arial", 9, QFont.Bold))
         legend.setStyleFont(QgsLegendStyle.SymbolLabel, QFont("Arial", 8))
         legend.setFrameEnabled(False)
@@ -194,15 +211,33 @@ def main() -> int:
         scale = QgsLayoutItemScaleBar(layout)
         scale.setStyle("Single Box")
         scale.setLinkedMap(right_map)
+        # applyDefaultSize() resets units and segment length, so it must run first; the explicit
+        # settings below then give a 0 / 7.5 / 15 km bar instead of metres.
+        scale.applyDefaultSize()
         scale.setUnits(QgsUnitTypes.DistanceKilometers)
+        scale.setSegmentSizeMode(QgsScaleBarSettings.SegmentSizeFixed)
         scale.setNumberOfSegments(2)
         scale.setNumberOfSegmentsLeft(0)
-        scale.setUnitsPerSegment(5)
+        scale.setUnitsPerSegment(7.5)  # in scale-bar units: 0 / 7.5 / 15 km
         scale.setUnitLabel("km")
+        label_format = QgsBasicNumericFormat()
+        label_format.setShowThousandsSeparator(False)
+        label_format.setDecimalSeparator(".")
+        label_format.setNumberDecimalPlaces(1)
+        label_format.setShowTrailingZeros(False)
+        scale.setNumericFormat(label_format)
         scale.setFont(QFont("Arial", 8))
-        scale.applyDefaultSize()
+        scale.update()
         scale.attemptMove(QgsLayoutPoint(160, 160, QgsUnitTypes.LayoutMillimeters))
         layout.addLayoutItem(scale)
+
+        north = QgsLayoutItemPicture(layout)
+        north.setPicturePath(":/images/north_arrows/layout_default_north_arrow.svg")
+        north.setLinkedMap(right_map)
+        north.setNorthMode(QgsLayoutItemPicture.GridNorth)
+        north.attemptMove(QgsLayoutPoint(274, 133, QgsUnitTypes.LayoutMillimeters))
+        north.attemptResize(QgsLayoutSize(10, 16, QgsUnitTypes.LayoutMillimeters))
+        layout.addLayoutItem(north)
 
         project.layoutManager().addLayout(layout)
         OUT.mkdir(parents=True, exist_ok=True)
