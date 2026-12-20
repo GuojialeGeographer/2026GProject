@@ -1,4 +1,12 @@
-"""Generate the frozen, publication-ready validation figures for the submission."""
+"""Generate the publication-ready validation figures (report Figures 8 and 9).
+
+The figures read two validation runs: the PRS-11 replay and the six-dimension replay. By default
+they come from the frozen submission outputs (``outputs/submission/``); when that directory is
+absent, as in a fresh clone, the script falls back to the outputs written by notebooks 02 and 03,
+which contain the same validation results. Run the two notebooks first in that case.
+
+    uv run python scripts/plot_submission_results.py
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -17,13 +25,19 @@ from plot_utils import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUTS = ROOT / "outputs" / "submission"
+FROZEN = ROOT / "outputs" / "submission"
+if (FROZEN / "restorative_quality_prs11" / "validation_report.csv").exists():
+    PRS_DIR = FROZEN / "restorative_quality_prs11"
+    SIXDIM_DIR = FROZEN / "urban_perception_sixdim"
+else:  # fresh clone: outputs of notebooks 02 and 03
+    PRS_DIR = ROOT / "outputs" / "shenzhen_prs11"
+    SIXDIM_DIR = ROOT / "outputs" / "notebook" / "urban_perception_sixdim"
 FIGURES = ROOT / "submission" / "assets" / "figures"
 SIXDIM_NAMES = ["Safe", "Lively", "Beautiful", "Wealthy", "Boring", "Depressing"]
 
 
 def _sixdim_validation() -> pd.DataFrame:
-    return pd.read_csv(OUTPUTS / "urban_perception_sixdim" / "validation_report.csv")
+    return pd.read_csv(SIXDIM_DIR / "validation_report.csv")
 
 
 def plot_sixdim_agreement() -> None:
@@ -58,7 +72,9 @@ def plot_sixdim_agreement() -> None:
         ax.text(value + 0.018, yi - 0.11, f"{value:.2f}", va="center", fontsize=8)
     ax.set_yticks(y, validation["dimension"])
     ax.invert_yaxis()
-    ax.set_xlim(0, 0.65)
+    # Lively is negative; the axis starts below zero so every point and interval is visible.
+    ax.set_xlim(-0.2, 0.68)
+    ax.axvline(0, color=GREY, linestyle="--", linewidth=0.8, zorder=1)
     ax.set_xlabel("Agreement with normalized human ratings")
     ax.xaxis.grid(True, color=LIGHT_GREY, linewidth=0.7)
     ax.set_axisbelow(True)
@@ -68,7 +84,7 @@ def plot_sixdim_agreement() -> None:
 
 
 def plot_sixdim_calibration() -> None:
-    indicators = pd.read_csv(OUTPUTS / "urban_perception_sixdim" / "indicators.csv")
+    indicators = pd.read_csv(SIXDIM_DIR / "indicators.csv")
     reference = pd.read_csv(ROOT / "data" / "shenzhen_sixdim" / "reference.csv")
     merged = indicators.merge(reference, on="capture_id", validate="one_to_one")
     validation = _sixdim_validation().set_index("target")
@@ -128,12 +144,12 @@ def plot_sixdim_calibration() -> None:
             }
         )
     pd.DataFrame(summary_rows).to_csv(
-        OUTPUTS / "urban_perception_sixdim" / "calibration_report.csv", index=False
+        SIXDIM_DIR / "calibration_report.csv", index=False
     )
 
 
 def plot_cross_task_agreement() -> None:
-    prs = pd.read_csv(OUTPUTS / "restorative_quality_prs11" / "validation_report.csv")
+    prs = pd.read_csv(PRS_DIR / "validation_report.csv")
     sixdim = _sixdim_validation()
     prs_labels = {
         "vlm_being_away": "Being-away",
@@ -180,7 +196,9 @@ def plot_cross_task_agreement() -> None:
         )
     ax.set_yticks(y, data["label"])
     ax.invert_yaxis()
-    ax.set_xlim(0, 0.72)
+    # Lively is negative (r = -0.05); keep the full interval and mark zero.
+    ax.set_xlim(-0.2, 0.72)
+    ax.axvline(0, color=GREY, linestyle="--", linewidth=0.8, zorder=1)
     ax.set_xlabel("Pearson correlation with human reference (95% CI)")
     ax.xaxis.grid(True, color=LIGHT_GREY, linewidth=0.7)
     ax.set_axisbelow(True)
@@ -193,7 +211,7 @@ def main() -> int:
     plot_sixdim_agreement()
     plot_sixdim_calibration()
     plot_cross_task_agreement()
-    print(f"submission figures written to {FIGURES}")
+    print(f"figures written to {FIGURES} (inputs: {PRS_DIR.relative_to(ROOT)}, {SIXDIM_DIR.relative_to(ROOT)})")
     return 0
 
 
