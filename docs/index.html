@@ -48,7 +48,9 @@ restorative quality assessment from street-view imagery</em> · Source code:
 
 <h2>Interactive map</h2>
 <p><a href="figures/screening_map.html">screening_map.html</a> — PRS-11 four-dimension mean at 465 locations on a
-fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant and FDR-adjusted pseudo-p.</p>
+fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant and FDR-adjusted pseudo-p.
+The map needs an internet connection: the base map (© OpenStreetMap contributors) and the Leaflet library are
+loaded online.</p>
 
 <h2>Key results</h2>
 <h3>PRS-11 agreement with human ratings</h3>
@@ -106,7 +108,7 @@ fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant
       <td>0.337</td>
       <td>[0.254, 0.415]</td>
       <td>0.341</td>
-      <td>0.106</td>
+      <td>0.107</td>
       <td>-0.022</td>
       <td>465</td>
     </tr>
@@ -258,7 +260,16 @@ table can be passed straight to scikit-learn; it is not a new perception model.<
     </tr>
   </tbody>
 </table>
-<p>CSV files and a Markdown summary: <a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/docs/results/RESULTS.md">docs/results/</a>.</p>
+<p>Every table above is read from these CSV files (summary: <a href="results/RESULTS.md">RESULTS.md</a>):</p>
+<ul>
+<li><a href="results/prs11_validation_report.csv">prs11_validation_report.csv</a> — PRS-11 agreement and calibration (one row per target)</li>
+<li><a href="results/prs11_ml_benchmark.csv">prs11_ml_benchmark.csv</a> — Spatial-block ridge benchmark</li>
+<li><a href="results/prs11_spatial_stats.csv">prs11_spatial_stats.csv</a> — PRS-11 global Moran&#x27;s I and local screening counts</li>
+<li><a href="results/prs11_quality_report.csv">prs11_quality_report.csv</a> — Input, coordinate and analyzer coverage counts</li>
+<li><a href="results/prs11_provenance.csv">prs11_provenance.csv</a> — Task, model, prompt, request and execution metadata</li>
+<li><a href="results/sixdim_validation_report.csv">sixdim_validation_report.csv</a> — Six-dimension agreement and calibration</li>
+<li><a href="results/sixdim_spatial_stats.csv">sixdim_spatial_stats.csv</a> — Six-dimension Beautiful: global Moran&#x27;s I and local screening counts</li>
+</ul>
 
 <h2>Figures</h2>
 <div class="grid">
@@ -288,6 +299,7 @@ from <code>notebooks/</code>.</li>
 <h2>Data note</h2>
 <p class="note">The human reference ratings for Shenzhen are public (Ma and Kwan, <em>Scientific Reports</em>, 2026).
 The street-view images were supplied by the dataset authors and are not redistributed; the repository ships the
-derived numeric tables, so every number on this page can be recomputed without the images.</p>
+derived numeric tables, so every number on this page can be recomputed without the images. Redistribution
+permission for the derived tables has not yet been confirmed by the dataset authors.</p>
 </body>
 </html>

@@ -11,7 +11,7 @@ and 03 (and, for the six-dimension spatial statistics, by the frozen submission 
 | Coherence | 0.108 | [0.017, 0.197] | 0.125 | 0.214 | +0.147 | 465 |
 | Scope | 0.372 | [0.291, 0.448] | 0.360 | 0.168 | +0.076 | 465 |
 | Fascination | 0.162 | [0.072, 0.249] | 0.179 | 0.215 | -0.144 | 465 |
-| Four-dimension mean | 0.337 | [0.254, 0.415] | 0.341 | 0.106 | -0.022 | 465 |
+| Four-dimension mean | 0.337 | [0.254, 0.415] | 0.341 | 0.107 | -0.022 | 465 |
 
 ## Table B. Spatial-block ridge benchmark (five longitude blocks, leave-one-block-out)
 
@@ -43,6 +43,12 @@ not a new perception model.
 | PRS-11 four-dimension mean | 465 | 8 | 0.098 | 0.001 | 18 | 0 |
 | Six-dimension Beautiful | 465 | 8 | 0.182 | 0.001 | 26 | 0 |
 
-Files: `prs11_validation_report.csv`, `prs11_ml_benchmark.csv`, `prs11_spatial_stats.csv`,
-`prs11_quality_report.csv`, `prs11_provenance.csv`, `sixdim_validation_report.csv`,
-`sixdim_spatial_stats.csv`.
+Files:
+
+- [`prs11_validation_report.csv`](prs11_validation_report.csv): PRS-11 agreement and calibration (one row per target)
+- [`prs11_ml_benchmark.csv`](prs11_ml_benchmark.csv): Spatial-block ridge benchmark
+- [`prs11_spatial_stats.csv`](prs11_spatial_stats.csv): PRS-11 global Moran's I and local screening counts
+- [`prs11_quality_report.csv`](prs11_quality_report.csv): Input, coordinate and analyzer coverage counts
+- [`prs11_provenance.csv`](prs11_provenance.csv): Task, model, prompt, request and execution metadata
+- [`sixdim_validation_report.csv`](sixdim_validation_report.csv): Six-dimension agreement and calibration
+- [`sixdim_spatial_stats.csv`](sixdim_spatial_stats.csv): Six-dimension Beautiful: global Moran's I and local screening counts
