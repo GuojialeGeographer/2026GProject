@@ -20,16 +20,16 @@ from pathlib import Path
 import pandas as pd
 
 REQUIRED_COLUMNS = ["site_id", "capture_id", "image_path", "lon", "lat"]
-LEGACY_ID_COLUMNS = ["image", "image_path", "lon", "lat"]
+FOUR_COLUMN_ID_COLUMNS = ["image", "image_path", "lon", "lat"]
 OPTIONAL_COLUMNS = ["captured_at", "heading", "camera", "source", "licence"]
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 
 
-def _adapt_legacy(table: pd.DataFrame) -> pd.DataFrame:
-    """Map the legacy four-column manifest (image, image_path, lon, lat) onto the current contract."""
+def _adapt_four_column(table: pd.DataFrame) -> pd.DataFrame:
+    """Map a four-column manifest (image, image_path, lon, lat) onto the current contract."""
     if "site_id" in table.columns:
         return table
-    missing = [column for column in LEGACY_ID_COLUMNS if column not in table.columns]
+    missing = [column for column in FOUR_COLUMN_ID_COLUMNS if column not in table.columns]
     if missing:
         return table  # let load_manifest report the missing required columns in full
     table = table.copy()
@@ -60,7 +60,7 @@ def load_manifest(
         table = pd.read_csv(manifest_path)
         base_dir = manifest_path.parent
 
-    table = _adapt_legacy(table)
+    table = _adapt_four_column(table)
     missing = [column for column in REQUIRED_COLUMNS if column not in table.columns]
     if missing:
         raise ValueError(

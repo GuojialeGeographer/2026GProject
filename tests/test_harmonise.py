@@ -25,7 +25,7 @@ def _vlm_table(manifest):
     )
 
 
-def test_legacy_image_column_alias_for_precomputed_tables(manifest):
+def test_image_column_alias_for_precomputed_tables(manifest):
     """PyRestore-derived tables are keyed by `image`; they must join without preprocessing."""
     cv = _cv_table(manifest).rename(columns={"capture_id": "image"})
     vlm = _vlm_table(manifest).rename(columns={"capture_id": "image"})

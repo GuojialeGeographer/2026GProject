@@ -21,9 +21,9 @@ def test_load_valid_manifest_adds_optional_columns(manifest):
         assert column in table.columns
 
 
-def test_legacy_four_column_manifest_is_adapted(manifest):
-    legacy = manifest.rename(columns={"capture_id": "image"}).drop(columns=["site_id"])
-    table = load_manifest(legacy, check_files=False)
+def test_four_column_manifest_is_adapted(manifest):
+    four_column = manifest.rename(columns={"capture_id": "image"}).drop(columns=["site_id"])
+    table = load_manifest(four_column, check_files=False)
     assert "site_id" in table.columns and "capture_id" in table.columns
     assert (table["capture_id"] == table["site_id"]).all()
     assert set(table["capture_id"]) == set(manifest["capture_id"])
