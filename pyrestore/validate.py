@@ -22,8 +22,11 @@ def validate_continuous(
     """Compare predicted scores against reference values for declared column pairs.
 
     ``mapping`` is ``{predicted_column: reference_column}``. Returns one tidy row per pair with
-    Pearson r, Spearman rho and n. Column pairs missing from either table are reported with
-    NaN metrics and n=0 instead of raising, so partially available references stay usable.
+    Pearson r (p-value and 95% CI), Spearman rho and n. Because correlation does not test
+    calibration, each row also carries the predicted and reference mean, standard deviation and
+    range, the number of distinct predicted values, the mean absolute error and the mean bias
+    (predicted minus reference). Column pairs missing from either table are reported with NaN
+    metrics and n=0 instead of raising, so partially available references stay usable.
     """
     if id_col not in pred.columns or id_col not in reference.columns:
         raise KeyError(f"Both prediction and reference tables must contain {id_col!r}")
@@ -51,6 +54,7 @@ def validate_continuous(
                     "spearman_p": float("nan"),
                     "n": 0,
                     "n_overlap": int(len(merged)),
+                    **_calibration(None, None),
                     "status": "missing_column",
                 }
             )
@@ -103,10 +107,58 @@ def validate_continuous(
                 "spearman_p": spearman_p,
                 "n": n,
                 "n_overlap": int(len(merged)),
+                **_calibration(p[valid], r[valid]),
                 "status": status,
             }
         )
     return pd.DataFrame(rows)
+
+
+_CALIBRATION_KEYS = (
+    "predicted_mean",
+    "reference_mean",
+    "predicted_sd",
+    "reference_sd",
+    "predicted_min",
+    "predicted_max",
+    "reference_min",
+    "reference_max",
+    "predicted_unique_values",
+    "mae",
+    "mean_bias",
+)
+
+
+def _calibration(predicted: pd.Series | None, reference: pd.Series | None) -> dict[str, float]:
+    """Scale-level agreement for one target: location, spread, range, resolution and error.
+
+    ``mean_bias`` is predicted minus reference, so a positive value means the model scores
+    higher than the human reference on average. Empty inputs give NaN (and 0 unique values).
+    """
+    if predicted is None or reference is None or len(predicted) == 0:
+        values: dict[str, float] = dict.fromkeys(_CALIBRATION_KEYS, float("nan"))
+        values["predicted_unique_values"] = 0
+        return values
+    predicted = predicted.astype(float)
+    reference = reference.astype(float)
+    difference = predicted - reference
+
+    def _r(value: float) -> float:
+        return round(float(value), 4) if value == value else float("nan")
+
+    return {
+        "predicted_mean": _r(predicted.mean()),
+        "reference_mean": _r(reference.mean()),
+        "predicted_sd": _r(predicted.std()),
+        "reference_sd": _r(reference.std()),
+        "predicted_min": _r(predicted.min()),
+        "predicted_max": _r(predicted.max()),
+        "reference_min": _r(reference.min()),
+        "reference_max": _r(reference.max()),
+        "predicted_unique_values": int(predicted.nunique()),
+        "mae": _r(difference.abs().mean()),
+        "mean_bias": _r(difference.mean()),
+    }
 
 
 def validate_classification(
