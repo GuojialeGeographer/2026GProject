@@ -344,3 +344,78 @@ def test_successful_rerun_removes_stale_managed_map(
     )
     assert not (output / "screening_map.html").exists()
     assert Path(second["paths"]["run_manifest"]).exists()
+
+
+def _precomputed_tables(n: int = 12):
+    reference_values = [0.1 + 0.05 * i for i in range(n)]
+    ref = pd.DataFrame(
+        {
+            "capture_id": [f"g{i}" for i in range(n)],
+            "Being-away": reference_values,
+            "Coherence": [0.2 + 0.03 * i for i in range(n)],
+            "Scope": [0.3 + 0.02 * i for i in range(n)],
+            "Fascination": [0.4 + 0.01 * i for i in range(n)],
+            "Average": reference_values,
+        }
+    )
+    vlm = pd.DataFrame(
+        {
+            "capture_id": [f"g{i}" for i in range(n)],
+            "vlm_being_away": reference_values,
+            "vlm_coherence": [0.2 + 0.03 * i for i in range(n)],
+            "vlm_scope": [0.3 + 0.02 * i for i in range(n)],
+            "vlm_fascination": [0.4 + 0.01 * i for i in range(n)],
+            "vlm_status": "ok",
+            "vlm_error": "",
+            "vlm_model": "recorded-model",
+            "prompt_hash": "recorded-hash",
+        }
+    )
+    vlm["vlm_restorative_average"] = vlm[
+        ["vlm_being_away", "vlm_coherence", "vlm_scope", "vlm_fascination"]
+    ].mean(axis=1)
+    cv = pd.DataFrame(
+        [{"capture_id": f"g{i}", "GVI": 0.3, "SVF": 0.2, "cv_status": "ok", "cv_error": ""} for i in range(n)]
+    )
+    return cv, vlm, ref
+
+
+def test_precomputed_tables_reject_empty_status(tmp_path, offline_cfg, prs11_task_file):
+    manifest = _grid_manifest(tmp_path)
+    cv, vlm, _ = _precomputed_tables()
+    blank_vlm = vlm.copy()
+    blank_vlm.loc[1, "vlm_status"] = None
+    with pytest.raises(ValueError, match="empty 'vlm_status'"):
+        run_task(manifest, prs11_task_file, offline_cfg, cv_features=cv, vlm_scores=blank_vlm,
+                 make_map=False, out_dir=tmp_path / "blank-vlm")
+    blank_cv = cv.copy()
+    blank_cv.loc[0, "cv_status"] = " "
+    with pytest.raises(ValueError, match="empty 'cv_status'"):
+        run_task(manifest, prs11_task_file, offline_cfg, cv_features=blank_cv, vlm_scores=vlm,
+                 make_map=False, out_dir=tmp_path / "blank-cv")
+
+
+def test_failed_records_never_enter_validation_and_counts_agree(tmp_path, offline_cfg, prs11_task_file):
+    """An error row keeps its record but its stale scores are not validated or counted as ok."""
+    manifest = _grid_manifest(tmp_path)
+    cv, vlm, ref = _precomputed_tables()
+    vlm.loc[0, "vlm_status"] = "error"          # stale scores remain in the table
+    vlm.loc[0, "vlm_error"] = "timeout"
+    cv.loc[0, "capture_id"] = "not-in-manifest"  # CV row that cannot join any capture
+    result = run_task(
+        manifest, prs11_task_file, offline_cfg,
+        cv_features=cv, vlm_scores=vlm, reference=ref, make_map=False,
+        out_dir=tmp_path / "anomalies",
+    )
+    table = result["indicators"]
+    failed = table[table["capture_id"] == "g0"].iloc[0]
+    assert failed["vlm_status"] == "error" and pd.isna(failed["vlm_being_away"])
+    assert pd.isna(failed["vlm_restorative_average"])
+    report = result["validation"]
+    assert (report.loc[report["status"] == "validated", "n"] == 11).all()
+
+    quality = result["quality"].iloc[0]
+    provenance = result["provenance"].iloc[0]
+    assert quality["n_vlm_success"] == provenance["n_vlm_success"] == 11
+    assert quality["n_cv_success"] == provenance["n_cv_success"] == 11
+    assert provenance["cv_model"] == "precomputed (source table)"

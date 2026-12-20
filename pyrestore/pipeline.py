@@ -104,6 +104,20 @@ def _id_alias(table: pd.DataFrame, id_col: str, what: str) -> pd.DataFrame:
     return out
 
 
+def _require_status_values(table: pd.DataFrame, column: str, what: str) -> None:
+    """Every analyzer row must state ``ok`` or ``error``; an empty status is not a success."""
+    status = table[column]
+    blank = status.isna() | status.astype(str).str.strip().eq("")
+    if blank.any():
+        raise ValueError(
+            f"{what} has {int(blank.sum())} row(s) with an empty {column!r}; "
+            "every record must be marked 'ok' or 'error'."
+        )
+    invalid_status = sorted(set(status.astype(str)) - {"ok", "error"})
+    if invalid_status:
+        raise ValueError(f"{what} has invalid {column} values: {invalid_status}")
+
+
 def _validate_precomputed_cv(table: pd.DataFrame) -> pd.DataFrame:
     """Validate the common CV table contract before it can enter harmonisation."""
     out = _id_alias(table, "capture_id", "Precomputed CV features")
@@ -111,9 +125,7 @@ def _validate_precomputed_cv(table: pd.DataFrame) -> pd.DataFrame:
     missing = sorted(required - set(out.columns))
     if missing:
         raise ValueError(f"Precomputed CV features is missing contract columns: {missing}")
-    invalid_status = sorted(set(out["cv_status"].dropna().astype(str)) - {"ok", "error"})
-    if invalid_status:
-        raise ValueError(f"Precomputed CV features has invalid cv_status values: {invalid_status}")
+    _require_status_values(out, "cv_status", "Precomputed CV features")
     feature_cols = [
         column
         for column in out.columns
@@ -165,9 +177,7 @@ def _validate_precomputed_vlm(
         raise ValueError(
             f"Precomputed VLM scores is missing contract columns: {missing_metadata}"
         )
-    invalid_status = sorted(set(out["vlm_status"].dropna().astype(str)) - {"ok", "error"})
-    if invalid_status:
-        raise ValueError(f"Precomputed VLM scores has invalid vlm_status values: {invalid_status}")
+    _require_status_values(out, "vlm_status", "Precomputed VLM scores")
     for column in ("vlm_model", "prompt_hash"):
         if out[column].isna().any() or out[column].astype(str).str.strip().eq("").any():
             raise ValueError(f"Precomputed VLM scores contains missing {column!r} values.")
@@ -187,6 +197,17 @@ def _validate_precomputed_vlm(
         raise ValueError(
             f"Precomputed VLM scores is missing task output columns: {missing_outputs}"
         )
+
+    # A failed record keeps its row (and its error text) but no task values: scores left over
+    # from an earlier attempt must not reach validation, spatial screening or the map.
+    failed = ~out["vlm_status"].eq("ok")
+    if failed.any():
+        derived_columns = {f"vlm_{name}" for name in task.get("derived_fields") or {}}
+        stale = [column for column in sorted(output_columns | derived_columns) if column in out.columns]
+        for column in stale:
+            out.loc[failed, column] = (
+                float("nan") if pd.api.types.is_numeric_dtype(out[column]) else None
+            )
 
     for index in out.index[out["vlm_status"].eq("ok")]:
         raw: dict[str, Any] = {}
@@ -537,8 +558,12 @@ def _run_task_impl(
                 raise ValueError(
                     f"Task {task_def['id']!r} declares a reference but no validation.mapping."
                 )
+            # Only records whose VLM call succeeded are compared with the reference.
+            validated_rows = (
+                table[table["vlm_status"].eq("ok")] if "vlm_status" in table.columns else table
+            )
             validation_df = validate_continuous(
-                table,
+                validated_rows,
                 ref_source,
                 mapping,
                 reference_type=validation_cfg.get("reference_type", "unspecified_reference"),
@@ -675,7 +700,10 @@ def _run_task_impl(
     paths["validation"] = str(validation_path)
 
     vlm_status_col = "vlm_status" if "vlm_status" in table.columns else None
-    cv_status_col = "cv_status" if "cv_status" in cv_table.columns else None
+    # Count CV outcomes on the harmonised (manifest-left) table when it carries one status
+    # column, so provenance and quality_report.csv describe the same set of records.
+    cv_counts_table = table if "cv_status" in table.columns else cv_table
+    cv_status_col = "cv_status" if "cv_status" in cv_counts_table.columns else None
     current_task_hash = task_prompt_hash(task_def)
     current_request_hash = request_hash(task_def, cfg)
     if vlm_execution == "precomputed":
@@ -706,7 +734,13 @@ def _run_task_impl(
                     if vlm_execution != "precomputed"
                     else ""
                 ),
-                "cv_model": cfg["cv"].get("segmenter", ""),
+                "cv_model": (
+                    "precomputed (source table)"
+                    if cv_execution == "precomputed"
+                    else "injected extractor"
+                    if cv_execution == "injected"
+                    else cfg["cv"].get("segmenter", "")
+                ),
                 "pyrestore_version": __version__,
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "n_records": int(len(table)),
@@ -714,8 +748,12 @@ def _run_task_impl(
                 "cv_execution": cv_execution,
                 "vlm_execution": vlm_execution,
                 "remote_images_authorized": bool(cfg["vlm"].get("allow_remote_images", False)),
-                "n_cv_success": int((cv_table[cv_status_col] == "ok").sum()) if cv_status_col else 0,
-                "n_cv_error": int((cv_table[cv_status_col] == "error").sum()) if cv_status_col else 0,
+                "n_cv_success": (
+                    int((cv_counts_table[cv_status_col] == "ok").sum()) if cv_status_col else 0
+                ),
+                "n_cv_error": (
+                    int((cv_counts_table[cv_status_col] == "error").sum()) if cv_status_col else 0
+                ),
                 "n_vlm_success": int((table[vlm_status_col] == "ok").sum()) if vlm_status_col else 0,
                 "n_vlm_error": int((table[vlm_status_col] == "error").sum()) if vlm_status_col else 0,
                 "validation_status": validation_status,
