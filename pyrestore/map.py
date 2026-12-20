@@ -160,7 +160,8 @@ def make_map(
 
     points_wgs84 = gdf.to_crs("EPSG:4326")
     center = [float(points_wgs84.geometry.y.mean()), float(points_wgs84.geometry.x.mean())]
-    m = folium.Map(location=center, zoom_start=11, tiles="cartodbpositron")
+    # OpenStreetMap tiles need no API key (the CARTO basemaps now do).
+    m = folium.Map(location=center, zoom_start=11, tiles="OpenStreetMap")
     extent_frames = [points_wgs84.total_bounds]
     if boundary is not None:
         boundary_wgs84 = boundary.to_crs("EPSG:4326")
