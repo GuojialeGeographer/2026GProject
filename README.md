@@ -3,6 +3,12 @@
 **A Configurable Data Processing Framework for Street-View Perception
 Analysis.**
 
+**Quick look without installing:** [project page](https://guojialegeographer.github.io/2026GProject/) (report, slides, results) ·
+executed notebooks [01](https://guojialegeographer.github.io/2026GProject/notebooks/01_single_scene_demo.html),
+[02](https://guojialegeographer.github.io/2026GProject/notebooks/02_case_a_shenzhen.html), [03](https://guojialegeographer.github.io/2026GProject/notebooks/03_add_a_task.html),
+[04](https://guojialegeographer.github.io/2026GProject/notebooks/04_case_b_renewal.html) (also rendered by GitHub in [`notebooks/`](notebooks/)) ·
+[interactive screening map](https://guojialegeographer.github.io/2026GProject/figures/screening_map.html) · [User Manual](USER_MANUAL.md).
+
 Street-view imagery is a common source of geospatial data for urban analysis. Most existing work
 applies image segmentation to measure physical composition: the visible share of sky, vegetation,
 road and buildings in a scene. Segmentation does not capture how a place is perceived by someone
@@ -22,9 +28,10 @@ The case study is urban visual restorative quality, following the ART/PRS-11 con
 
 The same pipeline also runs three further tasks with no code changes: a six-dimension perception
 audit, a paired before/after renewal-detection demonstration on synthetic images, and a
-single-scene renewal-priority screen. They show that the task contract generalizes beyond
-restorative quality, but only the restorative-quality case is validated against a human
-reference.
+single-scene renewal-priority screen. Restorative quality is the main case. The six-dimension task
+is also validated, against Shenzhen human ratings for the same 465 images. The two renewal tasks
+have no human reference: the paired task runs on four synthetic pairs and the priority screen is
+reported as `not_validated`.
 
 PyRestore separates two evidence families:
 
@@ -34,7 +41,7 @@ PyRestore separates two evidence families:
   model, defined entirely by the task file.
 
 > Jiale Guo, MSc Geoinformatics Engineering, Politecnico di Milano. The renewal-pair prompt design
-> follows the expert-knowledge-guided scheme of Bai et al. (*Applied Geography*, accepted).
+> follows the expert-knowledge-guided scheme of Bai et al. (*Applied Geography* 195, 104152, 2026).
 
 ## One run, one product family
 
@@ -56,15 +63,17 @@ manifest.csv (site_id, capture_id, lon/lat, captured_at, ...)
 - `validation_report.csv`: present only what a declared reference supports, otherwise `not_validated`.
 - `provenance.csv`: actual source model/hash, current task/request hashes, contract-match flag,
   analyzer modes, software version and quality counts.
-- `run_manifest.json`: files owned by the latest successful run. Failed runs leave the previous
-  product untouched, and successful re-runs remove stale managed products.
+- `run_manifest.json`: files owned by the latest successful run. A run that fails before
+  publication (invalid contract, analyzer or validation error) leaves the previous product
+  untouched, and successful re-runs remove stale managed products.
 
 ## Installation
 
 ```bash
 uv sync --extra dev --frozen     # exact versions from uv.lock
-uv run pytest --cov              # 75 offline tests; coverage gate >=75%
-uv run ruff check pyrestore tests notebooks
+uv run pytest --cov              # 79 offline tests; coverage gate >=75%
+uv run ruff check pyrestore tests notebooks scripts
+uv run python scripts/run_notebooks.py   # execute the four notebooks headlessly
 
 # Optional live SegFormer extractor:
 uv sync --extra dev --extra cv --frozen
@@ -101,9 +110,11 @@ pairs.to_csv("my_pairs.csv", index=False)
 ```
 
 The four notebooks walk the whole project: `01` single-scene demo (offline), `02` Shenzhen
-PRS-11 replay (validated), `03` offline replay of the real 465-record six-dimension task, and `04`
-paired-scene renewal mechanics (synthetic). The notebooks use the Python API directly; PyRestore has
-no separate CLI.
+PRS-11 replay (validated, with a spatial-block scikit-learn benchmark on the output table), `03`
+offline replay of the real 465-record six-dimension task, and `04` paired-scene renewal mechanics
+(synthetic). They use the Python API directly and locate the repository root themselves, so they
+run whether Jupyter starts in the repository root or in `notebooks/`. The
+[User Manual](USER_MANUAL.md) explains inputs, outputs, the notebook kernel and troubleshooting.
 
 ## Built-in tasks
 
@@ -140,7 +151,8 @@ Their recorded source model/hash remains authoritative; if it differs from the c
 2. **Case studies.** Notebooks 02 and 03 reuse derived Shenzhen tables for 465 labelled captures
    (also shipped as precomputed tables, same reasoning: no image pixels are read). Notebook 03
    reproduces the authorized six-dimension VLM run without another remote request. Raw Shenzhen
-   imagery was obtained from the dataset authors and is **not** redistributed.
+   imagery was obtained from the dataset authors and is **not** redistributed. Sources, licences
+   and what each data folder withholds are listed in [`data/README.md`](data/README.md).
 3. **Live extraction.** `run_task` without precomputed tables calls the SegFormer extractor
    (optional `cv` extra) and an OpenAI-compatible VLM endpoint. Remote image transmission is off
    by default. Set `vlm.allow_remote_images: true` only after checking privacy, image licence and
@@ -158,7 +170,7 @@ Their recorded source model/hash remains authoritative; if it differs from the c
 - A single-image condition score is not renewal detection. The renewal detector classifies
   substantive interventions and does not measure policy effectiveness or justice.
 
-See `docs/TERMINOLOGY.md` for the full contract, `docs/ARCHITECTURE.md` for the design,
+See [`USER_MANUAL.md`](USER_MANUAL.md) for step-by-step use, `docs/TERMINOLOGY.md` for the full contract, `docs/ARCHITECTURE.md` for the design,
 `docs/REQUIREMENTS.md` for the functional and non-functional requirements catalogue, and
 `docs/CASE_B_PROTOCOL.md` for the paired-data protocol.
 
