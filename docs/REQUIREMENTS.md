@@ -62,7 +62,7 @@ The analyst selects a valid numeric indicator. PyRestore constructs projected sp
 
 ## 6. Acceptance criteria
 
-1. All 75 offline tests and the coverage/static-analysis gates pass in the locked environment.
+1. All 80 offline tests and the coverage/static-analysis gates pass in the locked environment.
 2. Four notebooks execute from clean kernels without hidden exceptions.
 3. A 465-record real six-dimension task produces complete analyzer, validation, provenance and GIS products.
 4. Historical PRS results replay without losing their source model/hash or disguising a task-contract mismatch.

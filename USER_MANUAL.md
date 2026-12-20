@@ -87,6 +87,8 @@ you replay precomputed CV/VLM tables without having the images — the two Shenz
 repository ship no imagery — pass `check_files=False`:
 
 ```python
+from pyrestore import run_task
+
 run_task("data/shenzhen_prs11/manifest.csv", "tasks/prs11.yaml",
          {"vlm": {"offline": True}},
          cv_features="data/shenzhen_prs11/cv_features.csv",

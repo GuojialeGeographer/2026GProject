@@ -55,8 +55,8 @@ orchestration   pipeline.py   run_task(): one entry point, two input signatures,
    contract, image size/JPEG quality and token limit.
 8. Precomputed analyzer tables pass the same value/schema contract as live outputs. Provenance
    records their actual source model/hash and a current-contract match flag.
-9. Outputs are staged; failed runs preserve the previous successful product, while a successful
-   run manifest removes stale managed files.
+9. Outputs are staged; a run that fails before publication leaves the previous successful product
+   untouched, while a successful run manifest removes stale managed files.
 
 ## 5. Cache schema (ER)
 
