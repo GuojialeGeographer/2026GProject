@@ -189,11 +189,12 @@ def make_map(
     for _, r in points_wgs84.iterrows():
         folium.CircleMarker(
             [r.geometry.y, r.geometry.x],
-            radius=3,
-            weight=0,
+            radius=4,
+            color="#333333",  # thin outline keeps points readable on a detailed basemap
+            weight=0.6,
             fill=True,
             fill_color=cmap(r[value_col]),
-            fill_opacity=0.7,
+            fill_opacity=0.9,
             popup=folium.Popup(_popup_html(r, value_col), max_width=320),
         ).add_to(pts)
     pts.add_to(m)
