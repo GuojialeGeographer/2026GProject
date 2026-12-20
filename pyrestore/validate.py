@@ -144,7 +144,7 @@ def _calibration(predicted: pd.Series | None, reference: pd.Series | None) -> di
     difference = predicted - reference
 
     def _r(value: float) -> float:
-        return round(float(value), 4) if value == value else float("nan")
+        return round(float(value), 6) if value == value else float("nan")
 
     return {
         "predicted_mean": _r(predicted.mean()),

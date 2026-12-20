@@ -147,6 +147,8 @@ def _spatial_product(case_name: str, value_column: str, k: int = 8) -> dict[str,
         "global_moran_i": float(global_i),
         "global_moran_p": float(global_p),
         "n_candidate_low_clusters": int(screened["candidate_low_cluster"].sum()),
+        "p_threshold": 0.05,
+        "n_low_low_unadjusted": int(((screened["lisa_q"] == 3) & (screened["lisa_p"] < 0.05)).sum()),
     }
     pd.DataFrame([stats]).to_csv(case_dir / "spatial_stats.csv", index=False)
     return stats

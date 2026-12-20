@@ -366,9 +366,10 @@ def run_task(
 ) -> dict[str, Any]:
     """Run a task into a staging directory, then publish a complete product family.
 
-    A failed run leaves the previous successful output untouched. On success, files owned by the
-    previous run but not produced this time (for example a skipped map) are removed using the run
-    manifest, preventing stale products from being mistaken for current results.
+    A run that fails before publication leaves the previous successful output untouched. On
+    success, files owned by the previous run but not produced this time (for example a skipped
+    map) are removed using the run manifest, preventing stale products from being mistaken for
+    current results.
     """
     task_def = load_task(task)
     cfg = load_config(config)
@@ -661,6 +662,15 @@ def _run_task_impl(
                                 ),
                                 "n_candidate_high_clusters": int(
                                     screened["candidate_high_cluster"].sum()
+                                ),
+                                # Unadjusted counts at the same threshold, so the effect of the
+                                # FDR correction can be read from this file alone.
+                                "p_threshold": p_threshold,
+                                "n_low_low_unadjusted": int(
+                                    ((screened["lisa_q"] == 3) & (screened["lisa_p"] < p_threshold)).sum()
+                                ),
+                                "n_high_high_unadjusted": int(
+                                    ((screened["lisa_q"] == 1) & (screened["lisa_p"] < p_threshold)).sum()
                                 ),
                             }
                         ]

@@ -108,6 +108,10 @@ def test_run_task_offline_with_validation_and_map(tmp_path, offline_cfg, prs11_t
     assert Path(result["paths"]["map"]).exists()
     stats = pd.read_csv(result["paths"]["spatial_stats"])
     assert "global_moran_i" in stats.columns
+    indicators = result["indicators"]
+    unadjusted = ((indicators["lisa_q"] == 3) & (indicators["lisa_p"] < 0.05)).sum()
+    assert stats.loc[0, "n_low_low_unadjusted"] == unadjusted
+    assert stats.loc[0, "n_low_low_unadjusted"] >= stats.loc[0, "n_candidate_low_clusters"]
 
 
 def test_run_task_high_high_screening_selects_candidate_high_cluster(
