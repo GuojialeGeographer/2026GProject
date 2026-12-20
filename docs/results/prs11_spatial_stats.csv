@@ -1,0 +1,2 @@
+value_col,n_valid,k,p_adjust,global_moran_i,global_moran_p,screening,candidate_col,n_candidate_low_clusters,n_candidate_high_clusters
+vlm_restorative_average,465,8,fdr_bh,0.09785844580335323,0.001,lisa_low_low,candidate_low_cluster,0,0

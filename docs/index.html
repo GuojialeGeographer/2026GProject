@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyRestore — review page</title>
+<style>
+ body { font-family: Georgia, 'Times New Roman', serif; max-width: 1080px; margin: 2rem auto; padding: 0 1.2rem;
+        color: #1f2933; line-height: 1.5; }
+ h1 { margin-bottom: .2rem; } h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .2rem; margin-top: 2.2rem; }
+ .lead { font-size: 1.1rem; color: #3e4c59; }
+ table.data { border-collapse: collapse; margin: .6rem 0 1.2rem; font-size: .92rem; }
+ table.data th { border-top: 2px solid #333; border-bottom: 1px solid #333; padding: .3rem .7rem; text-align: left; }
+ table.data td { padding: .25rem .7rem; } table.data tr:last-child td { border-bottom: 2px solid #333; }
+ .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+ figure { margin: 0; } figure img { width: 100%; border: 1px solid #d0d7de; }
+ figcaption { font-size: .88rem; color: #52606d; }
+ .note { background: #f5f7fa; border-left: 4px solid #9aa5b1; padding: .6rem .9rem; }
+ code { background: #f0f2f5; padding: 0 .25rem; }
+</style>
+</head>
+<body>
+<h1>PyRestore</h1>
+<p class="lead">A configurable Python framework that turns georeferenced street-view images into one
+analysis-ready dataset joining computer-vision scene composition and vision-language-model perception
+scores, demonstrated on urban restorative quality (PRS-11) at 465 Shenzhen locations.</p>
+<p>GeoInformatics Project, Politecnico di Milano, 2025/26 · Registered title: <em>Python toolbox for urban
+restorative quality assessment from street-view imagery</em> · Source code:
+<a href="https://github.com/GuojialeGeographer/2026GProject">https://github.com/GuojialeGeographer/2026GProject</a></p>
+
+<h2>Documents</h2>
+<ul>
+<li><a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/Jiale_Guo_Report.pdf">Project report (PDF)</a></li>
+<li><a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/Jiale_Guo_Presentation.pdf">Presentation, 10 slides (PDF)</a></li>
+<li><a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/USER_MANUAL.md">User Manual</a> · <a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/README.md">README</a> ·
+<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/docs/REQUIREMENTS.md">Requirements</a> · <a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/docs/ARCHITECTURE.md">Architecture</a> ·
+<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/data/README.md">Data sources and licences</a></li>
+</ul>
+
+<h2>Executed notebooks (no installation needed)</h2>
+<p>Each notebook was run end to end with <code>scripts/run_notebooks.py</code> and exported with all outputs.</p>
+<ul>
+<li><a href="notebooks/01_single_scene_demo.html">01 Single-scene demonstration (offline, 12 Barcelona records)</a> (<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/notebooks/01_single_scene_demo.ipynb">.ipynb</a>)</li>
+<li><a href="notebooks/02_case_a_shenzhen.html">02 Shenzhen PRS-11 case: validation, CV summary, spatial screening, ML benchmark</a> (<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/notebooks/02_case_a_shenzhen.ipynb">.ipynb</a>)</li>
+<li><a href="notebooks/03_add_a_task.html">03 Adding a task: offline replay of the six-dimension task</a> (<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/notebooks/03_add_a_task.ipynb">.ipynb</a>)</li>
+<li><a href="notebooks/04_case_b_renewal.html">04 Paired-scene renewal mechanics (synthetic pairs)</a> (<a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/notebooks/04_case_b_renewal.ipynb">.ipynb</a>)</li>
+</ul>
+
+<h2>Interactive map</h2>
+<p><a href="figures/screening_map.html">screening_map.html</a> — PRS-11 four-dimension mean at 465 locations on a
+fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant and FDR-adjusted pseudo-p.</p>
+
+<h2>Key results</h2>
+<h3>PRS-11 agreement with human ratings</h3>
+<table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>PRS field</th>
+      <th>Pearson r</th>
+      <th>95% CI</th>
+      <th>Spearman rho</th>
+      <th>MAE</th>
+      <th>Mean bias</th>
+      <th>n</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Being-away</td>
+      <td>0.572</td>
+      <td>[0.507, 0.630]</td>
+      <td>0.580</td>
+      <td>0.198</td>
+      <td>-0.167</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Coherence</td>
+      <td>0.108</td>
+      <td>[0.017, 0.197]</td>
+      <td>0.125</td>
+      <td>0.214</td>
+      <td>+0.147</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Scope</td>
+      <td>0.372</td>
+      <td>[0.291, 0.448]</td>
+      <td>0.360</td>
+      <td>0.168</td>
+      <td>+0.076</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Fascination</td>
+      <td>0.162</td>
+      <td>[0.072, 0.249]</td>
+      <td>0.179</td>
+      <td>0.215</td>
+      <td>-0.144</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Four-dimension mean</td>
+      <td>0.337</td>
+      <td>[0.254, 0.415]</td>
+      <td>0.341</td>
+      <td>0.106</td>
+      <td>-0.022</td>
+      <td>465</td>
+    </tr>
+  </tbody>
+</table>
+<h3>Downstream machine learning: spatial-block ridge benchmark</h3>
+<p>Target: human PRS-11 mean; five longitude blocks of 93 captures, leave-one-block-out. This shows that the output
+table can be passed straight to scikit-learn; it is not a new perception model.</p>
+<table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Feature set</th>
+      <th>Features</th>
+      <th>Out-of-block R²</th>
+      <th>RMSE</th>
+      <th>Pearson r</th>
+      <th>Per-block R² range</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CV-only (3 composition indices)</td>
+      <td>3</td>
+      <td>0.062</td>
+      <td>0.125</td>
+      <td>0.254</td>
+      <td>-0.094 to 0.118</td>
+    </tr>
+    <tr>
+      <td>CV-only (7 CV descriptors)</td>
+      <td>7</td>
+      <td>0.118</td>
+      <td>0.121</td>
+      <td>0.346</td>
+      <td>-0.043 to 0.194</td>
+    </tr>
+    <tr>
+      <td>VLM-only (4 PRS dimensions)</td>
+      <td>4</td>
+      <td>0.150</td>
+      <td>0.119</td>
+      <td>0.388</td>
+      <td>-0.015 to 0.208</td>
+    </tr>
+    <tr>
+      <td>CV + VLM (11 features)</td>
+      <td>11</td>
+      <td>0.172</td>
+      <td>0.117</td>
+      <td>0.416</td>
+      <td>0.023 to 0.252</td>
+    </tr>
+  </tbody>
+</table>
+<h3>Six-dimension agreement with human ratings</h3>
+<table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Dimension</th>
+      <th>Pearson r</th>
+      <th>95% CI</th>
+      <th>Mean bias</th>
+      <th>Distinct predicted values</th>
+      <th>n</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Safe</td>
+      <td>0.259</td>
+      <td>[0.172, 0.342]</td>
+      <td>+0.306</td>
+      <td>36</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Lively</td>
+      <td>-0.054</td>
+      <td>[-0.145, 0.037]</td>
+      <td>-0.002</td>
+      <td>63</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Beautiful</td>
+      <td>0.573</td>
+      <td>[0.509, 0.631]</td>
+      <td>+0.149</td>
+      <td>52</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Wealthy</td>
+      <td>0.407</td>
+      <td>[0.328, 0.480]</td>
+      <td>+0.202</td>
+      <td>66</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Boring</td>
+      <td>0.212</td>
+      <td>[0.123, 0.297]</td>
+      <td>-0.028</td>
+      <td>60</td>
+      <td>465</td>
+    </tr>
+    <tr>
+      <td>Depressing</td>
+      <td>0.470</td>
+      <td>[0.396, 0.538]</td>
+      <td>-0.418</td>
+      <td>38</td>
+      <td>465</td>
+    </tr>
+  </tbody>
+</table>
+<h3>Spatial autocorrelation and local screening (k = 8 nearest neighbours)</h3>
+<table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Score</th>
+      <th>n</th>
+      <th>k</th>
+      <th>Global Moran's I</th>
+      <th>Permutation p</th>
+      <th>Low-Low at two-sided p &lt; 0.05 (unadjusted)</th>
+      <th>Low-Low after BH-FDR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PRS-11 four-dimension mean</td>
+      <td>465</td>
+      <td>8</td>
+      <td>0.098</td>
+      <td>0.001</td>
+      <td>18</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Six-dimension Beautiful</td>
+      <td>465</td>
+      <td>8</td>
+      <td>0.182</td>
+      <td>0.001</td>
+      <td>26</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+<p>CSV files and a Markdown summary: <a href="https://github.com/GuojialeGeographer/2026GProject/blob/main/docs/results/RESULTS.md">docs/results/</a>.</p>
+
+<h2>Figures</h2>
+<div class="grid">
+<figure><a href="figures/fig01_framework_overview.png"><img src="figures/fig01_framework_overview.png" alt="Figure 1. Framework overview: manifest and task file in, one analysis-ready dataset out." loading="lazy"></a><figcaption>Figure 1. Framework overview: manifest and task file in, one analysis-ready dataset out.</figcaption></figure>
+<figure><a href="figures/fig02_request_state.png"><img src="figures/fig02_request_state.png" alt="Figure 2. VLM request, cache and failure-preservation states." loading="lazy"></a><figcaption>Figure 2. VLM request, cache and failure-preservation states.</figcaption></figure>
+<figure><a href="figures/fig03_bpmn_process.png"><img src="figures/fig03_bpmn_process.png" alt="Figure 3. BPMN-style execution process." loading="lazy"></a><figcaption>Figure 3. BPMN-style execution process.</figcaption></figure>
+<figure><a href="figures/fig04_data_model.png"><img src="figures/fig04_data_model.png" alt="Figure 4. Domain and product data model." loading="lazy"></a><figcaption>Figure 4. Domain and product data model.</figcaption></figure>
+<figure><a href="figures/fig05_module_uml.png"><img src="figures/fig05_module_uml.png" alt="Figure 5. UML module and dependency model." loading="lazy"></a><figcaption>Figure 5. UML module and dependency model.</figcaption></figure>
+<figure><a href="figures/fig06_run_sequence.png"><img src="figures/fig06_run_sequence.png" alt="Figure 6. Python interaction sequence." loading="lazy"></a><figcaption>Figure 6. Python interaction sequence.</figcaption></figure>
+<figure><a href="figures/fig07_shenzhen_map_qgis.png"><img src="figures/fig07_shenzhen_map_qgis.png" alt="Figure 7. QGIS maps of the PRS-11 four-dimension mean and the six-dimension Beautiful score at 465 Shenzhen locations (fixed 0-1 scale, EPSG:32649)." loading="lazy"></a><figcaption>Figure 7. QGIS maps of the PRS-11 four-dimension mean and the six-dimension Beautiful score at 465 Shenzhen locations (fixed 0-1 scale, EPSG:32649).</figcaption></figure>
+<figure><a href="figures/fig08_cross_task_agreement.png"><img src="figures/fig08_cross_task_agreement.png" alt="Figure 8. Field-level Pearson correlations (95% CI) with human references." loading="lazy"></a><figcaption>Figure 8. Field-level Pearson correlations (95% CI) with human references.</figcaption></figure>
+<figure><a href="figures/fig09_sixdim_calibration.png"><img src="figures/fig09_sixdim_calibration.png" alt="Figure 9. Calibration of six-dimension predictions against human ratings." loading="lazy"></a><figcaption>Figure 9. Calibration of six-dimension predictions against human ratings.</figcaption></figure>
+<figure><a href="figures/fig10_software_in_use.jpg"><img src="figures/fig10_software_in_use.jpg" alt="Figure 10. The software in use: executed notebook 02 and the interactive map." loading="lazy"></a><figcaption>Figure 10. The software in use: executed notebook 02 and the interactive map.</figcaption></figure>
+</div>
+
+<h2>Software quality</h2>
+<p><a href="https://github.com/GuojialeGeographer/2026GProject/actions/workflows/tests.yml"><img src="https://github.com/GuojialeGeographer/2026GProject/actions/workflows/tests.yml/badge.svg"
+alt="tests workflow status"></a></p>
+<ul>
+<li>80 offline automated tests pass; combined statement and branch coverage 77.96% (gate: 75%).</li>
+<li>Ruff static checks clean on the package, tests, scripts and notebooks.</li>
+<li>CI on Python 3.10, 3.12 and 3.14 runs the tests and executes all four notebooks from the repository root and
+from <code>notebooks/</code>.</li>
+<li>Exact dependency versions are locked in <code>uv.lock</code>.</li>
+</ul>
+
+<h2>Data note</h2>
+<p class="note">The human reference ratings for Shenzhen are public (Ma and Kwan, <em>Scientific Reports</em>, 2026).
+The street-view images were supplied by the dataset authors and are not redistributed; the repository ships the
+derived numeric tables, so every number on this page can be recomputed without the images.</p>
+</body>
+</html>
