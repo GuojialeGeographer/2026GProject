@@ -63,7 +63,7 @@ def main() -> int:
     subset.to_csv(demo_dir / "manifest.csv", index=False)
 
     ids = set(subset["image"])
-    # The source derived tables are keyed by the legacy `image` column and use the old
+    # The source derived tables are keyed by an `image` column and use capitalised
     # ART dimension names; rename both so the demo tables match the current prs11 task contract.
     vlm_rename = {
         "image": "capture_id",

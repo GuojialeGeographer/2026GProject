@@ -3,9 +3,9 @@
 A manifest is one row per **capture** — one image observation at a site, time and direction.
 Required columns are ``site_id, capture_id, image_path, lon, lat``; optional provenance columns
 are ``captured_at, heading, camera, source, licence``. ``site_id`` owns spatial identity; file
-names do not. Legacy four-column manifests (``image, image_path, lon, lat``, the restorative-
-quality-only contract this project started from) are adapted automatically so existing
-case-study tables load unchanged.
+names do not. Four-column manifests (``image, image_path, lon, lat``) are adapted
+automatically, with ``image`` used as both site and capture identity, so simple image lists
+load without preprocessing.
 
 Optional columns are never inferred from pixels or file names: when absent they are added empty
 and stay empty. In particular ``captured_at`` must be supplied by the data provider when a task
@@ -65,7 +65,7 @@ def load_manifest(
     if missing:
         raise ValueError(
             f"Image manifest is missing required columns: {missing}. "
-            "A legacy manifest with an 'image' column (PyRestore format) is adapted automatically."
+            "A four-column manifest with an 'image' column is adapted automatically."
         )
     if table.empty:
         raise ValueError("Image manifest is empty.")

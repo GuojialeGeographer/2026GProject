@@ -2,8 +2,8 @@
 
 One row per (image content, task, model, prompt). The response is stored as JSON so any task's
 output shape fits the same table; the cache must never encode the semantics of one particular
-task. An earlier, restorative-quality-only version of this cache hardcoded the four ART columns
-as REALs, and storing JSON instead is what makes the pipeline task-agnostic.
+task. Keeping one JSON column instead of one column per task field is what keeps the cache
+task-agnostic.
 
 Content addressing (hashing the image file itself) prevents two different files that happen to
 share an id from returning each other's cached response.

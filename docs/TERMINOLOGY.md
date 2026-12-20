@@ -1,7 +1,6 @@
 # Terminology Contract
 
-Inherited from the StreetView-Multimodal-Framework charter (2026-08-26) and binding for all
-PyRestore code, notebooks, reports and presentations.
+Binding for all PyRestore code, notebooks, reports and presentations.
 
 ## Confirmed terms
 

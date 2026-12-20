@@ -69,9 +69,8 @@ vlm_response ──< cache_key TEXT        (image content hash + capture id)
                 raw_text TEXT, created_at TEXT
 ```
 
-An earlier, restorative-quality-only version of this project hardcoded the four ART columns as
-REALs in the cache schema; storing JSON instead is the single schema change that makes the
-pipeline task-agnostic.
+Storing each response as JSON, rather than as one column per task field, keeps the cache schema
+independent of any task, so a new task never requires a cache migration.
 
 ## 6. Data flow (paired path)
 

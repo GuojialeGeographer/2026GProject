@@ -21,9 +21,9 @@ import pandas as pd
 def _check_ids(table: pd.DataFrame, name: str, id_col: str) -> pd.DataFrame:
     """Return a copy with a clean id column; raise on duplicates.
 
-    PyRestore-derived tables are keyed by the legacy ``image`` column; for ``capture_id`` joins
-    that column is accepted as an alias and renamed, so precomputed case-study tables feed the
-    pipeline without a preprocessing step.
+    Precomputed case-study tables may be keyed by an ``image`` column; for ``capture_id`` joins
+    that column is accepted as an alias and renamed, so they feed the pipeline without a
+    preprocessing step.
     """
     if id_col not in table.columns:
         if id_col == "capture_id" and "image" in table.columns:
@@ -33,7 +33,7 @@ def _check_ids(table: pd.DataFrame, name: str, id_col: str) -> pd.DataFrame:
         else:
             raise ValueError(
                 f"{name} must contain a {id_col!r} column "
-                "(the legacy PyRestore 'image' column is accepted as an alias)"
+                "(an 'image' column is accepted as an alias)"
             )
     if table[id_col].isna().any():
         raise ValueError(f"{name} contains missing {id_col!r} values")
