@@ -17,6 +17,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
-      - run: uv sync --extra dev
-      - run: uv run ruff check pyrestore tests notebooks
+      - run: uv sync --extra dev --frozen
+      - run: uv run ruff check pyrestore tests notebooks scripts
       - run: uv run pytest --cov --cov-report=term-missing
+      # The notebooks locate the repository root themselves; run them from both places a
+      # reader is likely to start Jupyter.
+      - name: Execute notebooks from the repository root
+        run: uv run python scripts/run_notebooks.py
+      - name: Execute notebooks from notebooks/
+        run: uv run python scripts/run_notebooks.py --cwd notebooks

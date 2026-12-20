@@ -11,7 +11,8 @@ data/demo/images/*.jpg          flat-colour placeholder JPEGs (real Barcelona ph
                                  equivalent for the demo)
 data/demo/cv_features.csv       precomputed CV physical measurements (capture_id keyed)
 data/demo/vlm_scores.csv        precomputed VLM interpretations (capture_id keyed)
-data/demo_pairs/                synthetic paired-scene fixtures used by notebook 04
+data/demo_pairs/                synthetic paired-scene fixtures (scripts/build_renewal_mechanism_demo.py);
+                                notebook 04 regenerates them under outputs/notebook/demo_pairs/
 data/shenzhen_prs11/            465-record restorative-quality case (manifest, precomputed CV/VLM
                                  tables, human reference) used by notebook 02
 data/shenzhen_sixdim/           465-record six-dimension case (manifest, precomputed CV/VLM
