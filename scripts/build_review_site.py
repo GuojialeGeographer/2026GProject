@@ -105,9 +105,15 @@ def _ml_table() -> pd.DataFrame:
     )
 
 
-# Unadjusted Low-Low counts (two-sided p < 0.05) read from the frozen spatial_screening.gpkg files;
-# the published products store only the FDR decision, which is 0 for both scores.
-UNADJUSTED_LOW_LOW = {"prs": 18, "sixdim": 26}
+RESULT_FILES = [
+    ("prs11_validation_report.csv", "PRS-11 agreement and calibration (one row per target)"),
+    ("prs11_ml_benchmark.csv", "Spatial-block ridge benchmark"),
+    ("prs11_spatial_stats.csv", "PRS-11 global Moran's I and local screening counts"),
+    ("prs11_quality_report.csv", "Input, coordinate and analyzer coverage counts"),
+    ("prs11_provenance.csv", "Task, model, prompt, request and execution metadata"),
+    ("sixdim_validation_report.csv", "Six-dimension agreement and calibration"),
+    ("sixdim_spatial_stats.csv", "Six-dimension Beautiful: global Moran's I and local screening counts"),
+]
 
 
 def _spatial_table() -> pd.DataFrame:
@@ -117,11 +123,11 @@ def _spatial_table() -> pd.DataFrame:
         [
             {"Score": "PRS-11 four-dimension mean", "n": int(prs["n_valid"]), "k": int(prs["k"]),
              "Global Moran's I": f"{prs['global_moran_i']:.3f}", "Permutation p": f"{prs['global_moran_p']:.3f}",
-             "Low-Low at two-sided p < 0.05 (unadjusted)": UNADJUSTED_LOW_LOW["prs"],
+             "Low-Low at two-sided p < 0.05 (unadjusted)": int(prs["n_low_low_unadjusted"]),
              "Low-Low after BH-FDR": int(prs["n_candidate_low_clusters"])},
             {"Score": "Six-dimension Beautiful", "n": int(six["n"]), "k": int(six["k"]),
              "Global Moran's I": f"{six['global_moran_i']:.3f}", "Permutation p": f"{six['global_moran_p']:.3f}",
-             "Low-Low at two-sided p < 0.05 (unadjusted)": UNADJUSTED_LOW_LOW["sixdim"],
+             "Low-Low at two-sided p < 0.05 (unadjusted)": int(six["n_low_low_unadjusted"]),
              "Low-Low after BH-FDR": int(six["n_candidate_low_clusters"])},
         ]
     )
@@ -166,9 +172,9 @@ def build(tests: int, coverage: str) -> None:
         "",
         _md_table(spatial),
         "",
-        "Files: `prs11_validation_report.csv`, `prs11_ml_benchmark.csv`, `prs11_spatial_stats.csv`,",
-        "`prs11_quality_report.csv`, `prs11_provenance.csv`, `sixdim_validation_report.csv`,",
-        "`sixdim_spatial_stats.csv`.",
+        "Files:",
+        "",
+        *[f"- [`{name}`]({name}): {text}" for name, text in RESULT_FILES],
         "",
     ]
     (RESULTS / "RESULTS.md").write_text("\n".join(md), encoding="utf-8")
@@ -182,6 +188,9 @@ def build(tests: int, coverage: str) -> None:
         f'<li><a href="notebooks/{stem}.html">{html.escape(title)}</a> '
         f'(<a href="{BLOB}/notebooks/{stem}.ipynb">.ipynb</a>)</li>'
         for stem, title in NOTEBOOKS
+    )
+    results_html = "\n".join(
+        f'<li><a href="results/{name}">{name}</a> — {html.escape(text)}</li>' for name, text in RESULT_FILES
     )
     page = f"""<!doctype html>
 <html lang="en">
@@ -230,7 +239,9 @@ restorative quality assessment from street-view imagery</em> · Source code:
 
 <h2>Interactive map</h2>
 <p><a href="figures/screening_map.html">screening_map.html</a> — PRS-11 four-dimension mean at 465 locations on a
-fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant and FDR-adjusted pseudo-p.</p>
+fixed 0–1 colour scale. Click a point for its capture ID, score, LISA quadrant and FDR-adjusted pseudo-p.
+The map needs an internet connection: the base map (© OpenStreetMap contributors) and the Leaflet library are
+loaded online.</p>
 
 <h2>Key results</h2>
 <h3>PRS-11 agreement with human ratings</h3>
@@ -243,7 +254,10 @@ table can be passed straight to scikit-learn; it is not a new perception model.<
 {_html_table(six)}
 <h3>Spatial autocorrelation and local screening (k = 8 nearest neighbours)</h3>
 {_html_table(spatial)}
-<p>CSV files and a Markdown summary: <a href="{BLOB}/docs/results/RESULTS.md">docs/results/</a>.</p>
+<p>Every table above is read from these CSV files (summary: <a href="results/RESULTS.md">RESULTS.md</a>):</p>
+<ul>
+{results_html}
+</ul>
 
 <h2>Figures</h2>
 <div class="grid">
@@ -264,7 +278,8 @@ from <code>notebooks/</code>.</li>
 <h2>Data note</h2>
 <p class="note">The human reference ratings for Shenzhen are public (Ma and Kwan, <em>Scientific Reports</em>, 2026).
 The street-view images were supplied by the dataset authors and are not redistributed; the repository ships the
-derived numeric tables, so every number on this page can be recomputed without the images.</p>
+derived numeric tables, so every number on this page can be recomputed without the images. Redistribution
+permission for the derived tables has not yet been confirmed by the dataset authors.</p>
 </body>
 </html>
 """
