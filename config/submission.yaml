@@ -6,8 +6,13 @@ vlm:
   jpeg_quality: 85
   max_completion_tokens: 800
   max_retries: 2
-  offline: false
-  allow_remote_images: true
+  # Safe defaults for a fresh clone: no network call and no image leaves the machine. The frozen
+  # Shenzhen tables replay offline. For a live batch (scripts/run_shenzhen_*.py) set
+  # offline: false and allow_remote_images: true only after checking image licence, privacy and
+  # provider terms. model and provider_id are part of the request fingerprint; do not edit them
+  # without expecting precomputed_contract_match to change.
+  offline: true
+  allow_remote_images: false
   content_addressed_cache: true
   cache_db: cache/submission_vlm.sqlite
 
