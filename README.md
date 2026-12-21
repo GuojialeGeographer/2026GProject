@@ -84,7 +84,7 @@ manifest.csv (site_id, capture_id, lon/lat, captured_at, ...)
 
 ```bash
 uv sync --extra dev --frozen     # exact versions from uv.lock
-uv run pytest --cov              # 90 offline tests; coverage gate >=75%
+uv run pytest --cov              # 94 offline tests; coverage gate >=75%
 uv run ruff check pyrestore tests notebooks scripts
 uv run python scripts/run_notebooks.py   # execute the four notebooks headlessly
 
