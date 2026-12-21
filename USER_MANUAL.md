@@ -247,7 +247,7 @@ managed files one by one, so an interruption during that final step is not cover
 | rows with `vlm_status='error'` | inspect `vlm_error` (schema violations, network); fix and re-run — cached successes are reused |
 | `Task ... declares a reference but no validation.mapping` | add the `validation.mapping` (continuous) or label columns (classification) to the task YAML |
 | `too few valid ... values for LISA screening` | fewer valid values than `spatial.k`; lower `k` or score more images |
-| SegFormer import error | `uv sync --extra dev --extra cv --frozen`, or pass precomputed CV tables |
+| rows with `cv_status='error'` and `cv_error` "No module named 'torch'" | the live CV channel needs the optional extra: `uv sync --extra dev --extra cv --frozen`, or pass a precomputed `cv_features` table; the VLM channel still runs |
 | slow VLM runs / proxy drops | images are auto-downscaled (`vlm.max_image_px`); re-running reuses cached successes and only re-sends the failed or uncached records (§2.1) |
 
 ## 8. Interpretation limits (read before publishing results)
