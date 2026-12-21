@@ -331,19 +331,34 @@ def request_state() -> Path:
     pending = d.vertex("Pending SceneSet", 30, 135, 220, 80, role="neutral", bold=True)
     fingerprint = d.vertex("Hash images + task/request settings", 310, 120, 330, 110, role="control", bold=True)
     cache = d.vertex("Cache lookup", 710, 135, 220, 80, role="control", bold=True)
-    validate_cached = d.vertex("Cached object\nschema validation", 1030, 120, 260, 105, role="contract")
+    decode_cached = d.vertex("Decode stored JSON\n(validated when written)", 1010, 120, 300, 105, role="contract")
     complete_cached = d.vertex("Complete cached record", 1350, 135, 220, 80, role="evidence", bold=True)
-    authorized = d.vertex("Remote transmission\nauthorization check", 690, 350, 260, 100, role="control", bold=True)
+    authorized = d.vertex(
+        "Offline switch, then\nremote-image authorization\n(built-in client)",
+        660,
+        345,
+        320,
+        110,
+        role="control",
+        bold=True,
+    )
     request = d.vertex("Remote image request", 1030, 355, 250, 85, role="compute")
     parse = d.vertex("Parse + validate JSON", 1330, 355, 240, 85, role="contract")
-    retry = d.vertex("Transient failure\nretry if attempts remain", 1010, 555, 270, 95, role="danger")
+    retry = d.vertex(
+        "Failed attempt: transport,\nparse or schema error\nretry while attempts remain",
+        980,
+        550,
+        310,
+        105,
+        role="danger",
+    )
     store = d.vertex("Store validated response", 1320, 555, 260, 95, role="control")
     error = d.vertex(
-        "Record vlm_status=error\nauthorization, schema or retries exhausted",
+        "Record vlm_status=error\noffline miss, no authorization\nor all attempts failed",
         650,
-        720,
+        715,
         350,
-        100,
+        110,
         role="danger",
         bold=True,
     )
@@ -352,8 +367,8 @@ def request_state() -> Path:
     )
     d.edge(pending, fingerprint)
     d.edge(fingerprint, cache)
-    d.edge(cache, validate_cached)
-    d.edge(validate_cached, complete_cached)
+    d.edge(cache, decode_cached)
+    d.edge(decode_cached, complete_cached)
     d.edge(cache, authorized)
     d.edge(authorized, request)
     d.edge(authorized, error)
@@ -362,12 +377,13 @@ def request_state() -> Path:
     d.edge(store, complete)
     d.edge(request, retry, dashed=True, exit=(0.3, 1), entry=(0.3, 0))
     d.edge(retry, request, dashed=True, exit=(0.7, 0), entry=(0.7, 1))
+    d.edge(parse, retry, dashed=True, exit=(0.1, 1), entry=(0.9, 0))
     d.edge(retry, error)
     d.edge(error, complete)
     d.label("HIT", 950, 105, 60, 30, 14)
     d.label("MISS", 720, 270, 80, 30, 14)
-    d.label("ALLOW", 965, 325, 80, 30, 14)
-    d.label("DENY", 700, 580, 80, 30, 14)
+    d.label("ALLOW", 995, 318, 80, 30, 14)
+    d.label("OFFLINE / DENY", 680, 590, 150, 30, 14)
     return d.write()
 
 
