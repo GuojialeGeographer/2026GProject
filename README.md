@@ -33,8 +33,9 @@ project's focus. What comes from where:
 - **This project:** the coordinate matching of 465 reference records to the image export; the
   VLM scores (gpt-5.4-mini); the validation, spatial statistics (global Moran's I, LISA with
   BH-FDR) and a five-block spatial ridge benchmark. The PRS-11 scores come from a historical run
-  whose prompt differs from the current `tasks/prs11.yaml`; provenance records
-  `precomputed_contract_match = false` for them.
+  under an earlier request contract: their recorded `prompt_hash` (`35128c8cfbadece8`) matches
+  neither the current `tasks/prs11.yaml` task hash nor its request hash, and the original prompt
+  text is not in the repository. Provenance records `precomputed_contract_match = false` for them.
 
 The same pipeline also runs three further tasks with no code changes: a six-dimension perception
 audit, a paired before/after renewal-detection demonstration on synthetic images with a preset model
@@ -125,7 +126,15 @@ The four notebooks walk the whole project: `01` single-scene demo (offline), `02
 PRS-11 replay (validated, with a spatial-block scikit-learn benchmark on the output table), `03`
 offline replay of the real 465-record six-dimension task, and `04` paired-scene renewal mechanics
 (synthetic). They use the Python API directly and locate the repository root themselves, so they
-run whether Jupyter starts in the repository root or in `notebooks/`. The
+run whether Jupyter starts in the repository root or in `notebooks/`. The four notebooks, the
+tests, `scripts/run_notebooks.py`, `scripts/build_review_site.py` and
+`scripts/build_renewal_mechanism_demo.py` run offline from a fresh clone (the interactive map only
+loads OpenStreetMap tiles when opened in a browser). The other scripts need inputs that do not ship:
+the author's local source workspace (`prepare_demo.py`, `prepare_shenzhen_sixdim.py`,
+`build_submission_evidence.py`), authorised images plus provider credentials
+(`run_shenzhen_sixdim.py`, `run_shenzhen_renewal_priority.py`), the frozen `outputs/submission/`
+runs (`evaluate_score_calibration.py`; `plot_submission_results.py` falls back to the notebook 02
+and 03 outputs) or a QGIS installation (`build_qgis_submission_map.py`). The
 [User Manual](USER_MANUAL.md) explains inputs, outputs, the notebook kernel and troubleshooting.
 
 ## Built-in tasks
@@ -169,10 +178,14 @@ Their recorded source model/hash remains authoritative; if it differs from the c
    (optional `cv` extra) and an OpenAI-compatible VLM endpoint. It needs authorised images of your
    own; the shipped demo images are placeholders and the Shenzhen images are not shipped. It also
    needs credentials in `.env`, `vlm.offline: false` and `vlm.allow_remote_images: true`; set the
-   last only after checking privacy, image licence and provider terms. Each uncached image is one
-   provider request, which may be billed. Validated responses are cached by image content, task,
-   model and request settings, so an identical re-run sends no new requests; the first call is not
-   made deterministic by the cache. Requirements and an example: User Manual §2.1.
+   last only after checking privacy, image licence and provider terms. A cache hit sends no
+   request. Each uncached image needs at least one provider request, which may be billed; a
+   transport, parse or schema failure triggers another attempt, up to `vlm.max_retries` attempts
+   in total, and the OpenAI SDK may retry some connection errors on its own. Only responses that
+   pass the schema check are cached, keyed by image content, task, model and request settings, so
+   an identical re-run sends no new requests; the first call is not made deterministic by the
+   cache. Requirements, an example and the template manifests in `data/live_smoke/`: User Manual
+   §2.1.
 
 ## Limitations
 

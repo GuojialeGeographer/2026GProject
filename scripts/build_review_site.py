@@ -230,8 +230,9 @@ descriptors are the segmentation shares and descriptors in their <code>ground_tr
 derived here as building + wall + fence share.</li>
 <li><strong>This project:</strong> the coordinate matching of 465 records to the image export, the VLM scores
 (gpt-5.4-mini), the validation tables, the spatial statistics and the spatial-block benchmark. The PRS-11 VLM
-scores come from a historical run whose prompt differs from the current <code>tasks/prs11.yaml</code>
-(provenance: <code>precomputed_contract_match = False</code>); they are replayed, not re-generated.</li>
+scores come from a historical run under an earlier request contract: the recorded prompt hash
+<code>35128c8cfbadece8</code> matches neither hash of the current <code>tasks/prs11.yaml</code>
+(provenance: <code>precomputed_contract_match = False</code>). They are replayed, not re-generated.</li>
 <li><strong>Synthetic:</strong> notebook 04 uses four generated solid-colour image pairs, a stand-in CV function
 and one preset model reply. Its metric table is not a validation.</li>
 </ul>

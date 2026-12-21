@@ -87,12 +87,23 @@ result = run_task(
 )
 ```
 
-**Cost and cache.** Every image (or image pair) without a cached response is one provider request,
-which may be billed. Validated responses are stored in the SQLite file `vlm.cache_db`, keyed by
-image content, task, model and request settings (prompt hash, provider ID, image size, JPEG quality,
-token limit). A re-run with identical inputs reuses them without new requests; changing the
-prompt, model or any of these settings, or deleting the cache file, triggers new requests. The cache
-does not make the first model call deterministic.
+**Cost and cache.** A cache hit sends no request. Every image (or image pair) without a cached
+response needs at least one provider request, which may be billed. A transport error, an
+unparseable reply or a schema violation triggers another attempt; `vlm.max_retries` (default 3) is
+the total number of PyRestore attempts per record. The OpenAI SDK may also retry some connection
+and rate-limit errors on its own, so the provider's usage log, not the image count, is the record
+of what was billed. Only responses that pass the task's schema check are written to the SQLite
+file `vlm.cache_db`, keyed by image content, task, model and request settings (prompt hash,
+provider ID, image size, JPEG quality, token limit). A hit returns the stored JSON without checking
+it again, so do not edit the cache file by hand. A re-run with identical inputs reuses the stored
+responses without new requests; changing the prompt, model or any of these settings, or deleting
+the cache file, triggers new requests. The cache does not make the first model call deterministic.
+
+`data/live_smoke/` holds two template manifests and no images. Both point to the git-ignored
+folder `data/live_smoke/your_authorised_images/`; without your own images there, a run stops at
+the missing-image check before any credential is read (`data/live_smoke/README.md`). The
+`allow_remote_images` switch guards the built-in client only; a client passed as `vlm_client=` is
+not checked.
 
 ## 3. Inputs
 
@@ -139,7 +150,10 @@ Keep the default (`True`) for live runs: a live analyzer needs the pixels.
 Either derive pairs with `pyrestore.make_pairs("m.csv")` or supply a table with columns
 `pair_id, site_id, before_capture_id, after_capture_id, before_image_path,
 after_image_path, before_lon, before_lat, after_lon, after_lat`. Relative paths are resolved from
-the pair CSV location. Rows that fail the recomputed comparability audit (distance / heading / capture-date
+the pair CSV location. `make_pairs` computes the heading difference from the manifest headings. For a
+supplied pair table, the audit recomputes distance and date order but takes the heading difference
+from its `heading_diff_deg` column and only checks it against the threshold (a blank value is not
+checked). Rows that fail the comparability audit (distance / heading / capture-date
 rules) remain in the table with `comparability_status='excluded'` and an `exclusion_reason`;
 `run_task` processes only `ok` pairs and reports the excluded count in `provenance.csv`.
 
@@ -193,7 +207,7 @@ For a live run see §2.1.
 |---|---|---|
 | `source` | yes | manifest CSV/DataFrame (single-scene) or pair table CSV/DataFrame (paired-scene) |
 | `task` | yes | task YAML path or loaded dict |
-| `config` | no | config YAML path, dict, or `None` for defaults (§4 of `pyrestore/config.py`) |
+| `config` | no | config YAML path, dict, or `None` for the defaults in `DEFAULT_CONFIG` (`pyrestore/config.py`) |
 | `cv_features`, `vlm_scores` | no | precomputed analyzer tables for an offline/reproduced run; omit both to call the live CV/VLM analyzers |
 | `labels` | no | table keyed by `capture_id` (single-scene) or `pair_id` (paired); its columns are attached to the indicator table as `human_*` columns. Labels are not used to compute any metric |
 | `reference` | no | the validation reference. Single-scene tasks: continuous values keyed by `capture_id`, compared through the task's `validation.mapping`. Paired tasks: categorical labels keyed by `pair_id` in the task's `validation.label_column` |
@@ -203,9 +217,12 @@ For a live run see §2.1.
 
 Validation runs when a `reference` table is passed, or when the task's `validation.reference`
 names a CSV that exists. A single-scene task given a reference but no `validation.mapping` stops
-with an error; a run without any reference is reported `not_validated`. Only records with
-`vlm_status = ok` are compared, and each target gets its own status (`validated`, `no_overlap`,
-`insufficient_sample`, `constant_input`, `missing_column`).
+with an error; a run without any reference is reported `not_validated`. Continuous
+(single-scene) validation compares only records with `vlm_status = ok`, and each target gets its
+own status (`validated`, `no_overlap`, `insufficient_sample`, `constant_input`, `missing_column`).
+Classification (paired) validation keeps every pair with a reference label: a failed call counts
+as a missing prediction (`n_missing_prediction`), an abstention is counted separately
+(`n_abstain`), and the overall metrics count both as wrong answers.
 
 Offline/reproduced runs pass `cv_features=` and/or `vlm_scores=` tables carrying the analyzer
 contract and provenance columns. Standalone validation and map functions remain importable from
@@ -226,7 +243,7 @@ managed files one by one, so an interruption during that final step is not cover
 | `cv_features.csv`, `vlm_scores.csv` | per-capture / per-pair analyzer outputs with `*_status` |
 | `indicators.gpkg`, `indicators.csv` | analysis-ready dataset (EPSG:4326 points) |
 | `quality_report.csv` | counts: inputs, valid coordinates, per-analyzer success/error, labelled rows |
-| `validation_report.csv` | target status, reference type, overlap; continuous targets: Pearson r with p and 95% CI, Spearman ρ, and calibration (predicted/reference mean, SD and range, distinct predicted values, MAE, mean bias); classification: selective + overall metrics, missing/invalid/abstention counts. Only records with `vlm_status = ok` are compared |
+| `validation_report.csv` | target status, reference type, overlap; continuous targets: Pearson r with p and 95% CI, Spearman ρ, and calibration (predicted/reference mean, SD and range, distinct predicted values, MAE, mean bias); classification: selective + overall metrics, missing/invalid/abstention counts. Continuous targets compare only records with `vlm_status = ok`; classification counts failed calls as missing predictions and abstentions separately |
 | `provenance.csv` | actual source model/hash, current task/request hashes, contract-match flag, analyzer modes (`live`, `precomputed`, `injected`), data status, counts and validation status |
 | `screening_map.html`, `spatial_stats.csv` | LISA screening map + global Moran's I with permutation p |
 | `run_manifest.json` | file set from the latest successful staged run; used to remove stale products |
