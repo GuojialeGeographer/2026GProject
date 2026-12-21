@@ -56,8 +56,43 @@ Live transmission also requires an explicit runtime acknowledgement:
 
 ```yaml
 vlm:
+  offline: false             # default; config/submission.yaml sets true for offline replays
   allow_remote_images: true  # only after privacy, licence and provider-term review
 ```
+
+### 2.1 What a live run needs
+
+A live run (no precomputed tables) needs all of the following; none of them ships with this
+repository:
+
+1. **Authorised images.** Street-view images you may send to the provider, on disk, and a manifest
+   pointing to them (§3.1). The shipped data cannot be used: `data/demo/images/` holds flat-colour
+   placeholders, and the Shenzhen manifests point to the author's local export, which is not
+   redistributed.
+2. **CV channel.** The optional extra (`uv sync --extra dev --extra cv --frozen`, which installs
+   PyTorch and Transformers and downloads the SegFormer weights on first use), or a precomputed
+   `cv_features` table.
+3. **Credentials.** `OPENAI_API_KEY` and, for a non-OpenAI endpoint, `OPENAI_BASE_URL` (§2).
+4. **Switches.** `vlm.offline: false` and `vlm.allow_remote_images: true`.
+
+```python
+from pyrestore import run_task
+
+result = run_task(
+    "my_images/manifest.csv",
+    "tasks/prs11.yaml",
+    {"vlm": {"offline": False, "allow_remote_images": True,
+             "cache_db": "cache/my_prs11.sqlite"}},
+    out_dir="outputs/my_prs11_live",
+)
+```
+
+**Cost and cache.** Every image (or image pair) without a cached response is one provider request,
+which may be billed. Validated responses are stored in the SQLite file `vlm.cache_db`, keyed by
+image content, task, model and request settings (prompt hash, provider ID, image size, JPEG quality,
+token limit). A re-run with identical inputs reuses them without new requests; changing the
+prompt, model or any of these settings, or deleting the cache file, triggers new requests. The cache
+does not make the first model call deterministic.
 
 ## 3. Inputs
 
@@ -129,22 +164,28 @@ Copy an existing task as a starting point; validate edits by re-running the demo
 ## 5. Running
 
 PyRestore intentionally exposes a Python API rather than a separate command-line interface. The
-notebooks are the primary executable walkthroughs. A direct Python run is:
+notebooks are the primary executable walkthroughs. A direct Python run that works on a fresh clone (offline replay with validation):
 
 ```python
 from pyrestore import make_pairs, run_task
 
 result = run_task(
-    source,
+    "data/shenzhen_prs11/manifest.csv",
     "tasks/prs11.yaml",
-    "config.yaml",
-    labels="labels.csv",
-    reference="human_prs.csv",
+    {"vlm": {"offline": True}},            # replay: no request, no image leaves the machine
+    cv_features="data/shenzhen_prs11/cv_features.csv",
+    vlm_scores="data/shenzhen_prs11/vlm_scores.csv",
+    reference="data/shenzhen_prs11/reference.csv",
+    check_files=False,
+    out_dir="outputs/manual_prs11",
 )
+print(result["validation_status"])         # validated
 
-pairs = make_pairs("manifest.csv")
-pairs.to_csv("pairs.csv", index=False)
+pairs = make_pairs("data/demo_pairs/manifest.csv")   # four synthetic pairs
+pairs.to_csv("outputs/demo_pairs.csv", index=False)
 ```
+
+For a live run see §2.1.
 
 `run_task` parameters:
 
@@ -154,14 +195,17 @@ pairs.to_csv("pairs.csv", index=False)
 | `task` | yes | task YAML path or loaded dict |
 | `config` | no | config YAML path, dict, or `None` for defaults (§4 of `pyrestore/config.py`) |
 | `cv_features`, `vlm_scores` | no | precomputed analyzer tables for an offline/reproduced run; omit both to call the live CV/VLM analyzers |
-| `labels` | no | human labels attached to the indicator table as `human_*` columns |
-| `reference` | no | human continuous reference values for correlation validation (single-scene tasks) |
+| `labels` | no | table keyed by `capture_id` (single-scene) or `pair_id` (paired); its columns are attached to the indicator table as `human_*` columns. Labels are not used to compute any metric |
+| `reference` | no | the validation reference. Single-scene tasks: continuous values keyed by `capture_id`, compared through the task's `validation.mapping`. Paired tasks: categorical labels keyed by `pair_id` in the task's `validation.label_column` |
 | `check_files` | no | `True` (default) requires every image file to exist; `False` for replays from precomputed tables without images |
 | `make_map` | no | `True` (default) runs LISA screening and writes the HTML map when the task declares `spatial` |
 | `out_dir` | no | output directory; defaults to `<config output.dir>/<task_id>`, i.e. `outputs/<task_id>/` |
 
-`reference`/`labels` are only consulted when the task YAML declares a `validation` block (§4);
-otherwise the run is reported `not_validated` regardless of what is passed.
+Validation runs when a `reference` table is passed, or when the task's `validation.reference`
+names a CSV that exists. A single-scene task given a reference but no `validation.mapping` stops
+with an error; a run without any reference is reported `not_validated`. Only records with
+`vlm_status = ok` are compared, and each target gets its own status (`validated`, `no_overlap`,
+`insufficient_sample`, `constant_input`, `missing_column`).
 
 Offline/reproduced runs pass `cv_features=` and/or `vlm_scores=` tables carrying the analyzer
 contract and provenance columns. Standalone validation and map functions remain importable from
@@ -172,8 +216,9 @@ contract and provenance columns. Standalone validation and map functions remain 
 Every file below is written under one run directory: `out_dir` if you passed it, otherwise
 `outputs/<task_id>/` relative to the current working directory (for example
 `outputs/restorative_quality_prs11/`). A run first writes to a temporary staging directory next
-to that path and only replaces the published one on success, so a failed run never corrupts the
-previous result.
+to that path. A run that fails before publication (invalid input or task contract, analyzer or
+validation error) leaves the previously published files in place. Publication then replaces the
+managed files one by one, so an interruption during that final step is not covered.
 
 | File | Content |
 |---|---|
@@ -202,8 +247,8 @@ previous result.
 | rows with `vlm_status='error'` | inspect `vlm_error` (schema violations, network); fix and re-run — cached successes are reused |
 | `Task ... declares a reference but no validation.mapping` | add the `validation.mapping` (continuous) or label columns (classification) to the task YAML |
 | `too few valid ... values for LISA screening` | fewer valid values than `spatial.k`; lower `k` or score more images |
-| SegFormer import error | `pip install -e ".[cv]"`, or pass precomputed CV tables |
-| slow VLM runs / proxy drops | images are auto-downscaled (`vlm.max_image_px`); the SQLite cache makes re-runs free |
+| SegFormer import error | `uv sync --extra dev --extra cv --frozen`, or pass precomputed CV tables |
+| slow VLM runs / proxy drops | images are auto-downscaled (`vlm.max_image_px`); re-running reuses cached successes and only re-sends the failed or uncached records (§2.1) |
 
 ## 8. Interpretation limits (read before publishing results)
 
