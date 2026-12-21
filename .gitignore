@@ -28,7 +28,7 @@ install.log
 .DS_Store
 
 # Local Jupyter kernel registration is machine-specific (absolute interpreter path); the
-# project's own kernel is registered at user level instead (see docs/USER_MANUAL.md).
+# project's own kernel is registered at user level instead (see USER_MANUAL.md).
 .jupyter/
 
 # Slide-build tooling: the two .mjs scripts require a proprietary runtime not available to
