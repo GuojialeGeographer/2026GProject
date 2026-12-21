@@ -159,8 +159,9 @@ def build(tests: int, coverage: str) -> None:
         "",
         "## Table B. Spatial-block ridge benchmark (five longitude blocks, leave-one-block-out)",
         "",
-        "Target: human PRS-11 mean. A demonstration that the output table feeds a downstream model,",
-        "not a new perception model.",
+        "Target: human PRS-11 mean. Five longitude blocks of 93 captures with no buffer between them,",
+        "so captures near a block boundary can have close neighbours in the training blocks.",
+        "A demonstration that the output table feeds a downstream model, not a new perception model.",
         "",
         _md_table(ml),
         "",
@@ -221,6 +222,19 @@ scores, demonstrated on urban restorative quality (PRS-11) at 465 Shenzhen locat
 <p>GeoInformatics Project, Politecnico di Milano, 2025/26 · Registered title: <em>Python toolbox for urban
 restorative quality assessment from street-view imagery</em> · Source code:
 <a href="{REPO}">{REPO}</a></p>
+<h2>What comes from where</h2>
+<ul>
+<li><strong>Ma and Kwan (2026):</strong> the Shenzhen street-view images (supplied to the author, not
+redistributed), the human PRS-11 and six-dimension ratings, and the CV columns. GVI, SVF and the colour/edge
+descriptors are the segmentation shares and descriptors in their <code>ground_truth.csv</code>; enclosure is
+derived here as building + wall + fence share.</li>
+<li><strong>This project:</strong> the coordinate matching of 465 records to the image export, the VLM scores
+(gpt-5.4-mini), the validation tables, the spatial statistics and the spatial-block benchmark. The PRS-11 VLM
+scores come from a historical run whose prompt differs from the current <code>tasks/prs11.yaml</code>
+(provenance: <code>precomputed_contract_match = False</code>); they are replayed, not re-generated.</li>
+<li><strong>Synthetic:</strong> notebook 04 uses four generated solid-colour image pairs, a stand-in CV function
+and one preset model reply. Its metric table is not a validation.</li>
+</ul>
 
 <h2>Documents</h2>
 <ul>
@@ -247,8 +261,9 @@ loaded online.</p>
 <h3>PRS-11 agreement with human ratings</h3>
 {_html_table(prs)}
 <h3>Downstream machine learning: spatial-block ridge benchmark</h3>
-<p>Target: human PRS-11 mean; five longitude blocks of 93 captures, leave-one-block-out. This shows that the output
-table can be passed straight to scikit-learn; it is not a new perception model.</p>
+<p>Target: human PRS-11 mean; five longitude blocks of 93 captures, leave-one-block-out, with no buffer between
+blocks, so captures near a block boundary can have close neighbours in the training blocks. This shows that the
+output table can be passed straight to scikit-learn; it is not a new perception model.</p>
 {_html_table(ml)}
 <h3>Six-dimension agreement with human ratings</h3>
 {_html_table(six)}

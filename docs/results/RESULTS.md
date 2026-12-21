@@ -15,8 +15,9 @@ and 03 (and, for the six-dimension spatial statistics, by the frozen submission 
 
 ## Table B. Spatial-block ridge benchmark (five longitude blocks, leave-one-block-out)
 
-Target: human PRS-11 mean. A demonstration that the output table feeds a downstream model,
-not a new perception model.
+Target: human PRS-11 mean. Five longitude blocks of 93 captures with no buffer between them,
+so captures near a block boundary can have close neighbours in the training blocks.
+A demonstration that the output table feeds a downstream model, not a new perception model.
 
 | Feature set | Features | Out-of-block R² | RMSE | Pearson r | Per-block R² range |
 |---|---|---|---|---|---|
