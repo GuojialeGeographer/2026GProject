@@ -22,12 +22,23 @@ georeferenced, GIS-ready dataset. Each task is a declarative YAML definition wit
 output schema and an optional validation reference, so a new task is added as a file rather than
 a code change.
 
-The case study is urban visual restorative quality, following the ART/PRS-11 construct, run on
-465 Shenzhen street-view images and validated against human PRS-11 ratings (Ma and Kwan, 2026,
-*Scientific Reports*). This case is the project's focus.
+The case study is urban visual restorative quality, following the ART/PRS-11 construct, at 465
+Shenzhen street-view locations (Ma and Kwan, 2026, *Scientific Reports*). This case is the
+project's focus. What comes from where:
+
+- **Ma and Kwan:** the street-view images (supplied to the author, not redistributed), the human
+  PRS-11 and six-dimension ratings, and the CV columns. GVI, SVF and the colour/edge descriptors
+  are the segmentation shares and descriptors in their `ground_truth.csv`; enclosure is derived
+  here as building + wall + fence share.
+- **This project:** the coordinate matching of 465 reference records to the image export; the
+  VLM scores (gpt-5.4-mini); the validation, spatial statistics (global Moran's I, LISA with
+  BH-FDR) and a five-block spatial ridge benchmark. The PRS-11 scores come from a historical run
+  whose prompt differs from the current `tasks/prs11.yaml`; provenance records
+  `precomputed_contract_match = false` for them.
 
 The same pipeline also runs three further tasks with no code changes: a six-dimension perception
-audit, a paired before/after renewal-detection demonstration on synthetic images, and a
+audit, a paired before/after renewal-detection demonstration on synthetic images with a preset model
+reply, and a
 single-scene renewal-priority screen. Restorative quality is the main case. The six-dimension task
 is also validated, against Shenzhen human ratings for the same 465 images. The two renewal tasks
 have no human reference: the paired task runs on four synthetic pairs and the priority screen is
@@ -36,7 +47,8 @@ reported as `not_validated`.
 PyRestore separates two evidence families:
 
 - **CV physical measurements**: segmentation-based composition (green view index, sky view
-  factor, enclosure, per-class shares, colour and edge statistics) from SegFormer.
+  factor, enclosure, per-class shares, colour and edge statistics), from the optional SegFormer
+  extractor in live runs or from a precomputed table (the Shenzhen cases).
 - **VLM semantic interpretations**: schema-shaped structured outputs from a vision-language
   model, defined entirely by the task file.
 
@@ -154,10 +166,13 @@ Their recorded source model/hash remains authoritative; if it differs from the c
    imagery was obtained from the dataset authors and is **not** redistributed. Sources, licences
    and what each data folder withholds are listed in [`data/README.md`](data/README.md).
 3. **Live extraction.** `run_task` without precomputed tables calls the SegFormer extractor
-   (optional `cv` extra) and an OpenAI-compatible VLM endpoint. Remote image transmission is off
-   by default. Set `vlm.allow_remote_images: true` only after checking privacy, image licence and
-   provider terms. Successful responses are request-fingerprint cached, so cached re-runs are
-   stable, though the first uncached model call may still be nondeterministic.
+   (optional `cv` extra) and an OpenAI-compatible VLM endpoint. It needs authorised images of your
+   own (the shipped demo images are placeholders and the Shenzhen images are not shipped),
+   credentials in `.env`, `vlm.offline: false` and `vlm.allow_remote_images: true`; set the last
+   only after checking privacy, image licence and provider terms. Each uncached image is one
+   provider request, which may be billed. Validated responses are cached by image content, task,
+   model and request settings, so an identical re-run sends no new requests; the first call is not
+   made deterministic by the cache. Requirements and an example: User Manual §2.1.
 
 ## Limitations
 
