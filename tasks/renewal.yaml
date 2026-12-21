@@ -1,6 +1,6 @@
 # Case B — paired-scene urban-renewal detection with nuisance accounting.
-# Prompt design follows the expert-knowledge-guided scheme of Bai et al. (Applied Geography,
-# accepted): renewal definition injection, explicit negative-sample rules for the three
+# Prompt design follows the expert-knowledge-guided scheme of Bai et al. (Applied Geography 195,
+# 104152, 2026): renewal definition injection, explicit negative-sample rules for the three
 # high-frequency false positives, and mutually exclusive renewal types.
 #
 # DATA STATUS: no before/after panel ships with this repository. Build pairs with

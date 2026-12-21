@@ -26,7 +26,7 @@ Each pair must satisfy the `pair_contract` (declared in `tasks/renewal.yaml`):
 Scale: 200–500 audited pairs suffice for a methods demonstration (Bai et al. used ~105k pairs for
 a city-scale study; that is a scaling question, not a methods question).
 
-## 3. Taxonomy and prompt design (from Bai et al., Applied Geography, accepted)
+## 3. Taxonomy and prompt design (from Bai et al., *Applied Geography* 195, 104152, 2026)
 
 - **7 non-overlapping taxonomy types (multi-label selection allowed)**: greening_landscape · road_traffic ·
   building_facade_material · public_facility_street_furniture · spatial_interface ·
