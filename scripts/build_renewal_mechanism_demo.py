@@ -1,8 +1,9 @@
 """Build the submission-safe paired-scene mechanism demonstration.
 
-Both analyzers are deterministic injected fixtures and provenance records that fact explicitly.
-The product demonstrates contracts, deltas, abstention-ready fields and failure transparency; it
-does not estimate real urban-renewal detection performance.
+Both analyzers are injected: a green-share stand-in replaces SegFormer and one preset JSON reply
+replaces the model. provenance.csv records cv_execution/vlm_execution = injected and a synthetic
+data_status. The output shows the paired contract, the CV deltas and the renewal output fields; it
+does not estimate urban-renewal detection performance.
 """
 from __future__ import annotations
 

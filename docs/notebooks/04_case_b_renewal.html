@@ -7803,13 +7803,25 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="PyRestore-04-%E2%80%94-Case-B-mechanics:-paired-scene-urban-renewal-detection-(synthetic)">PyRestore 04 — Case B mechanics: paired-scene urban-renewal detection (synthetic)<a class="anchor-link" href="#PyRestore-04-%E2%80%94-Case-B-mechanics:-paired-scene-urban-renewal-detection-(synthetic)">¶</a></h1><p>A renewal claim needs temporal evidence: two comparable captures of the same site. This notebook
-demonstrates the paired-scene <strong>mechanics</strong> end to end on clearly-labelled synthetic imagery —
-pair derivation with a comparability audit, the expert-knowledge-guided renewal prompt, CV
-change deltas, and validation with abstentions.</p>
-<p><strong>Data status:</strong> no real before/after panel ships with this repository (the local Shenzhen
-collection contains different years but no same-location panel at audited tolerances). Real-data
-routes and the labelling protocol: <code>docs/CASE_B_PROTOCOL.md</code>. The eight synthetic images are
-written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
+runs the paired-scene code path on <strong>synthetic inputs only</strong>. It shows pair derivation with a
+comparability audit, the renewal task contract, CV change deltas and how the classification
+metrics are computed. It does not measure detection accuracy.</p>
+<p><strong>What is synthetic here:</strong></p>
+<ul>
+<li><strong>Images:</strong> four sites x two dates, each image one solid colour (brown for 2017, green for 2022).</li>
+<li><strong>CV channel:</strong> <code>demo_cv_extractor</code> below counts green-dominant pixels as <code>GVI</code>; the other
+composition fields are fixed constants. It replaces the SegFormer extractor and is not a CV
+measurement.</li>
+<li><strong>VLM channel:</strong> <code>InlineVLMClient</code> returns one preset JSON reply (<code>renewal_detected = yes</code>) for
+every pair. No model is called.</li>
+<li><strong>Labels:</strong> the reference labels in section 4 are copied from that preset reply, so every
+label and every prediction is <code>yes</code>.</li>
+</ul>
+<p><code>provenance.csv</code> records <code>data_status</code> and the analyzer modes (<code>injected</code>); the run itself stays
+<code>not_validated</code>, and the metric table in section 4 carries a synthetic status. Real-data routes and the labelling protocol are in <code>docs/CASE_B_PROTOCOL.md</code>.
+No same-location before/after panel ships with this repository; the local Shenzhen collection
+contains different years but no same-location panel at the audited tolerances. The eight
+synthetic images are written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 </div>
 </div>
 </div>
@@ -7857,7 +7869,7 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <span class="n">demo</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/notebook/demo_pairs"</span><span class="p">)</span>  <span class="c1"># generated here, never inside data/</span>
 <span class="n">demo</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="c1"># Four synthetic sites x two epochs. Distinct palettes stand in for visual change.</span>
+<span class="c1"># Four synthetic sites x two dates. One solid colour per date stands in for visual change.</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">year</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">2017</span><span class="p">,</span> <span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">60</span><span class="p">)),</span> <span class="p">(</span><span class="mi">2022</span><span class="p">,</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">140</span><span class="p">,</span> <span class="mi">80</span><span class="p">))):</span>
@@ -7866,7 +7878,9 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
         <span class="n">Image</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">,</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">color</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"site_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"site</span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"capture_id"</span><span class="p">:</span> <span class="n">capture_id</span><span class="p">,</span> <span class="s2">"image_path"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
                      <span class="s2">"lon"</span><span class="p">:</span> <span class="mf">2.20</span> <span class="o">+</span> <span class="n">site</span> <span class="o">*</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">:</span> <span class="mf">41.41</span> <span class="o">+</span> <span class="n">site</span> <span class="o">*</span> <span class="mf">0.008</span><span class="p">,</span>
-                     <span class="s2">"captured_at"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-06"</span><span class="p">,</span> <span class="s2">"heading"</span><span class="p">:</span> <span class="mi">45</span><span class="p">})</span>
+                     <span class="s2">"captured_at"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-06"</span><span class="p">,</span> <span class="s2">"heading"</span><span class="p">:</span> <span class="mi">45</span><span class="p">,</span>
+                     <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"synthetic (generated by notebook 04)"</span><span class="p">,</span>
+                     <span class="s2">"licence"</span><span class="p">:</span> <span class="s2">"synthetic; no third-party content"</span><span class="p">})</span>
 <span class="n">manifest</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 <span class="n">portable_manifest</span> <span class="o">=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">portable_manifest</span><span class="p">[</span><span class="s2">"image_path"</span><span class="p">]</span> <span class="o">=</span> <span class="n">portable_manifest</span><span class="p">[</span><span class="s2">"image_path"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
@@ -7911,6 +7925,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <th>lat</th>
 <th>captured_at</th>
 <th>heading</th>
+<th>source</th>
+<th>licence</th>
 </tr>
 </thead>
 <tbody>
@@ -7923,6 +7939,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <td>41.410</td>
 <td>2017-06</td>
 <td>45</td>
+<td>synthetic (generated by notebook 04)</td>
+<td>synthetic; no third-party content</td>
 </tr>
 <tr>
 <th>1</th>
@@ -7933,6 +7951,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <td>41.410</td>
 <td>2022-06</td>
 <td>45</td>
+<td>synthetic (generated by notebook 04)</td>
+<td>synthetic; no third-party content</td>
 </tr>
 <tr>
 <th>2</th>
@@ -7943,6 +7963,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <td>41.418</td>
 <td>2017-06</td>
 <td>45</td>
+<td>synthetic (generated by notebook 04)</td>
+<td>synthetic; no third-party content</td>
 </tr>
 <tr>
 <th>3</th>
@@ -7953,6 +7975,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <td>41.418</td>
 <td>2022-06</td>
 <td>45</td>
+<td>synthetic (generated by notebook 04)</td>
+<td>synthetic; no third-party content</td>
 </tr>
 <tr>
 <th>4</th>
@@ -7963,6 +7987,8 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <td>41.426</td>
 <td>2017-06</td>
 <td>45</td>
+<td>synthetic (generated by notebook 04)</td>
+<td>synthetic; no third-party content</td>
 </tr>
 </tbody>
 </table>
@@ -8143,7 +8169,9 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="3.-Run-the-renewal-task-(VLM-reply-injected;-CV-channel-runs-for-real-deltas)">3. Run the renewal task (VLM reply injected; CV channel runs for real deltas)<a class="anchor-link" href="#3.-Run-the-renewal-task-(VLM-reply-injected;-CV-channel-runs-for-real-deltas)">¶</a></h2>
+<h2 id="3.-Run-the-renewal-task-with-a-preset-reply-and-a-stand-in-CV-function">3. Run the renewal task with a preset reply and a stand-in CV function<a class="anchor-link" href="#3.-Run-the-renewal-task-with-a-preset-reply-and-a-stand-in-CV-function">¶</a></h2><p>Both analyzers are injected, so <code>provenance.csv</code> records <code>cv_execution = injected</code> and
+<code>vlm_execution = injected</code>. The model name is set to <code>preset-reply-no-model-call</code> so that the
+<code>vlm_model</code> column cannot be read as a real model run.</p>
 </div>
 </div>
 </div>
@@ -8176,11 +8204,11 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
     <span class="s2">"evidence"</span><span class="p">:</span> <span class="s2">"vegetation share increases between the captures"</span><span class="p">,</span>
 <span class="p">})</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">demo_cv_extractor</span><span class="p">(</span><span class="n">image_path</span><span class="p">,</span> <span class="n">cfg</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Deterministic CV stand-in for the synthetic images (green-dominance share).</span>
+<span class="w">    </span><span class="sd">"""Stand-in for the CV channel on the synthetic images; not a segmentation result.</span>
 
-<span class="sd">    The live extractor (pyrestore.cv.extract_cv_batch) needs the optional torch extra; this</span>
-<span class="sd">    notebook is a mechanics demonstration on synthetic images, so a transparent stand-in</span>
-<span class="sd">    keeps it runnable everywhere. The 2022 palettes are greener -&gt; positive GVI delta.</span>
+<span class="sd">    GVI is the share of pixels whose green channel exceeds red and blue; all other composition</span>
+<span class="sd">    fields are constants. The real extractor (pyrestore.cv.extract_cv_batch) needs the optional</span>
+<span class="sd">    `cv` extra. On these solid-colour images GVI is 0 for 2017 and 1 for 2022 by construction.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
@@ -8191,10 +8219,18 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
             <span class="s2">"seg_wall"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"seg_fence"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"GVI"</span><span class="p">:</span> <span class="n">green_share</span><span class="p">,</span> <span class="s2">"SVF"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span>
             <span class="s2">"enclosure"</span><span class="p">:</span> <span class="mf">0.13</span><span class="p">}</span>
 
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">({</span><span class="s2">"vlm"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cache_db"</span><span class="p">:</span> <span class="s2">"cache/demo_renewal_cache.sqlite"</span><span class="p">}})</span>
+<span class="n">cfg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">({</span>
+    <span class="s2">"vlm"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="s2">"preset-reply-no-model-call"</span><span class="p">,</span> <span class="s2">"cache_db"</span><span class="p">:</span> <span class="s2">"cache/demo_renewal_cache.sqlite"</span><span class="p">},</span>
+    <span class="s2">"provenance"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"data_status"</span><span class="p">:</span> <span class="s2">"synthetic: four solid-colour before/after pairs generated in notebook 04"</span><span class="p">,</span>
+        <span class="s2">"run_note"</span><span class="p">:</span> <span class="s2">"CV = green-share stand-in; VLM = one preset reply; no detection-accuracy claim"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">})</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">run_task</span><span class="p">(</span><span class="n">demo</span> <span class="o">/</span> <span class="s2">"manifest.csv"</span><span class="p">,</span> <span class="s2">"tasks/renewal.yaml"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span>
                   <span class="n">cv_extractor</span><span class="o">=</span><span class="n">demo_cv_extractor</span><span class="p">,</span> <span class="n">vlm_client</span><span class="o">=</span><span class="n">InlineVLMClient</span><span class="p">(</span><span class="n">reply</span><span class="p">),</span>
                   <span class="n">make_map</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"provenance"</span><span class="p">][[</span><span class="s2">"vlm_model"</span><span class="p">,</span> <span class="s2">"cv_execution"</span><span class="p">,</span> <span class="s2">"vlm_execution"</span><span class="p">,</span> <span class="s2">"data_status"</span><span class="p">]]</span>
+      <span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 <span class="n">result</span><span class="p">[</span><span class="s2">"indicators"</span><span class="p">][[</span><span class="s2">"pair_id"</span><span class="p">,</span> <span class="s2">"before_capture_id"</span><span class="p">,</span> <span class="s2">"after_capture_id"</span><span class="p">,</span>
                       <span class="s2">"GVI_delta"</span><span class="p">,</span> <span class="s2">"SVF_delta"</span><span class="p">,</span> <span class="s2">"vlm_renewal_detected"</span><span class="p">,</span>
                       <span class="s2">"vlm_confidence"</span><span class="p">,</span> <span class="s2">"vlm_evidence"</span><span class="p">]]</span>
@@ -8207,6 +8243,14 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>                 vlm_model cv_execution vlm_execution                                                              data_status
+preset-reply-no-model-call     injected      injected synthetic: four solid-colour before/after pairs generated in notebook 04
+</pre>
+</div>
+</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
@@ -8297,7 +8341,12 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-Validation-with-abstentions:-uncertain-is-never-hidden-inside-F1">4. Validation with abstentions: <code>uncertain</code> is never hidden inside F1<a class="anchor-link" href="#4.-Validation-with-abstentions:-uncertain-is-never-hidden-inside-F1">¶</a></h2>
+<h2 id="4.-Metric-computation-on-copied-labels-(not-a-validation)">4. Metric computation on copied labels (not a validation)<a class="anchor-link" href="#4.-Metric-computation-on-copied-labels-(not-a-validation)">¶</a></h2><p><code>validate_classification</code> is called here only to show its output columns. The labels are
+copied from the preset reply, so all four labels and all four predictions are <code>yes</code>. F1 = 1
+and <code>n_abstain = 0</code> follow from that construction; they say nothing about detection accuracy,
+and no abstention occurred. The reference type and the status are therefore overwritten with
+synthetic markers. How <code>uncertain</code> replies are counted as abstentions is tested in
+<code>tests/test_validate.py::test_validate_classification_counts_abstentions</code>.</p>
 </div>
 </div>
 </div>
@@ -8313,7 +8362,7 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 
 <span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"pair_id"</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"indicators"</span><span class="p">][</span><span class="s2">"pair_id"</span><span class="p">],</span>
-    <span class="c1"># illustration labels matching the injected replies</span>
+    <span class="c1"># copied from the preset reply: every label is "yes", like every prediction</span>
     <span class="s2">"renewal_label"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"yes"</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"indicators"</span><span class="p">]),</span>
 <span class="p">})</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">validate_classification</span><span class="p">(</span>
@@ -8322,8 +8371,10 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
     <span class="n">prediction_column</span><span class="o">=</span><span class="s2">"vlm_renewal_detected"</span><span class="p">,</span>
     <span class="n">positive_value</span><span class="o">=</span><span class="s2">"yes"</span><span class="p">,</span>
     <span class="n">abstain_values</span><span class="o">=</span><span class="p">(</span><span class="s2">"uncertain"</span><span class="p">,),</span>
+    <span class="n">reference_type</span><span class="o">=</span><span class="s2">"synthetic_labels_copied_from_preset_reply"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">report</span>
+<span class="n">report</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"synthetic_mechanics_only"</span>   <span class="c1"># not a validation result</span>
+<span class="n">report</span><span class="p">[[</span><span class="s2">"reference_type"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"tp"</span><span class="p">,</span> <span class="s2">"fp"</span><span class="p">,</span> <span class="s2">"fn"</span><span class="p">,</span> <span class="s2">"tn"</span><span class="p">,</span> <span class="s2">"n_abstain"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]]</span>
 </pre></div>
 </div>
 </div>
@@ -8354,57 +8405,32 @@ written to <code>outputs/notebook/demo_pairs/</code> when the notebook runs.</p>
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>kind</th>
-<th>n</th>
-<th>n_overlap</th>
-<th>n_evaluable</th>
-<th>n_missing_reference</th>
-<th>n_missing_prediction</th>
-<th>n_invalid_reference</th>
-<th>n_invalid_prediction</th>
 <th>reference_type</th>
-<th>positive_value</th>
-<th>...</th>
+<th>n</th>
+<th>tp</th>
+<th>fp</th>
+<th>fn</th>
 <th>tn</th>
 <th>n_abstain</th>
-<th>precision</th>
-<th>recall</th>
 <th>f1</th>
-<th>accuracy</th>
-<th>coverage</th>
-<th>overall_recall</th>
-<th>overall_accuracy</th>
 <th>status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <th>0</th>
-<td>classification</td>
+<td>synthetic_labels_copied_from_preset_reply</td>
 <td>4</td>
 <td>4</td>
-<td>4</td>
 <td>0</td>
 <td>0</td>
 <td>0</td>
 <td>0</td>
-<td>unspecified_reference</td>
-<td>yes</td>
-<td>...</td>
-<td>0</td>
-<td>0</td>
 <td>1.0</td>
-<td>1.0</td>
-<td>1.0</td>
-<td>1.0</td>
-<td>1.0</td>
-<td>1.0</td>
-<td>1.0</td>
-<td>validated</td>
+<td>synthetic_mechanics_only</td>
 </tr>
 </tbody>
 </table>
-<p>1 rows × 23 columns</p>
 </div>
 </div>
 </div>
