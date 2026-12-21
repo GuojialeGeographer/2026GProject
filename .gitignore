@@ -15,6 +15,9 @@ dist/
 .env
 .env.bak*
 
+# Images a user supplies for a live run under their own authorisation; never tracked
+data/live_smoke/your_authorised_images/
+
 # Run products (regenerable with `pyrestore.run_task` or the notebooks)
 outputs/
 cache/*.sqlite
