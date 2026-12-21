@@ -167,9 +167,9 @@ Their recorded source model/hash remains authoritative; if it differs from the c
    and what each data folder withholds are listed in [`data/README.md`](data/README.md).
 3. **Live extraction.** `run_task` without precomputed tables calls the SegFormer extractor
    (optional `cv` extra) and an OpenAI-compatible VLM endpoint. It needs authorised images of your
-   own (the shipped demo images are placeholders and the Shenzhen images are not shipped),
-   credentials in `.env`, `vlm.offline: false` and `vlm.allow_remote_images: true`; set the last
-   only after checking privacy, image licence and provider terms. Each uncached image is one
+   own; the shipped demo images are placeholders and the Shenzhen images are not shipped. It also
+   needs credentials in `.env`, `vlm.offline: false` and `vlm.allow_remote_images: true`; set the
+   last only after checking privacy, image licence and provider terms. Each uncached image is one
    provider request, which may be billed. Validated responses are cached by image content, task,
    model and request settings, so an identical re-run sends no new requests; the first call is not
    made deterministic by the cache. Requirements and an example: User Manual §2.1.
