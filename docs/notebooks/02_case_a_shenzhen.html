@@ -7813,8 +7813,10 @@ enclosure is derived here as building + wall + fence share.</li>
 run (model gpt-5.4-mini, prompt hash <code>35128c8cfbadece8</code>), the spatial statistics and the
 spatial-block benchmark in section 4.</li>
 </ul>
-<p>The historical VLM scores were produced with an earlier prompt. The current <code>tasks/prs11.yaml</code>
-has a different prompt hash, so <code>provenance.csv</code> reports <code>precomputed_contract_match = False</code>.
+<p>The historical VLM scores were produced under an earlier request contract: the recorded hash
+matches neither the task hash nor the request hash of the current <code>tasks/prs11.yaml</code>, and the
+original prompt text is not in the repository. <code>provenance.csv</code> therefore reports
+<code>precomputed_contract_match = False</code>.
 No image is read and no model is called in this notebook.</p>
 <p><strong>Limits of this replay:</strong> the CV values are segmentation estimates, not field measurements;
 agreement with the human ratings differs strongly between dimensions (validation report below);
@@ -19442,9 +19444,11 @@ licence, privacy and provider terms.</li>
     <span class="n">out_dir</span><span class="o">=</span><span class="s2">"outputs/my_prs11_live"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
-<p>Each image without a cached response is one request to the provider, which may be billed.
-Responses are cached in the SQLite file by image content, task, model and request settings, so a
-re-run with the same inputs reuses them without new requests. A new run produces new scores for
+<p>A cache hit sends no request. Each image without a cached response needs at least one provider
+request, which may be billed; a transport, parse or schema failure triggers another attempt, up to
+<code>vlm.max_retries</code> attempts in total, and the OpenAI SDK may retry some connection errors on its
+own. Only responses that pass the schema check are cached, keyed by image content, task, model
+and request settings; a re-run with identical inputs reuses them without new requests. A new run produces new scores for
 the current prompt; it does not reproduce the historical scores replayed above.</p>
 </div>
 </div>

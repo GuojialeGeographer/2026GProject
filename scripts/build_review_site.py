@@ -8,7 +8,7 @@ Inputs are files already in ``docs/``: ``docs/results/*.csv`` (copied from the n
 and the frozen six-dimension spatial run), ``docs/figures/*`` and ``docs/notebooks/*.html``
 (``jupyter nbconvert --to html --output-dir docs/notebooks notebooks/0*.ipynb``).
 
-    uv run python scripts/build_review_site.py --tests 80 --coverage 77.96
+    uv run python scripts/build_review_site.py --tests 90 --coverage 78.53
 """
 from __future__ import annotations
 
@@ -306,7 +306,7 @@ derived numeric tables, so every number on this page can be recomputed without t
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tests", type=int, required=True, help="number of passing tests")
-    parser.add_argument("--coverage", required=True, help="total coverage percentage, e.g. 77.96")
+    parser.add_argument("--coverage", required=True, help="total coverage percentage, e.g. 78.53")
     args = parser.parse_args()
     build(args.tests, args.coverage)
     print(f"wrote {DOCS / 'index.html'} and {RESULTS / 'RESULTS.md'}")

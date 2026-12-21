@@ -7878,7 +7878,7 @@ Different prompt templates: True
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-Offline-replay-of-the-real-six-dimension-run">1. Offline replay of the real six-dimension run<a class="anchor-link" href="#1.-Offline-replay-of-the-real-six-dimension-run">¶</a></h2><p>The precomputed tables retain the source model, prompt hash, request hash and row-level status. PyRestore checks those fields against the current task contract before publishing a new managed output directory.</p>
+<h2 id="1.-Offline-replay-of-the-real-six-dimension-run">1. Offline replay of the real six-dimension run<a class="anchor-link" href="#1.-Offline-replay-of-the-real-six-dimension-run">¶</a></h2><p>The precomputed tables retain the source model (<code>vlm_model</code>), the prompt hash recorded by the run (<code>prompt_hash</code>) and the row-level status (<code>vlm_status</code>). PyRestore compares the recorded hash with the current task and request hashes and writes the result to <code>provenance.csv</code> before publishing a new managed output directory.</p>
 </div>
 </div>
 </div>

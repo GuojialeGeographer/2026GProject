@@ -8448,7 +8448,7 @@ synthetic markers. How <code>uncertain</code> replies are counted as abstentions
 panoramas in Shenzhen) — routes, costs and licence notes in <code>docs/CASE_B_PROTOCOL.md</code>.</li>
 <li><code>pairs = make_pairs("real.csv"); pairs.to_csv("real_pairs.csv", index=False)</code> → audit coverage before labelling.</li>
 <li>Human-label ≥150–300 pairs incl. ≥30% nuisance negatives (season / temporary use / maintenance).</li>
-<li>Model pre-experiment on ~50 pairs, then run the full task with <code>reference=labels.csv</code>.</li>
+<li>Model pre-experiment on ~50 pairs, then run the full task with <code>reference="labels.csv"</code>.</li>
 </ol>
 <p><strong>Prohibited wording (terminology contract):</strong> a single-image condition score is not renewal
 detection; a VLM rationale is not a causal explanation; and the detector classifies substantive

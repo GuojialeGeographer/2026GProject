@@ -7805,8 +7805,9 @@ a.anchor-link {
 <h1 id="PyRestore-01-%E2%80%94-Single-scene-framework-demonstration-(offline)">PyRestore 01 — Single-scene framework demonstration (offline)<a class="anchor-link" href="#PyRestore-01-%E2%80%94-Single-scene-framework-demonstration-(offline)">¶</a></h1><p><strong>Claim under demonstration:</strong> one shared data &amp; execution contract turns a georeferenced
 image manifest into an analysis-ready, provenance-recorded, GIS-exportable dataset —
 without the pipeline knowing anything about the task semantics.</p>
-<p>This notebook runs fully offline: the CV and VLM indicator tables for the 12 demo panoramas
-(Barcelona sample) are precomputed and shipped under <code>data/demo/</code>. Section 6 lists what a live
+<p>This notebook runs offline: the CV and VLM indicator tables for the 12 demo panoramas
+(Barcelona sample) are precomputed and shipped under <code>data/demo/</code>. Only the interactive map loads
+its OpenStreetMap basemap tiles from the internet when it is displayed. Section 6 lists what a live
 run needs; it cannot be run on the shipped demo images.</p>
 <p><strong>About the demo images:</strong> the original Barcelona photos are not redistributable, so
 <code>data/demo/images/</code> ships 12 flat-colour placeholder JPEGs under the same filenames instead —
@@ -9000,9 +9001,11 @@ checking image licence, privacy and provider terms.</li>
     <span class="n">out_dir</span><span class="o">=</span><span class="s2">"outputs/my_prs11_live"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
-<p>Each image without a cached response is one provider request, which may be billed. The SQLite
-cache stores validated responses keyed by image content, task, model and request settings; a
-re-run with identical inputs reuses them without new requests. A failed request is kept as a row
+<p>A cache hit sends no request. Each image without a cached response needs at least one provider
+request, which may be billed; a transport, parse or schema failure triggers another attempt, up to
+<code>vlm.max_retries</code> attempts in total, and the OpenAI SDK may retry some connection errors on its
+own. Only responses that pass the schema check are cached, keyed by image content, task, model
+and request settings; a re-run with identical inputs reuses them without new requests. A record whose attempts all fail is kept as a row
 with <code>vlm_status = error</code>.</p>
 <p><strong>What this notebook does not claim:</strong> VLM scores are perceptual interpretations, not measured
 human experience; the map supports preliminary visual screening, not health outcomes.</p>
