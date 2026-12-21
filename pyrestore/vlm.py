@@ -384,23 +384,30 @@ def analyse_images(
     if vcfg.get("offline", False):
         raise RuntimeError(f"offline mode: no cached VLM response for {key!r} (task {task_id!r})")
 
-    if client is None:
-        if not vcfg.get("allow_remote_images", False):
-            raise RuntimeError(
-                "Remote image transmission is disabled. Set vlm.allow_remote_images: true "
-                "only after confirming image privacy, licence and provider terms."
-            )
-        from openai import OpenAI
+    # Every image of the SceneSet must be readable before anything leaves the machine: check the
+    # files and encode the message locally first, so a missing image never reaches the credential
+    # lookup or the client (with content_addressed_cache off, the cache key reads no file).
+    missing = [p for p in paths if not os.path.isfile(p)]
+    if missing:
+        raise FileNotFoundError(f"image file(s) not found for {key!r}: {missing}")
 
-        api_key, base_url = _credentials()
-        client = OpenAI(api_key=api_key, base_url=base_url)
-
+    if client is None and not vcfg.get("allow_remote_images", False):
+        raise RuntimeError(
+            "Remote image transmission is disabled. Set vlm.allow_remote_images: true "
+            "only after confirming image privacy, licence and provider terms."
+        )
     messages = build_messages(
         task,
         paths,
         int(vcfg.get("max_image_px", 1024)),
         int(vcfg.get("jpeg_quality", 85)),
     )
+    if client is None:
+        from openai import OpenAI
+
+        api_key, base_url = _credentials()
+        client = OpenAI(api_key=api_key, base_url=base_url)
+
     max_tokens = int(vcfg.get("max_completion_tokens", 800))
     retries = int(vcfg.get("max_retries", 3))
     temperature = task["prompt"].get("temperature")

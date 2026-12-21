@@ -69,3 +69,75 @@ def test_live_manifests_point_inside_the_ignored_image_folder():
         for value in table["image_path"]:
             assert value.startswith("your_authorised_images/")
             assert not (manifest_path.parent / value).exists()
+
+
+class _RecordingOpenAI:
+    """Stand-in for ``openai.OpenAI``: records construction and any request attempt."""
+
+    events: list[str] = []
+
+    def __init__(self, **kwargs):
+        self.events.append("client")
+
+    @property
+    def chat(self):
+        self.events.append("request")
+        raise AssertionError("no request expected")
+
+
+@pytest.mark.parametrize("manifest_path", LIVE_MANIFESTS, ids=lambda p: p.name)
+def test_missing_images_stop_before_credentials_with_both_checks_off(
+    tmp_path, no_outbound, monkeypatch, manifest_path
+):
+    """check_files=False and content_addressed_cache=False: nothing reads the files before the VLM
+    stage, so analyse_images itself must stop each record before credentials or a client."""
+    import openai
+
+    _RecordingOpenAI.events = []
+    monkeypatch.setattr(openai, "OpenAI", _RecordingOpenAI)
+    cfg = {
+        "vlm": {
+            "offline": False,
+            "allow_remote_images": True,
+            "content_addressed_cache": False,
+            "cache_db": str(tmp_path / "c.sqlite"),
+        },
+        "output": {"dir": str(tmp_path / "out")},
+    }
+    result = run_task(
+        manifest_path,
+        ROOT / "tasks" / "prs11.yaml",
+        cfg,
+        check_files=False,
+        make_map=False,
+        out_dir=tmp_path / "run",
+    )
+    scores = result["vlm_scores"]
+    assert len(scores) == 2
+    assert scores["vlm_status"].eq("error").all()
+    assert scores["vlm_error"].str.startswith("image file(s) not found").all()
+    assert no_outbound == []
+    assert _RecordingOpenAI.events == []
+
+
+@pytest.mark.parametrize("manifest_path", LIVE_MANIFESTS, ids=lambda p: p.name)
+def test_injected_client_receives_no_request_for_missing_images(tmp_path, no_outbound, manifest_path):
+    from tests.conftest import FakeVLMClient, prs11_reply
+
+    client = FakeVLMClient(prs11_reply())
+    cfg = {
+        "vlm": {"offline": False, "content_addressed_cache": False, "cache_db": str(tmp_path / "c.sqlite")},
+        "output": {"dir": str(tmp_path / "out")},
+    }
+    result = run_task(
+        manifest_path,
+        ROOT / "tasks" / "prs11.yaml",
+        cfg,
+        check_files=False,
+        make_map=False,
+        out_dir=tmp_path / "run",
+        vlm_client=client,
+    )
+    assert result["vlm_scores"]["vlm_status"].eq("error").all()
+    assert client.calls == 0
+    assert no_outbound == []
