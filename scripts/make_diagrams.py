@@ -289,7 +289,7 @@ def swatch(ax, x, y, fill, edge, label):
     text(ax, x + 5.4, y, label, ha="left", colour=GREY)
 
 
-# ------------------------------------------------------------------ Figure 5: block diagram
+# ------------------------------------------------------------------ Figure 6: block diagram
 def block_diagram() -> None:
     exists(manifest, "load_manifest")
     exists(config, "load_config")
@@ -401,7 +401,7 @@ def block_diagram() -> None:
     save(fig, ax, "fig03_block_diagram")
 
 
-# ------------------------------------------------------------------ Figure 6: BPMN
+# ------------------------------------------------------------------ Figure 4: BPMN
 def gateway(ax, x, y, r=3.2):
     """Exclusive gateway."""
     ax.add_patch(Polygon([(x - r, y), (x, y + r), (x + r, y), (x, y - r)], closed=True, facecolor=WHITE,
@@ -558,7 +558,7 @@ def bpmn() -> None:
     save(fig, ax, "fig04_bpmn")
 
 
-# ------------------------------------------------------------------ Figure 7: ER diagram
+# ------------------------------------------------------------------ Figure 5: ER diagram
 def entity(ax, x, y_top, w, name, source, rows, *, fill=BLUE_F, edge=BLUE, row_h=3.5, dashed=False,
            attribute_x=10.2):
     """Entity as a table. rows = [(key_mark, attribute)]. Returns the y of the bottom edge."""
@@ -639,7 +639,7 @@ def er_diagram() -> None:
     save(fig, ax, "fig05_er_diagram")
 
 
-# ------------------------------------------------------------------ Figure 8: state machine
+# ------------------------------------------------------------------ Figure 7: state machine
 def state_diagram() -> None:
     exists(vlm, "analyse_images", "parse_response", "validate_response_object", "request_hash")
     exists(cache, "scene_cache_key")
@@ -695,7 +695,7 @@ def state_diagram() -> None:
     save(fig, ax, "fig06_state_diagram")
 
 
-# ------------------------------------------------------------------ Figure 9: UML module diagram
+# ------------------------------------------------------------------ Figure 8: UML module diagram
 def uml() -> None:
     members = {
         "pipeline": (pipeline, ["run_task(source, task, config, ...)"]),

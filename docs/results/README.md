@@ -12,10 +12,10 @@ The last column gives the table and figure numbers used in the report.
 | `table8_all_seeds.csv`, `table8_chosen_settings.csv` | same | the forest with five seeds; the settings chosen in every fold, with the number of similar images `prior_k` |
 | `text_prior_direct_correlation.csv` | same | mean of the four description scores against the human mean, without prior and with 5, 10 and 20 similar images in the prompt |
 | `text_prior_run_record.json` | `scripts/shenzhen_text_prior.py` | settings, number of requests, tokens and list-price cost of scoring the descriptions |
-| `check_boundary_buffer.csv` | same | the comparison again when images within 1 km of a block boundary are used neither for training nor as similar images |
-| `check_ridgecv_feature_sets.csv` | same | a simpler ridge run, also with the four colour and edge values |
+| `check_boundary_buffer.csv` | `scripts/shenzhen_tables.py` | the comparison again when images within 1 km of a block boundary are used neither for training nor as similar images |
+| `check_ridgecv_feature_sets.csv` | `scripts/shenzhen_tables.py` | a simpler ridge run, also with the four colour and edge values |
 | `check_fewer_rated_images.csv` | `scripts/shenzhen_fewer_ratings.py` | VLM scores with and without the prior rating when only 40 to 240 rated images are kept per fold (30 random draws, ridge) |
-| `check_anchors.json` | same | sample size, block sizes, number of cells and resamples |
+| `check_anchors.json` | `scripts/shenzhen_tables.py` | sample size, block sizes, number of cells and resamples |
 | `shenzhen_moran.csv` | `scripts/make_shenzhen_map.py` | global Moran's I of the VLM score and of the human rating (the script also writes the interactive map `docs/shenzhen_map.html`) |
 | `check_extractor_other_batch.csv` | SegFormer-B0 | the extractor against published class shares on 933 other street images of the dataset authors (not in Shenzhen) |
 | `milan_indicators.csv` | `scripts/milan_05_outputs.py` | the merged Milan table, 59 rows |

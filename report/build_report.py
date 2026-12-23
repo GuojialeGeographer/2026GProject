@@ -54,7 +54,7 @@ TEXTS = {
         "serif": LATIN, "sans": SANS,
         "header": "Python toolbox for urban restorative quality assessment from street-view imagery",
         "title": "Python toolbox for urban restorative quality assessment from street-view imagery (PyRestore project report)",
-        "references": "References", "appendix": "Appendix A Software access and use", "interval": "95% interval",
+        "references": "References", "appendix": "Links and User Manual", "interval": "95% interval",
         "list": ", ",
     },
     "zh": {
@@ -63,7 +63,7 @@ TEXTS = {
         "serif": SONG, "sans": HEI,
         "header": "基于街景图像的城市恢复性品质评估 Python 工具箱",
         "title": "基于街景图像的城市恢复性品质评估 Python 工具箱（PyRestore 项目报告）",
-        "references": "参考文献", "appendix": "附录 A 软件获取与使用", "interval": "95% 区间",
+        "references": "参考文献", "appendix": "链接与用户手册", "interval": "95% 区间",
         "list": "、",
     },
 }
@@ -426,41 +426,50 @@ def tools() -> str:
 
 
 # --------------------------------------------------------------------------------------------- text
+CONTENTS_TABLE = "contents"             # marks the table that holds the contents, which keeps its own layout
 PAGE_BREAK = '```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```'
 
 
 def toc_block(entries: list[tuple[int, str, int | None]]) -> str:
-    """A Word table-of-contents field whose stored result is ``entries`` (level, title, page)."""
-    def rpr(level: int) -> str:
-        if level == 1:
-            return (f'<w:rPr><w:rFonts w:ascii="{LATIN}" w:hAnsi="{LATIN}" w:eastAsia="{SONG}"/>'
-                    '<w:b/><w:sz w:val="21"/><w:szCs w:val="21"/><w:color w:val="1A1A1A"/></w:rPr>')
-        return (f'<w:rPr><w:rFonts w:ascii="{LATIN}" w:hAnsi="{LATIN}" w:eastAsia="{SONG}"/>'
-                '<w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="2B2B2B"/></w:rPr>')
+    """The contents in two columns: a table without borders whose cells hold the entries (level, title, page).
 
-    def paragraph(level: int, title: str, page: int | None, first: bool, last: bool) -> str:
-        indent = f'<w:ind w:left="{(level - 1) * 380}"/>'
-        runs = ""
-        if first:
-            runs += ('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h '
-                     '\\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>')
-        text = title.replace("&", "&amp;").replace("<", "&lt;")
-        style_rpr = rpr(level)
-        page_rpr = (f'<w:rPr><w:rFonts w:ascii="{LATIN}" w:hAnsi="{LATIN}" w:eastAsia="{SONG}"/>'
-                    f'{"<w:b/>" if level == 1 else ""}<w:sz w:val="20"/><w:szCs w:val="20"/>'
+    The abstract and the contents share one page, so the entries are set in two columns. The second column
+    starts at the chapter heading that divides the entries most evenly. The page numbers come from the
+    previous pass of the build.
+    """
+    width, gap = 9638, 227                                  # text width and half the space between the columns
+    inner = width // 2 - gap
+
+    def rpr(level: int, page: bool = False) -> str:
+        fonts = f'<w:rFonts w:ascii="{LATIN}" w:hAnsi="{LATIN}" w:eastAsia="{SONG}"/>'
+        if page:
+            return (f'<w:rPr>{fonts}{"<w:b/>" if level == 1 else ""}<w:sz w:val="20"/><w:szCs w:val="20"/>'
                     '<w:color w:val="333333"/></w:rPr>')
-        runs += f'<w:r>{style_rpr}<w:t xml:space="preserve">{text}</w:t></w:r><w:r>{page_rpr}<w:tab/></w:r><w:r>{page_rpr}<w:t>{page or ""}</w:t></w:r>'
-        if last:
-            runs += '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
-        before = 80 if level == 1 else 0
-        after = 20 if level == 1 else 10
-        line = 264 if level == 1 else 252
-        return ('<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9638"/></w:tabs>'
-                f'<w:spacing w:before="{before}" w:after="{after}" w:line="{line}" w:lineRule="exact"/>{indent}'
-                f'<w:jc w:val="left"/></w:pPr>{runs}</w:p>')
-    body = "".join(paragraph(level, title, page, i == 0, i == len(entries) - 1)
-                   for i, (level, title, page) in enumerate(entries))
-    return "```{=openxml}\n" + body + "\n```"
+        if level == 1:
+            return f'<w:rPr>{fonts}<w:b/><w:sz w:val="21"/><w:szCs w:val="21"/><w:color w:val="1A1A1A"/></w:rPr>'
+        return f'<w:rPr>{fonts}<w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="2B2B2B"/></w:rPr>'
+
+    def paragraph(level: int, title: str, page: int | None, first: bool) -> str:
+        text = title.replace("&", "&amp;").replace("<", "&lt;")
+        before = 0 if first else (70 if level == 1 else 0)
+        line = 256 if level == 1 else 246
+        return (f'<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{inner}"/></w:tabs>'
+                f'<w:spacing w:before="{before}" w:after="{16 if level == 1 else 8}" w:line="{line}" w:lineRule="exact"/>'
+                f'<w:ind w:left="{(level - 1) * 300}"/><w:jc w:val="left"/></w:pPr>'
+                f'<w:r>{rpr(level)}<w:t xml:space="preserve">{text}</w:t></w:r><w:r>{rpr(level, True)}<w:tab/></w:r>'
+                f'<w:r>{rpr(level, True)}<w:t>{page or ""}</w:t></w:r></w:p>')
+
+    chapters = [i for i, (level, _, _) in enumerate(entries) if level == 1 and i > 0]
+    split = min(chapters, key=lambda i: abs(2 * i - len(entries)))
+    cells = ""
+    for column, part in enumerate((entries[:split], entries[split:])):
+        margins = f'<w:tcMar><w:left w:w="{gap if column else 0}" w:type="dxa"/><w:right w:w="{0 if column else gap}" w:type="dxa"/></w:tcMar>'
+        body = "".join(paragraph(level, title, page, i == 0) for i, (level, title, page) in enumerate(part))
+        cells += f'<w:tc><w:tcPr><w:tcW w:w="{width // 2}" w:type="dxa"/>{margins}</w:tcPr>{body}</w:tc>'
+    table = (f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+             f'<w:tblCaption w:val="{CONTENTS_TABLE}"/></w:tblPr>'
+             f'<w:tblGrid><w:gridCol w:w="{width // 2}"/><w:gridCol w:w="{width // 2}"/></w:tblGrid><w:tr>{cells}</w:tr></w:tbl>')
+    return "```{=openxml}\n" + table + "\n```"
 
 
 def headings(text: str) -> list[tuple[int, str]]:
@@ -622,7 +631,7 @@ def enable_cjk_spacing(ppr) -> None:
         pos += 1
 
 
-PROSE = {"zh": (2.0, 1.24), "en": (4.5, 1.2)}        # space after a paragraph in points, line spacing
+PROSE = {"zh": (2.0, 1.0), "en": (4.5, 1.2)}        # space after a paragraph in points, line spacing
 
 
 # Paragraphs set slightly tighter so that the last characters stay on the line. Without hanging punctuation the
@@ -694,7 +703,7 @@ def reference(path: Path) -> None:
         enable_cjk_spacing(styles[name].element.get_or_add_pPr())
     for name in ("Body Text", "First Paragraph"):
         styles[name].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    spacing(styles["Compact"], 0, 1.0, 1.2)
+    spacing(styles["Compact"], 0, 1.0, min(1.2, PROSE[LANG][1]))
     styles["Compact"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     styles["Block Text"].paragraph_format.left_indent = Mm(6)
     for name, size, before, after in (("Heading 1", 15.5, 13, 5), ("Heading 2", 12.5, 8, 3), ("Heading 3", 11, 7, 3)):
@@ -794,20 +803,20 @@ def border(parent, edge: str, size: int, colour: str = "222222") -> None:
 # Explicit full-width (170 mm) column layouts matched by (ncols, col0_header, col1_header).
 TABLE_LAYOUTS: dict[str, dict[tuple[int, str, str], tuple[list[float], float]]] = {
     "en": {
-        (5, "Work", "Images"): ([27, 29, 38, 44, 32], 8.5),
+        (5, "Work", "Images"): ([27, 37, 40, 41, 25], 8.5),
         (4, "Requirement", "Module"): ([42, 32, 56, 40], 8.5),
         (3, "Item", "Shenzhen"): ([40, 65, 65], 9.0),
         (3, "Indicator", "Column"): ([32, 30, 108], 9.0),
         (3, "Dimension", "Name in the prompt"): ([34, 36, 100], 9.0),
         (3, "Tool", "Version"): ([56, 34, 80], 8.5),
-        (5, "Use case", "Precondition"): ([30.5, 33.5, 35.5, 35.5, 35.0], 8.5),
+        (5, "Use case", "Precondition"): ([26, 39, 39, 33, 33], 8.5),
         (5, "Column", "Type"): ([42, 18, 34, 31, 45], 8.5),
         (7, "Indicator", "Mean"): ([32, 19, 19, 19, 19, 18, 44], 9.0),
         (9, "Dimension", "r"): ([29, 11, 25, 16, 17, 18, 17, 18, 19], 8.5),
         (9, "Features (number)", "R²"): ([56, 13, 27, 13, 12.2, 12.2, 12.2, 12.2, 12.2], 8.5),
     },
     "zh": {
-        (5, "工作", "图像"): ([27, 29, 38, 44, 32], 8.5),
+        (5, "工作", "图像"): ([27, 34, 38, 39, 32], 8.5),
         (4, "需求", "实现模块"): ([42, 32, 56, 40], 8.5),
         (3, "对照项", "深圳"): ([40, 65, 65], 9.0),
         (3, "指标", "列名"): ([28, 30, 112], 9.0),
@@ -850,6 +859,9 @@ def polish(path: Path) -> None:
 
     for table in doc.tables:
         properties = table._tbl.tblPr
+        caption = properties.find(qn("w:tblCaption"))
+        if caption is not None and caption.get(qn("w:val")) == CONTENTS_TABLE:
+            continue
         for tag in ("w:tblBorders", "w:tblStyle", "w:tblLook", "w:tblW", "w:tblLayout", "w:jc", "w:tblCellMar"):
             for old in properties.findall(qn(tag)):
                 properties.remove(old)
@@ -895,6 +907,8 @@ def polish(path: Path) -> None:
         compact = len(rows) <= 14 and len(table._tbl.xpath("string(.)")) / len(rows) < 160
         if LANG == "en" and key in {(5, "Work", "Images"), (4, "Requirement", "Module")}:
             compact = True  # Keep the comparison and requirements tables on one page each.
+        if key in {(3, "工具", "版本"), (3, "Tool", "Version")}:
+            compact = True  # Keep the three tool groups together.
         for index, row in enumerate(rows):
             row_properties = row._tr.get_or_add_trPr()
             if row_properties.find(qn("w:cantSplit")) is None:
@@ -936,7 +950,7 @@ def polish(path: Path) -> None:
                     paragraph.paragraph_format.space_before = Pt(1.5 if is_group else 0)
                     paragraph.paragraph_format.space_after = Pt(1.5 if is_group else 0.5)
                     paragraph.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
-                    paragraph.paragraph_format.line_spacing = Pt(12.0 if font_pt <= 8.5 else 12.8)
+                    paragraph.paragraph_format.line_spacing = Pt(11.0 if font_pt <= 8.5 else 12.8)
                     paragraph.paragraph_format.first_line_indent = Mm(0)
                     if is_group or (compact and index < len(rows) - 1):
                         paragraph.paragraph_format.keep_with_next = True
@@ -984,9 +998,16 @@ def polish(path: Path) -> None:
             paragraph.paragraph_format.space_after = Pt(4)
             continue
 
-        # Start References and Appendix A on fresh pages
-        if sname == "Heading 1" and text_stripped == T["references"]:
-            paragraph.paragraph_format.page_break_before = True
+        # Keep both UML diagrams and their captions together without reducing image size.
+        if sname == "Image Caption" and re.match(r"^(Figure|图) [78]([.]|\s)", text_stripped):
+            paragraph.paragraph_format.line_spacing = 1.05
+            paragraph.paragraph_format.space_after = Pt(4)
+
+        # Keep the UX opening with the first interaction it describes.
+        if sname == "First Paragraph" and text_stripped.startswith(("Users select data", "用户从 notebook")):
+            paragraph.paragraph_format.keep_with_next = True
+
+        # The links and the user manual start on a fresh page
         if sname == "Heading 1" and text_stripped == T["appendix"]:
             paragraph.paragraph_format.page_break_before = True
             paragraph.paragraph_format.space_before = Pt(4)
@@ -1013,7 +1034,7 @@ def polish(path: Path) -> None:
         if has_num:
             paragraph.paragraph_format.space_before = Pt(0)
             paragraph.paragraph_format.space_after = Pt(1)
-            paragraph.paragraph_format.line_spacing = 1.16 if in_appendix else 1.20
+            paragraph.paragraph_format.line_spacing = min(1.16 if in_appendix else 1.20, PROSE[LANG][1])
             ind = ppr.find(qn("w:ind"))
             if ind is None:
                 ind = OxmlElement("w:ind")
@@ -1036,7 +1057,7 @@ def polish(path: Path) -> None:
             if in_appendix:
                 paragraph.paragraph_format.space_before = Pt(2)
                 paragraph.paragraph_format.space_after = Pt(2)
-                paragraph.paragraph_format.line_spacing = 1.18
+                paragraph.paragraph_format.line_spacing = min(1.18, PROSE[LANG][1])
                 for run in paragraph.runs:
                     if run.style is None or run.style.name != "Verbatim Char":
                         run.font.size = Pt(9.5)
@@ -1045,7 +1066,7 @@ def polish(path: Path) -> None:
 
     blocks = [paragraph for paragraph in doc.paragraphs if paragraph.style.name == "Source Code"]
     for idx, paragraph in enumerate(blocks):
-        is_app_code = idx > 0  # first code block is prompt in 4.4; remaining blocks are in Appendix A
+        is_app_code = idx > 0  # the first code block is the prompt in 4.4; the other follows the links at the end
         paragraph.paragraph_format.space_before = Pt(2 if is_app_code else 2.5)
         paragraph.paragraph_format.space_after = Pt(3 if is_app_code else 5.5)
         paragraph.paragraph_format.line_spacing = 1.06 if is_app_code else 1.12

@@ -32,7 +32,7 @@ Course coordinator: Prof. Mariagrazia Fugini
 :::
 
 ::: {custom-style="CoverInfo"}
-Project period: May to December 2026
+Duration: May to December 2026
 :::
 
 ::: {custom-style="CoverInfo"}
@@ -53,15 +53,13 @@ The same {{t7.n}} street-view positions in Shenzhen: (a) mean of the four vision
 
 # Abstract
 
-More than 1 billion people worldwide live with a mental health condition. Urban residents face many sources of stress, including heavy workloads, financial hardship, loneliness, air pollution, noise and extremes of temperature. Everyday surroundings can also aid recovery. Looking at natural scenery, for example, can ease tension. To learn which streets offer this experience, researchers usually ask several people to rate each location, which makes it difficult to survey an entire city. Street-view imagery can extend coverage if researchers can process new photos and assess how well models predict human ratings in areas outside the survey.
+More than 1 billion people worldwide live with a mental health condition. Urban residents face many sources of stress, including heavy workloads, financial hardship, loneliness, and external pressures such as air pollution, noise and extremes of temperature. Everyday surroundings can also aid recovery. Looking at natural scenery, for example, can ease tension. To learn which streets offer this experience, researchers usually ask several people to rate each location, which makes it difficult to survey an entire city. Street-view imagery can extend coverage if researchers can process new photos and assess how well models predict human ratings in areas outside the survey.
 
 PyRestore is an open-source Python toolbox for georeferenced street-view photos. It computes three visual indicators (green view index, sky share and enclosure) and uses a vision-language model (VLM) to score the four dimensions of the short Perceived Restorativeness Scale (PRS-11). Users can map the results and compare them with human ratings. Across {{sz.matched}} photos in Shenzhen, the green view index showed a weak positive correlation with human ratings (*r* = {{t6.GVI.r}}). We held out one spatial block at a time and used ridge regression to predict ratings for the photos in that block. The coefficient of determination (*R*²) was {{t8.cv.ridge.r2}} with the three visual indicators and {{t8.vlm.ridge.r2}} with the four VLM scores. Adding human ratings of similar photos from the training blocks raised *R*² to {{t8.vlmprior.ridge.r2}}. A second case demonstrates the workflow from {{mi.n}} openly licensed street-view photos in Milan to an interactive map. Researchers can inspect photos alongside their scores to select streets for field visits.
 
 ::: {custom-style="Keywords"}
 **Keywords:** street-view imagery, restorative quality, semantic segmentation, vision-language model, spatial cross-validation, Python, GIS
 :::
-
-{{pagebreak}}
 
 ::: {custom-style="ContentsTitle"}
 Contents
@@ -93,7 +91,7 @@ Applying these methods to a new street survey poses three practical problems. Ea
 
 PyRestore combines photo processing, scoring, validation and mapping. Each record links the indicators and scores to the location of one photo for use in a GIS. Where human ratings are available, researchers can withhold an entire area from training and check the predictions against its ratings before extending the analysis elsewhere. Planners can inspect the photos behind high or low scores on the map and decide which streets to visit or survey first.
 
-## 1.3 Project aim and workflow
+## 1.3 Project aim and report contents
 
 The aim of the project is to develop a Python toolbox that reads georeferenced street-view photos, computes visual indicators, obtains VLM scores, lets users inspect the results on an interactive map and, where human ratings are available, tests the predictive ability of the models.
 
@@ -105,29 +103,33 @@ The Shenzhen case takes the PRS-11 human ratings of each photo as the reference 
 
 We used {{sz.matched}} Shenzhen photos with human ratings for these tests [@ma]. The {{mi.n}} open photos from Milan can be distributed with the software, so that users can reproduce the process from photos to a map.
 
-Steps 01 to 04 of Figure 2 show how one photo becomes one record. The segmentation model identifies {{ex.gvi.pct}}% of the image as vegetation, which gives a green view index of {{ex.gvi}}. For the same original photo, the mean of the four VLM scores is {{ex.mean}}. The toolbox writes both kinds of result and the coordinates into the same row of the merged table. Steps 05 and 06 show the prediction test in Shenzhen and the interactive map of Milan.
+**Title.** Python toolbox for urban restorative quality assessment from street-view imagery (PyRestore).
 
-Chapters 2 and 3 set out the design rationale of PyRestore against existing studies and software. Chapters 4 and 5 present the data processing methods and the software specification. Chapters 6 and 7 report the results of the two cases and discuss the uses and limitations of the toolbox.
+**Author.** Jiale Guo, MSc Geoinformatics Engineering, Politecnico di Milano. Supervisors: Prof. Daniele Oxoli and Prof. Lorenzo Gianquintieri.
 
-![**Figure 2.** PyRestore workflow. Steps 01 to 06 correspond to Sections 4.2 to 4.7. The single-photo example in steps 01 to 04 is independent of the two cases. Step 05 gives the block validation results for the {{sz.matched}} Shenzhen photos, with *R*² from ridge regression. Step 06 shows the map of the {{mi.n}} Milan photos. The example photo is Città Studi by Jwslubbock, from Wikimedia Commons, CC BY-SA 3.0. The photo in step 06 is © KartaView contributors, CC BY-SA 4.0, cropped. This figure is shared under CC BY-SA 4.0. Base map © OpenStreetMap contributors. Human ratings from Ma and Kwan [@ma]. Shenzhen district boundaries from DataV.GeoAtlas.](fig_framework.png){width=16cm}
+**Duration.** May to December 2026.
 
-# 2 Related work
+**Contents.** Chapter 2 reviews related work and compares it with this project. Chapter 3 states the innovation of the project. Chapter 4 describes the development, from the requirements, data and methods to the tools used. Chapter 5 contains the specification documents. Chapter 6 reports the results of the two cases, and Chapter 7 gives the conclusions, the limitations and the contribution to the Sustainable Development Goals. The links and the user manual follow the references.
+
+# 2 Related Work
 
 ## 2.1 Street-view imagery and visual indicators
 
 Street-view imagery records the street environment that is visible from a given position and direction [@biljecki]. The same row of street trees can occupy very different shares of the field of view when seen from beneath the trees and from across the road. Li et al. used Google Street View to estimate the green view index, which describes street greenery by the share of visible vegetation in the image [@li].
 
-Semantic segmentation assigns each pixel to a class such as vegetation, sky or building [@segformer]. Class proportions allow comparisons across locations. To find out whether greener views are perceived as more relaxing, we also need human ratings of those same views.
+Semantic segmentation assigns each pixel to a class such as vegetation, sky or building [@segformer]. To find out whether greener views are perceived as more relaxing, we also need human ratings of those same views.
 
 ## 2.2 Image-based prediction of restorative quality
 
-Studies in Nanshan, Shenzhen [@han], Huangpu, Shanghai [@lei], and Liwan, Guangzhou [@kang] used semantic segmentation to extract features from street views. The researchers trained random forests on rated photos to predict ratings at other locations. Lei et al. randomly assigned two thirds of the rated photos to training and measured prediction error on the remaining third.
+Studies in Nanshan, Shenzhen [@han], Huangpu, Shanghai [@lei], and Liwan, Guangzhou [@kang] used semantic segmentation to extract features and trained random forests on rated photos to predict ratings elsewhere.
 
 Ma and Kwan had a VLM score the scale dimensions directly and examined whether similar street views can serve as a reference for its judgement [@ma]. They used a CLIP model to retrieve street views similar to the target photo and wrote the text descriptions and human ratings of these views into the prompt as prior knowledge. Claude-3.7-Sonnet reached an *R*² of 0.368 without prior knowledge and 0.760 with it. Among the conventional machine learning models trained on 24 features, the random forest had the highest test *R*², 0.225. The study split the data 80/20 at random, so neighbouring street views may appear in both the training set and the test set.
 
 ## 2.3 Street-view assessment tools
 
-Existing tools already combine the automatic assessment of street views with human checks. SAGAI selects points along the OpenStreetMap road network, retrieves Google Street View images, assesses them according to a prompt, and aggregates and maps the results by point and by street segment. Its authors drew a stratified random sample of the predictions in Nice and Vienna and compared it item by item with manual annotations to test the urban–rural scene classification, the count of visible shopfronts and the estimate of pavement width [@sagai]. StreetLens generates prompts from the codebook and survey protocol supplied by the researcher and can use the manual annotations of existing surveys as examples. Researchers can review the judgements of the model against existing human coding and read the reasons that the model gives [@streetlens].
+Existing tools already combine the automatic assessment of street views with human checks. SAGAI selects points along the OpenStreetMap road network, retrieves Google Street View images, assesses them according to a prompt, and aggregates and maps the results by point and by street segment [@sagai]. StreetLens generates prompts from the codebook and survey protocol supplied by the researcher and can use the manual annotations of existing surveys as examples. Researchers can review the judgements of the model against existing human coding [@streetlens].
+
+## 2.4 Comparative view
 
 The human reference varies by task (Table 1). Observers can count shopfronts or grade pavement condition using a common protocol. The restorative quality of a view depends on how an observer feels about it. Alongside a comparison of model scores and residents’ ratings for the same photos, we need to know how well the model predicts ratings in areas excluded from training.
 
@@ -135,16 +137,16 @@ Table: **Table 1.** Comparison with related work.
 
 | Work | Images | What is assessed | Validation | Reusable output |
 |:----------|:-------------|:----------------------|:--------------------|:-----------|
-| Li et al. 2015 [@li] | Google Street View | Green view index computed from colour | No human ratings involved | Method description |
-| Han et al. 2023 [@han] | Baidu street view, Nanshan, Shenzhen, about 440,000 images | 15-item restorative components scale, random forest prediction | 25 raters, 50 images each, two thirds used for training | Segmentation code |
-| Lei et al. 2025 [@lei] | Baidu street view, Huangpu, Shanghai, about 160,000 images | Restorative components scale, combined with street accessibility analysis | 30 raters, 500 images each, two thirds assigned at random to training | Not stated in the paper |
-| Kang et al. 2025 [@kang] | Baidu street view, Liwan, Guangzhou, 1,516 positions | Four dimensions of the Perceived Restorativeness Scale, random forest prediction | 200 photos, about 260 valid questionnaires, 70/30 split into training and test | Not stated in the paper |
-| Ma and Kwan 2026 [@ma] | Baidu street view, Shenzhen | PRS-11 scores, conventional features compared with a VLM | 122 raters, photos split 80/20 at random | Published data and code |
-| SAGAI 2025 [@sagai] | Google Street View in Nice and Vienna | Urban–rural classification, shopfront count, pavement width estimate | Stratified random sample compared with manual annotations | Open-source Python scripts and Colab notebook |
-| StreetLens 2025 [@streetlens] | Google Street View in the demonstration | Local features such as pavement condition, rated using a codebook | Model judgements reviewed against existing human coding | Colab notebook |
-| **This project** | Georeferenced street-view photos of Shenzhen and Milan | Three visual indicators and four VLM scores | {{sz.matched}} Shenzhen photos, human ratings predicted by spatial block, paired differences reported with intervals | Python package, two notebooks, tests and manual |
+| Li et al. 2015 [@li] | Google Street View | Green view index from colour | No human ratings | Method description |
+| Han et al. 2023 [@han] | Baidu, Nanshan (Shenzhen), about 440,000 | 15-item restorative components scale | 25 raters, 50 images each, two thirds for training | Segmentation code |
+| Lei et al. 2025 [@lei] | Baidu, Huangpu (Shanghai), about 160,000 | Restorative components scale, street accessibility | 30 raters, 500 images each, two thirds for training | Not stated |
+| Kang et al. 2025 [@kang] | Baidu, Liwan (Guangzhou), 1,516 positions | Perceived Restorativeness Scale, four dimensions | 200 photos, about 260 valid questionnaires, 70/30 split | Not stated |
+| Ma and Kwan 2026 [@ma] | Baidu, Shenzhen | PRS-11 scores, conventional features, VLM | 122 raters, random 80/20 split of photos | Data and code |
+| SAGAI 2025 [@sagai] | Google Street View, Nice and Vienna | Urban–rural class, shopfront count, pavement width | Stratified random sample against manual annotations | Python scripts, Colab notebook |
+| StreetLens 2025 [@streetlens] | Google Street View (demonstration) | Local features by codebook, e.g. pavement condition | Judgements reviewed against existing human coding | Colab notebook |
+| **This project** | Georeferenced photos, Shenzhen and Milan | Three visual indicators, four VLM scores | {{sz.matched}} Shenzhen photos, prediction by spatial block, paired differences | Python package, two notebooks, tests, manual |
 
-# 3 Project innovations
+# 3 Innovation of the Project
 
 PyRestore combines automated street-view assessment with human ratings to estimate the restorative quality of streets. Each photo links a location to a set of scores.
 
@@ -152,7 +154,9 @@ PyRestore combines automated street-view assessment with human ratings to estima
 2. **Spatial validation.** For the {{sz.matched}} Shenzhen photos, PyRestore uses the same spatial blocks to compare visual indicators, VLM scores and their combination. It reports paired differences in *R*² with uncertainty intervals. Only training blocks supply human ratings for the retrieval of similar photos.
 3. **Open street-view case.** The {{mi.n}} photos of the Milan case are distributed with the repository under CC BY-SA 4.0, with an attribution for each photo. Users can work from the stored scores and reproduce the process from reading the photos and merging the indicators to producing the interactive map.
 
-# 4 Project development
+# 4 Project Development
+
+PyRestore processes photos in six steps (Figure 2). Steps 01 to 04 show how one photo becomes one record. The segmentation model identifies {{ex.gvi.pct}}% of the image as vegetation, which gives a green view index of {{ex.gvi}}. For the same original photo, the mean of the four VLM scores is {{ex.mean}}. The toolbox writes both kinds of result and the coordinates into the same row of the merged table. Steps 05 and 06 show the prediction test in Shenzhen and the interactive map of Milan.
 
 ## 4.1 Requirements analysis
 
@@ -162,16 +166,18 @@ Table: **Table 2.** Implementation and verification of the eight project require
 
 | Requirement | Module | Verification | Results |
 |:----------------|:---------------|:---------------------------|:-------------|
-| R1 Read georeferenced street-view images | `manifest.py` | Automated tests: errors for missing columns, duplicate identifiers, out-of-range coordinates and missing photo files | Section 4.2, Table 8 |
+| R1 Read georeferenced street-view images | `manifest.py` | Automated tests: errors for missing columns, duplicate identifiers, out-of-range coordinates and missing photo files | Section 4.2, Table 7 |
 | R2 Compute visual indicators | `cv.py` | Automated tests; comparison with published class shares on another batch of {{other.n}} street views | Section 4.3, Figure 3 |
-| R3 Obtain scores from a VLM | `vlm.py`, `cache.py`, task file | Mocked service replies to check score ranges and error handling; count of valid scores in both cases | Section 4.4, Figure 8 |
+| R3 Obtain scores from a VLM | `vlm.py`, `cache.py`, task file | Mocked service replies to check score ranges and error handling; count of valid scores in both cases | Section 4.4, Figure 7 |
 | R4 Merge both kinds of result into one table | `harmonise.py`, `pipeline.py` | Automated tests: one-to-one join, failed rows kept with a status | Section 4.5, Figure 15 |
 | R5 Machine learning analysis | `benchmark.py`, `validate.py` | Automated tests, including checks against information leakage | Section 4.6, Tables 11 and 12, Figure 14 |
 | R6 Interactive visualisation | `map.py`, upload page `upload_app.py` | Automated tests: pop-up content, colour range, scale bar and north arrow; the upload page sends no photo without consent and removes metadata before sending | Section 4.7, Figure 16; Section 5.7, Figure 11 |
 | R7 Case based on open street-view data | Data of the Milan case, notebook 02 | Notebook 02 runs automatically after every push | Section 6.5 |
-| R8 Notebooks and documentation | Two notebooks, README, user manual | Both cases run by following the installation instructions and are checked again automatically after every push | Section 4.8, Appendix A |
+| R8 Notebooks and documentation | Two notebooks, README, user manual | Both cases run by following the installation instructions and are checked again automatically after every push | Section 4.8, Links and User Manual |
 
 PyRestore scores individual photos. Separate records for different visits to the same place preserve the link between each score and the view it describes. The segmentation model and the VLM are pretrained, so users can analyse their own photos without training a model.
+
+![**Figure 2.** PyRestore workflow. Steps 01 to 06 correspond to Sections 4.2 to 4.7. The single-photo example in steps 01 to 04 is independent of the two cases. Step 05 gives the block validation results for the {{sz.matched}} Shenzhen photos, with *R*² from ridge regression. Step 06 shows the map of the {{mi.n}} Milan photos. The example photo is Città Studi by Jwslubbock, from Wikimedia Commons, CC BY-SA 3.0. The photo in step 06 is © KartaView contributors, CC BY-SA 4.0, cropped. This figure is shared under CC BY-SA 4.0. Base map © OpenStreetMap contributors. Human ratings from Ma and Kwan [@ma]. Shenzhen district boundaries from DataV.GeoAtlas.](fig_framework.png){width=16cm}
 
 ## 4.2 Data sources
 
@@ -288,7 +294,11 @@ Global Moran's *I* measures whether the scores at neighbouring positions are spa
 
 The toolbox provides two kinds of interactive map that open in a browser. The point map colours the positions by score and gives an overview of the distribution. The photo map used in the Milan case also offers a pop-up with the original photo, the score of each dimension, the three visual indicators, the attribution and a link to the source. Both maps carry a scale bar, a north arrow and the colour range. The static maps in the report are drawn with GeoPandas and Matplotlib.
 
-## 4.8 Development tools and software quality
+## 4.8 Software quality
+
+The eight requirements in Table 2 are verified by automated tests, by running the cases and by comparing results. The {{check.tests}} automated tests cover {{check.coverage}}% of the package code and replace the external service and the models with mocked replies and segmentation outputs. After every push, GitHub Actions checks the code style, runs the tests and executes both notebooks. After installing the software as described, readers can reproduce both cases from the stored tables without a key.
+
+## 4.9 Used tools
 
 Table 6 lists the software used for image analysis, spatial computation and mapping, together with the development platforms. The code is managed with Git, and the charts, maps and specification diagrams are generated by scripts. When the report is built, the program reads the values of the analysis directly from the result tables.
 
@@ -296,56 +306,29 @@ Table: **Table 6.** Software, drawing tools and platforms. Versions are those of
 
 {{table:tools}}
 
-The eight requirements in Table 2 are verified by automated tests, by running the cases and by comparing results. The {{check.tests}} automated tests cover {{check.coverage}}% of the package code and replace the external service and the models with mocked replies and segmentation outputs. After every push, GitHub Actions checks the code style, runs the tests and executes both notebooks. After installing the software as described, readers can reproduce both cases from the stored tables without a key.
+# 5 Specification Documents
 
-# 5 Specification documents
+## 5.1 BPMN process
 
-## 5.1 Use cases
-
-Figure 4 and Table 7 present the four use cases of the package. Reproducing the Shenzhen validation (UC1) and inspecting places on the map (UC4) rely only on the material in the repository. Scoring new photos (UC2) requires permission to send the photos and can also be done through the upload page (Section 5.7). Repeating a run from the cache (UC3) reads the stored scores directly.
-
-![**Figure 4.** UML use case diagram of PyRestore. The user takes part in four operations, and the external VLM service takes part in scoring new photos.](fig_use_case.png){width=15.9cm}
-
-Table: **Table 7.** The four use cases.
-
-| Use case | Precondition | Main steps | On error | Result |
-|:----------|:-------------|:--------------------------|:-----------------|:-----------|
-| **UC1** Reproduce the Shenzhen validation | Package installed, data tables of the repository available | Run notebook 01, merge the stored tables, compare with the human ratings and compare models by spatial block | A missing table or column is reported with the name of the file or column | Score comparison and prediction results for Shenzhen (Tables 9 to 12, Figures 12 to 14) |
-| **UC2** Score new photos | Photos, manifest, key and a configuration file that allows photos to be sent; segmentation dependencies installed or a visual indicator table at hand | Call `run_task`, obtain the visual indicators and scores, merge and export the results | Stops on invalid input; a photo whose scoring fails is marked `error` and the remaining photos are processed | `indicators.csv` and `indicators.gpkg`, one row per photo, with status |
-| **UC3** Repeat a run from the cache | UC2 completed, cache complete, photos and identifiers, task, model and request settings unchanged | Call `run_task` again, optionally in offline mode | In offline mode, a photo without a cached record is marked as an error | Stored scores are read and no request is sent to the service |
-| **UC4** Inspect places on the map | An existing photo map, or a merged table with scores and the photo files; browser with internet access | Open the map page or create the map with `photo_map`, move the pointer over a point and click it | Map creation stops and names the file if a photo is missing | Pop-up with photo, scores, indicators, attribution and source link |
-
-## 5.2 Block diagram
-
-Figure 5 traces four inputs through the main program to the output tables, spatial data and maps. It also shows how the model comparison uses these outputs.
-
-![**Figure 5.** Block diagram of PyRestore. The blue dashed frame contains the main modules called by `run_task`. Outside the frame, `benchmark.py` uses the merged table to compare models.](fig03_block_diagram.png){width=17cm}
-
-The manifest identifies the photos to be processed and their positions. The configuration file records the model and the run settings, and the task file defines the prompt and the output fields. Keeping the two apart allows the same scoring rules to be reused on different datasets. For validation, users can also supply a table of human ratings that corresponds one to one to the photos.
-
-The main program first checks the input, then reads or computes the visual indicators and VLM scores, merges the tables and, where requested, compares the scores with the human ratings and draws the map. The block prediction starts from a merged table that contains human ratings and reads the image vectors only when similar photos are retrieved, so it can run independently of the image processing.
-
-## 5.3 BPMN process
-
-Figure 6 uses BPMN 2.0 to represent the collaboration between the user, PyRestore and the external VLM service. The user and the software each occupy a lane, the external service forms a separate pool, and photos, prompts and replies pass between the pools as messages.
-
-![**Figure 6.** BPMN 2.0 process for the batch scoring of street-view photos. Solid lines show the sequence flow within a pool, and dashed lines the message flow to and from the VLM service. The three horizontal bars below the scoring task mark a task that is performed once per photo, in sequence. Orange tasks require human ratings. On invalid input, the process returns to the user.](fig04_bpmn.png){width=15.9cm}
+Figure 4 uses BPMN 2.0 to represent how the user, PyRestore and the external VLM service work together when a batch of street-view photos is scored. The user and the software each occupy a lane, the external service forms a separate pool, and photos, prompts and replies pass between the pools as messages.
 
 If the manifest lacks a column, repeats an identifier or contains out-of-range coordinates, the whole batch cannot be merged reliably, and the program stops before any computation and asks the user to correct the input. If only the scoring request of one photo fails, the program records the reason in the row concerned and continues with the remaining photos.
 
-The Shenzhen case starts from the stored visual indicator and VLM score tables, merges them, compares them with the human ratings and then runs the model comparison separately. The Milan case produces the photo map in a separate step once the main program has completed the merge. The spatial analysis in the main program requires more valid scores than nearest neighbours and scores that are not all equal. When these conditions are not met, the run record states why the step was skipped.
+The Shenzhen case starts from the stored visual indicator and VLM score tables, merges them, compares them with the human ratings and then runs the model comparison separately. The Milan case produces the photo map in a separate step once the main program `run_task` has completed the merge. The spatial analysis in the main program requires more valid scores than nearest neighbours and scores that are not all equal. When these conditions are not met, the run record states why the step was skipped.
 
-## 5.4 ER data schema
+![**Figure 4.** BPMN 2.0 process for the batch scoring of street-view photos. Solid lines show the sequence flow within a pool, and dashed lines the message flow to and from the VLM service. The three horizontal bars below the scoring task mark a task that is performed once per photo, in sequence. Orange tasks require human ratings. On invalid input, the process returns to the user.](fig04_bpmn.png){width=15.9cm}
 
-Figure 7 centres on the photo manifest and shows how the per-photo records are linked through the photo identifier `capture_id`.
+## 5.2 Data schema (ER)
 
-![**Figure 7.** Entity–relationship diagram of the data involved in one run, with file names, keys and main columns. The ends of the connectors give the cardinalities. PK is a primary key and FK a foreign key. Orange marks tables that exist for one city only, blue the manifest, the visual indicator table and the VLM score table, green the merged output table and the run record, and grey the task file and the cache.](fig05_er_diagram.png){width=17cm}
+Figure 5 centres on the photo manifest and shows how the per-photo records of one run are linked through the photo identifier `capture_id`.
 
 Each photo in the manifest corresponds to at most one row of visual indicators and one row of VLM scores and occupies exactly one row of the merged table. CSV files do not themselves enforce unique identifiers, so the software checks this condition when merging. In the cache, the primary key of the database distinguishes the photo, task, model and request settings used for each score.
 
-The human rating table of Shenzhen and the attribution table of Milan supply the additional information needed for validation and for mapping, respectively. Table 8 lists the main fields and their value ranges, and the user manual lists the contents by output file.
+The human rating table of Shenzhen and the attribution table of Milan supply the additional information needed for validation and for mapping, respectively. Table 7 lists the main fields and their value ranges, and the user manual lists the contents by output file.
 
-Table: **Table 8.** Data dictionary of the main columns.
+![**Figure 5.** Entity–relationship diagram of the data involved in one run, with file names, keys and main columns. The ends of the connectors give the cardinalities. PK is a primary key and FK a foreign key. Orange marks tables that exist for one city only, blue the manifest, the visual indicator table and the VLM score table, green the merged output table and the run record, and grey the task file and the cache.](fig05_er_diagram.png){width=17cm}
+
+Table: **Table 7.** Data dictionary of the main columns.
 
 | Column | Type | Unit or range | Empty when | Meaning |
 |:-------------------|:------|:--------------|:-----------|:-------------------|
@@ -379,25 +362,50 @@ Table: **Table 8.** Data dictionary of the main columns.
 | `setting` | Text | `park edge` or `street` | Never | Whether the photo lies within 60 m of the park outline |
 | `source_url`, `credit`, `licence` | Text | | Never | Source page, attribution and licence of the photo |
 
-## 5.5 State diagram
+## 5.3 Block diagram
 
-Figure 8 shows the state transitions of a single photo from the cache lookup to a score or a recorded failure.
+Figure 6 traces four inputs through the main program to the output tables, spatial data and maps. It also shows how the model comparison uses these outputs.
 
-![**Figure 8.** UML state diagram of a VLM scoring request. The diagram starts after the photo has been read and the cache key built. Each arrow is labelled with the event, the condition and the action, and *k* is the number of attempts.](fig06_state_diagram.png){width=17cm}
+The manifest identifies the photos to be processed and their positions. The configuration file records the model and the run settings, and the task file defines the prompt and the output fields. Keeping the two apart allows the same scoring rules to be reused on different datasets. For validation, users can also supply a table of human ratings that corresponds one to one to the photos.
+
+The main program first checks the input, then reads or computes the visual indicators and VLM scores, merges the tables and, where requested, compares the scores with the human ratings and draws the map. The block prediction starts from a merged table that contains human ratings and reads the image vectors only when similar photos are retrieved, so it can run independently of the image processing.
+
+![**Figure 6.** Block diagram of PyRestore. The blue dashed frame contains the main modules called by `run_task`. Outside the frame, `benchmark.py` uses the merged table to compare models.](fig03_block_diagram.png){width=17cm}
+
+## 5.4 State/transitions diagram
+
+Figure 7 shows the state transitions of the scoring request for a single photo, from the cache lookup to a score or a recorded failure.
 
 The program looks up the cache by the photo identifier and content hash, the task, the model name and the request settings. The prompt counts among the request settings. When a matching record is found, the program reads the scores directly. Otherwise, it sends a request only if offline mode is off, the photo file exists, the configuration allows sending and a key has been set. Permission to send is off by default.
 
 When the service times out or limits the request rate, the program waits longer before each new attempt, and it also retries when the format of the reply or the score values do not meet the requirements. A valid reply is written to the cache and the status of the row is set to `ok`. If a check fails, or the attempts are used up without a valid reply, the status is set to `error`, and users can decide how to proceed from the reason given in the adjacent column.
 
-## 5.6 UML module diagram
+![**Figure 7.** UML state diagram of a VLM scoring request. The diagram starts after the photo has been read and the cache key built. Each arrow is labelled with the event, the condition and the action, and *k* is the number of attempts.](fig06_state_diagram.png){width=17cm}
 
-Figure 9 marks, module by module, the dependencies inside the package and the entry points for external calls.
+## 5.5 UML module diagram
+
+![**Figure 8.** UML module dependency diagram. The «module» boxes list the main operations, and the «notebooks and scripts» box lists the programs that use the package. Dashed arrows point from the user of a module to the module used. «import» denotes an import between modules, and «use» the use of a module by a notebook or script.](fig07_uml_modules.png){width=15.9cm}
+
+Figure 8 marks, module by module, the dependencies inside the `pyrestore` package and the entry points for external calls.
 
 `pipeline` arranges the order of processing and calls seven modules. Among the other modules there are only two dependencies: the scoring module uses the cache, and the map module uses the shared colour scheme. This division makes it easy to test or reuse a single step. Users can process a whole batch of photos with `run_task`, compare models on an existing merged table with `benchmark.compare`, or create a photo map with `map.photo_map`. The upload page `upload_app.py` sits outside the package and calls functions of the five modules `config`, `manifest`, `cv`, `vlm` and `map` directly.
 
-![**Figure 9.** UML module dependency diagram. The «module» boxes list the main operations, and the «notebooks and scripts» box lists the programs that use the package. Dashed arrows point from the user of a module to the module used. «import» denotes an import between modules, and «use» the use of a module by a notebook or script.](fig07_uml_modules.png){width=16.5cm}
+## 5.6 Use cases
 
-## 5.7 User experience
+Figure 9 and Table 8 present the four use cases of the package. Reproducing the Shenzhen validation (UC1) and inspecting places on the map (UC4) rely only on the material in the repository. Scoring new photos (UC2) requires permission to send the photos and can also be done through the upload page (Section 5.7). Repeating a run from the cache (UC3) reads the stored scores directly.
+
+![**Figure 9.** UML use case diagram of PyRestore. The user takes part in four operations, and the external VLM service takes part in scoring new photos.](fig_use_case.png){width=15.9cm}
+
+Table: **Table 8.** The four use cases.
+
+| Use case | Precondition | Main steps | On error | Result |
+|:----------|:-------------|:--------------------------|:-----------------|:-----------|
+| **UC1** Reproduce the Shenzhen validation | Package installed, data tables of the repository available | Run notebook 01, merge the stored tables, compare with the human ratings and compare models by spatial block | A missing table or column is reported with the name of the file or column | Score comparison and prediction results for Shenzhen (Tables 9 to 12, Figures 12 to 14) |
+| **UC2** Score new photos | Photos, manifest, key and a configuration file that allows photos to be sent; segmentation dependencies installed or a visual indicator table at hand | Call `run_task`, obtain the visual indicators and scores, merge and export the results | Stops on invalid input; a photo whose scoring fails is marked `error` and the remaining photos are processed | `indicators.csv` and `indicators.gpkg`, one row per photo, with status |
+| **UC3** Repeat a run from the cache | UC2 completed, cache complete, photos and identifiers, task, model and request settings unchanged | Call `run_task` again, optionally in offline mode | In offline mode, a photo without a cached record is marked as an error | Stored scores are read and no request is sent to the service |
+| **UC4** Inspect places on the map | An existing photo map, or a merged table with scores and the photo files; browser with internet access | Open the map page or create the map with `photo_map`, move the pointer over a point and click it | Map creation stops and names the file if a photo is missing | Pop-up with photo, scores, indicators, attribution and source link |
+
+## 5.7 User experience (UX)
 
 Users select data and run the analysis in the notebooks and then view individual places on the map. Figure 10 shows how results and input errors are reported.
 
@@ -405,9 +413,9 @@ Users select data and run the analysis in the notebooks and then view individual
 
 **Input and feedback.** Users specify the manifest, the task file and the configuration file in the function call. If the manifest lacks the latitude, the program states directly that the column `lat` is missing. After a run, users can read the number of failures from the quality report and then locate the photos concerned through the status columns.
 
-![**Figure 10.** User interface and feedback. (a) Function call in the notebook (①) and the returned table (②). (b) Scores and the three visual indicators in the map pop-up (①), and the photo attribution and source link (②). (c) Function call with a manifest that lacks the latitude column (①), and the message that names the missing column `lat` (②). Photo © KartaView contributors, CC BY-SA 4.0. Base map © OpenStreetMap contributors.](fig_ux_panels.png){width=15.9cm}
-
 **Map queries.** In the browser, moving the pointer over a point shows the photo identifier and the score, and a click opens the photo, the individual scores, the attribution and the source link. The legend states the colour range, and a note box states that the scores are model estimates.
+
+![**Figure 10.** User interface and feedback. (a) Function call in the notebook (①) and the returned table (②). (b) Scores and the three visual indicators in the map pop-up (①), and the photo attribution and source link (②). (c) Function call with a manifest that lacks the latitude column (①), and the message that names the missing column `lat` (②). Photo © KartaView contributors, CC BY-SA 4.0. Base map © OpenStreetMap contributors.](fig_ux_panels.png){width=15.9cm}
 
 **Upload page.** Users can select up to 50 JPG or PNG photos in a local browser window (UC2) without preparing a manifest or configuration file. The page applies the Milan selection rules (Section 4.2). It excludes unreadable files and flags blurred photos and those taken less than 50 m from a retained photo. Users can restore flagged photos before clicking Analyse. The page shows how many photos will be analysed and whether they will be sent for scoring. The three visual indicators are computed locally. Only with a key and explicit consent does the page send copies stripped of metadata to the VLM service, at the key owner’s expense. The downloadable CSV contains one row per analysed photo, including the four scores and their mean when available (Figure 11). Photos with coordinates also appear on a map. The page deletes temporary copies after analysis and does not cache scores. Scores may differ slightly on a repeat run (Section 4.4).
 
@@ -429,7 +437,7 @@ Across the {{t7.n}} photos, views with more sky tended to show more road and les
 
 The correlation between VLM scores and human ratings varied by dimension (Figure 12, Table 10). For the mean of the four dimensions, the correlation was *r* = {{t7.mean.r}} (95% interval {{t7.mean.lo}} to {{t7.mean.hi}}). The correlation was highest for being away ({{t7.away.r}}), followed by scope ({{t7.scope.r}}) and fascination ({{t7.fascination.r}}). It was lowest for coherence ({{t7.coherence.r}}), where the lower limit of the interval was {{t7.coherence.lo}}.
 
-![**Figure 12.** VLM scores and human ratings of the {{t7.n}} Shenzhen photos. Each point is one photo, with the human rating on the horizontal axis and the VLM score on the vertical axis. The orange line is the least-squares fit, the dashed line marks equality, and the cross marks the means of the two sets of scores with one standard deviation on either side. Pearson *r* and its 95% interval from resampling spatial cells are given below the title of each panel.](fig08_vlm_vs_human.png){width=16.5cm}
+![**Figure 12.** VLM scores and human ratings of the {{t7.n}} Shenzhen photos. Each point is one photo, with the human rating on the horizontal axis and the VLM score on the vertical axis. The orange line is the least-squares fit, the dashed line marks equality, and the cross marks the means of the two sets of scores with one standard deviation on either side. Pearson *r* and its 95% interval from resampling spatial cells are given below the title of each panel.](fig08_vlm_vs_human.png){width=15cm}
 
 Table: **Table 10.** VLM scores compared with human ratings for the {{t7.n}} Shenzhen photos. The mean difference is the VLM mean minus the human mean, and the SD ratio is the standard deviation of the VLM scores divided by that of the human ratings. The 95% intervals are based on resampling spatial cells.
 
@@ -447,13 +455,13 @@ On a common colour scale, the map of the human ratings has more points near the 
 
 In predicting the human ratings of individual photos in held-out blocks, ridge regression on the four VLM scores performed better than ridge regression on the three visual indicators (Table 11, Figure 14a). With the three visual indicators alone, the *R*² on the held-out spatial blocks (out-of-block *R*² in the figures) was {{t8.cv.ridge.r2}}, with a 95% interval of {{t8.cv.ridge.lo}} to {{t8.cv.ridge.hi}}.
 
-Table: **Table 11.** Prediction of the mean human rating across all four dimensions from image features and the prior rating of Shenzhen street views. All rows except the baseline of the training-block mean use ridge regression. *R*² and RMSE are computed from all {{t7.n}} held-out predictions, and the 95% intervals come from resampling spatial cells. The last five columns give the *R*² of each spatial block from west to east, computed block by block, with {{anchor.blocksize}} photos per block. The prior rating is taken from the human ratings of similar photos in the training blocks.
-
-{{table:image}}
-
 With the four VLM scores, *R*² was {{t8.vlm.ridge.r2}}, which is {{u:d.vlm-cv.ridge}} higher than with the visual indicators alone, and the 95% interval of the paired difference was {{d.vlm-cv.ridge.lo}} to {{d.vlm-cv.ridge.hi}}.
 
 Adding the three visual indicators to the VLM scores gave an *R*² of {{t8.both.ridge.r2}}. Computed from the unrounded *R*² values, the paired difference was {{u:d.both-vlm.ridge}} (95% interval {{d.both-vlm.ridge.lo}} to {{d.both-vlm.ridge.hi}}). The interval includes zero, so it remains uncertain whether adding the visual indicators improves the prediction. The two kinds of feature may reflect partly the same image information. For example, the correlation between the mean of the four VLM scores and the green view index was {{anchor.vlm-gvi}}.
+
+Table: **Table 11.** Prediction of the mean human rating across all four dimensions from image features and the prior rating of Shenzhen street views. All rows except the baseline of the training-block mean use ridge regression. *R*² and RMSE are computed from all {{t7.n}} held-out predictions, and the 95% intervals come from resampling spatial cells. The last five columns give the *R*² of each spatial block from west to east, computed block by block, with {{anchor.blocksize}} photos per block. The prior rating is taken from the human ratings of similar photos in the training blocks.
+
+{{table:image}}
 
 ![**Figure 14.** Ridge regression predictions for the {{t7.n}} Shenzhen photos. (a) Image features and the prior rating. (b) Feature sets based on description scores. In the upper part, dots give the *R*² computed from all held-out predictions pooled, and short grey vertical lines the *R*² of each spatial block. The lower part shows the paired differences. Horizontal lines are 95% intervals, and the number of features is given in parentheses.](fig09_model_comparison.png){width=15.9cm}
 
@@ -504,7 +512,7 @@ PyRestore links photos, visual indicators and VLM scores to specific locations. 
 
 **Goal 3: Good health and well-being.** To help researchers choose survey locations, PyRestore estimates the restorative quality of street views on the four PRS-11 dimensions and tests these estimates against human ratings (Table 2, R3 and R5). Table 10 shows the differences in scores by dimension, and Tables 11 and 12 give the predictive performance of the models in held-out blocks. Public health researchers can use this information to plan resident questionnaires on whether everyday walking environments help people relax.
 
-**Goal 9: Industry, innovation and infrastructure.** Planning agencies, universities and companies that analyse street-view imagery can reuse the same functions for photo processing and spatial data export (R1, R2, R4 and R8). The code is open under the MIT licence, and the scoring rules are stored separately from the model configuration. The {{check.tests}} automated tests and the automatic runs after every push confirm that both cases can be reproduced (Section 4.8). Users can first run the two notebooks supplied to check the output and then replace the photo manifest and the configuration file as described in Appendix A. The user manual covers, in order, installation, running the two cases, processing one's own photos, the output files, common errors and the interpretation of results.
+**Goal 9: Industry, innovation and infrastructure.** Planning agencies, universities and companies that analyse street-view imagery can reuse the same functions for photo processing and spatial data export (R1, R2, R4 and R8). The code is open under the MIT licence, and the scoring rules are stored separately from the model configuration. The {{check.tests}} automated tests and the automatic runs after every push confirm that both cases can be reproduced (Section 4.8). Users can first run the two notebooks supplied to check the output and then replace the photo manifest and the configuration file as described in the user manual.
 
 **Goal 11: Sustainable cities and communities.** Target 11.7 concerns green and public spaces that everyone can use. The Milan map displays openly licensed photos from the park edge and nearby streets alongside their indicators and scores (R6 and R7, Figure 16). Planners and community organisations can select street segments for site visits from the map, import the points into a GIS and view them together with other data on public space. Residents can open the same map, look at the scores of the photos in their neighbourhood and, when street improvements are discussed, point to the segments they would like to see examined first. The steps for processing photos of other neighbourhoods are given in the user manual, and a small number of photos can be handled directly on the upload page (Section 5.7).
 
@@ -568,14 +576,15 @@ PyRestore links photos, visual indicators and VLM scores to specific locations. 
 
 [@roberts]: D. R. Roberts et al., "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure," *Ecography*, vol. 40, no. 8, pp. 913–929, 2017. <https://doi.org/10.1111/ecog.02881>
 
-# Appendix A Software access and use
+# Links and User Manual
 
 **Links.**
 
 - Source code, data and notebooks: <https://github.com/GuojialeGeographer/2026GProject>
 - Project page with the report, the slides, web versions of the notebooks and the interactive maps: <https://guojialegeographer.github.io/2026GProject/>
-- [User manual](https://github.com/GuojialeGeographer/2026GProject/blob/main/USER_MANUAL.md) (`USER_MANUAL.md` in the repository)
 - Interactive maps of [Milan](https://guojialegeographer.github.io/2026GProject/milan_map.html) (`docs/milan_map.html` in the repository) and [Shenzhen](https://guojialegeographer.github.io/2026GProject/shenzhen_map.html) (`docs/shenzhen_map.html`)
+
+**User manual.** The [user manual](https://github.com/GuojialeGeographer/2026GProject/blob/main/USER_MANUAL.md) is the file `USER_MANUAL.md` in the root of the repository, with a Chinese version in `USER_MANUAL.zh-CN.md`. It covers, in order, installation, running the two cases, processing one's own photos, the upload page, the output files, common errors and the interpretation of results.
 
 **First run.** With Python 3.10 or later and the environment manager uv, the following commands install the software and run the tests and both cases. They use the stored results by default, so no key or dedicated graphics card is needed.
 
@@ -585,46 +594,4 @@ cd 2026GProject
 uv sync --extra dev --extra app           # includes the page test
 uv run pytest                             # {{check.tests}} tests
 uv run python scripts/run_notebooks.py    # both notebooks
-```
-
-**Using your own photos.** Prepare a photo manifest and a run configuration. The settings are described in the user manual.
-
-1. Write a manifest with the five columns `capture_id`, `site_id`, `image_path`, `lon` and `lat`.
-2. Copy `config/new_city.yaml` to `my_city/config.yaml` and fill in the model name, the service label, the output folder, the cache file and the note on the data source.
-3. To send photos to a model that accepts image input, copy `.env.example` to `.env` and enter the key. Once you have confirmed that the photos may be sent to this service, set `allow_remote_images` to `true` and make sure that `offline` is `false`.
-4. Install the dependencies for extracting the visual indicators with `uv sync --extra dev --extra app --extra cv`, or pass an existing visual indicator table through `cv_features` in the call.
-
-The photos are then processed with the following call.
-
-```
-from pyrestore import run_task
-result = run_task("my_city/manifest.csv", "tasks/prs11.yaml", "my_city/config.yaml")
-```
-
-The output folder contains `indicators.csv`, `indicators.gpkg`, the visual indicator table, the VLM score table, the quality report and the run record. After a run, first check the numbers of successes and errors in `quality_report.csv`. Common errors and their remedies are listed in the user manual.
-
-**Upload page.** A few photos can be processed on a local web page without a manifest or a configuration file. After starting the page, open the address shown on the command line in a browser on the same computer. The visual indicators require no key. For VLM scores, configure the key and model as described in Section 3.7 of the user manual and tick the consent box.
-
-```
-uv sync --extra dev --extra cv --extra app    # includes SegFormer dependencies
-uv run streamlit run upload_app.py            # http://127.0.0.1:8501
-```
-
-**Repository layout.**
-
-```
-pyrestore/      manifest, cv, vlm, cache, harmonise, validate, map, pipeline, config,
-                benchmark, plotstyle
-tasks/          prs11.yaml, prompts/prs11.txt
-config/         shenzhen.yaml, milan.yaml, new_city.yaml
-data/shenzhen/  manifest, CV table, VLM scores, human ratings, image vectors, image
-                descriptions and their scores, SOURCE.md (tables only)
-data/milan/     {{mi.n}} photos, manifest, attribution, CV table, VLM scores, SOURCE.md
-data/example/   the example photo of Figure 2 with its tables, SOURCE.md
-notebooks/      01_shenzhen_validation.ipynb, 02_milan_demo.ipynb
-scripts/        data processing, analysis, figures and notebook execution
-tests/          {{check.tests}} tests
-docs/           report, slides, figures, result tables, interactive maps, project page
-report/         English and Chinese sources and build scripts
-upload_app.py   local upload page (Streamlit)
 ```

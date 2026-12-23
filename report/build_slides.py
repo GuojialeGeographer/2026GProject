@@ -227,13 +227,13 @@ s.notes_slide.notes_text_frame.text = tr(say(
     "指导教师是 Oxoli 老师和 Gianquintieri 老师。",
     "恢复性品质指街景让人感到可以放松、恢复精力的程度，",
     "用简版感知恢复性量表 PRS-11 的四个维度描述，即远离日常、连贯性、延展性和吸引力。",
-    "汇报依次介绍背景与目标、软件设计、两个案例的结果和结论。"), say(
+    "汇报依次介绍研究背景、相关工作与项目创新、项目开发与软件设计、两个案例的结果和结论。"), say(
     "Good morning, professors. I am Jiale Guo. My project is PyRestore, a Python toolbox that assesses the restorative",
     "quality of urban streets from street-view imagery. My supervisors are Professor Oxoli and Professor Gianquintieri.",
     "Restorative quality is the extent to which a street view makes people feel that they can relax and recover.",
     "It is described by the four dimensions of the short Perceived Restorativeness Scale, PRS-11:",
     "being away, coherence, scope and fascination.",
-    "The presentation covers the background and aim, the software design, the results of the two cases and the conclusions."))
+    "I will cover the background, related work and project innovations, then the development and design of the software, the results of the two cases and the conclusions."))
 
 # 2 -------------------------------------------------------------------------------------------- background
 s = new_slide(tr("研究背景：城市居民的压力与街道环境的恢复作用", "Background: urban stress and the restorative role of streets"), 2, tr(say(
@@ -266,57 +266,12 @@ text(s, 9.9, 1.75, 2.85, 4.7, tr(["全球超过 10 亿人\n受精神健康问题
                                    "Questionnaires need many raters at every site, so coverage is limited",
                                    "Street-view imagery can extend the assessment"]), size=BODY, bullet=True, after=0.8)
 
-# 3 ------------------------------------------------------------------------------------- aim and technical route
-s = new_slide(tr("项目目标与技术路线", "Project aim and workflow"), 3, tr(say(
-    "本项目的目标是开发 PyRestore，把每张街景照片的视觉指标、视觉语言模型评分和拍摄位置关联起来，",
-    "并用人工评分检验预测能力。视觉语言模型下面简称 VLM。",
-    "技术路线分六步：输入带坐标的照片；用语义分割计算三项视觉指标；由 VLM 按 PRS-11 的四个维度评分；",
-    "把结果和坐标写入合并表的同一行；最后两步对应两个案例。",
-    f"以图中的示例照片为例，分割模型把画面的 {n('ex.gvi.pct')}% 识别为植被，绿视率就是 {n('ex.gvi')}；VLM 给出的四维均值是 {n('ex.mean')}。",
-    f"深圳的 {n('sz.matched')} 张照片有逐图人工评分，用于检验；米兰的 {n('mi.n')} 张开放照片随软件分发，用于演示。",
-    "深圳案例考察三个问题：视觉指标与人工评分的关联有多强；预测未参与训练的城区时，",
-    "VLM 评分能否比视觉指标获得更高的 R²；少量本地已评分照片能使预测改善多少。"), say(
-    "The aim of the project is to develop PyRestore, which links the visual indicators, the vision-language model scores",
-    "and the capture position of each street-view photo, and tests predictive ability against human ratings.",
-    "I will call the vision-language model the VLM.",
-    "The workflow has six steps. Georeferenced photos are the input. Semantic segmentation gives three visual indicators.",
-    "The VLM scores the four PRS-11 dimensions. The results and the coordinates are written into the same row of the merged table.",
-    "The last two steps correspond to the two cases.",
-    f"For the example photo in the figure, the segmentation model identifies {n('ex.gvi.pct')}% of the image as vegetation,",
-    f"so the green view index is {n('ex.gvi')}, and the mean of the four VLM scores is {n('ex.mean')}.",
-    f"For validation, we used {n('sz.matched')} Shenzhen photos with human ratings.",
-    f"The {n('mi.n')} open photos from Milan are distributed with the software and are used for demonstration.",
-    "The Shenzhen case examines three questions: how strongly the visual indicators are related to the human ratings,",
-    "whether VLM scores predict ratings in held-out areas better than visual indicators,",
-    "and how much a small number of locally rated photos improves the prediction.")),
-    credit=tr("报告图 2 的局部。示例照片：Jwslubbock，维基共享资源，CC BY-SA 3.0。",
-              "Part of Figure 2 of the report. Example photo: Jwslubbock, Wikimedia Commons, CC BY-SA 3.0."))
-text(s, LEFT, 1.47, WIDE, 0.45, tr("目标：把每张照片的视觉指标、VLM 评分与拍摄位置关联起来，并用人工评分检验预测能力。",
-                                   "Aim: link the indicators, VLM scores and position of each photo, and validate against human ratings."),
-     size=BODY)
-steps = tr([("01", "输入数据", "照片和坐标", 1.45), ("02", "视觉指标", "语义分割", 1.38), ("03", "VLM 评分", "四个维度", 1.45),
-            ("04", "合并数据表", "每张照片一行", 1.75),
-            ("05", "与人工评分的检验", f"深圳 {n('sz.matched')} 张", 2.25), ("06", "空间分析与制图", f"米兰 {n('mi.n')} 张", 2.05)],
-           [("01", "Input data", "photos, positions", 2.1), ("02", "Indicators", "segmentation", 1.7), ("03", "VLM scores", "four dimensions", 1.95),
-            ("04", "Merged table", "a row per photo", 1.9),
-            ("05", "Validation", f"Shenzhen, {n('sz.matched')}", 1.85), ("06", "Mapping", f"Milan, {n('mi.n')}", 1.25)])
-between = (WIDE - sum(step[3] for step in steps)) / (len(steps) - 1)        # room for an arrow between two steps
-x = LEFT
-for k, (number, name, case, width) in enumerate(steps):
-    box(s, x, 2.0, width, 1.22)
-    text(s, x + 0.02, 2.0, width - 0.04, 1.22, [[(number, True)], [(name, True)], case], size=BODY, align=PP_ALIGN.CENTER,
-         anchor=MSO_ANCHOR.MIDDLE, spacing=1.0, after=0.08)
-    if k < len(steps) - 1:
-        arrow(s, x + width + 0.05, 2.61, x + width + between - 0.05, 2.61)
-    x += width + between
-picture(s, "s03_route_blocks.png", LEFT, 3.38, width=WIDE)
-
-# 4 ----------------------------------------------------------------------------------- related work and innovation
-s = new_slide(tr("相关工作与项目创新", "Related work and innovation"), 4, tr(say(
+# 3 --------------------------------------------------------------------------------------- related work and innovation
+s = new_slide(tr("相关工作与项目创新", "Related work and innovation"), 3, tr(say(
     "相关工作分为三类。第一类计算视觉指标，例如 Li 等人利用街景估算绿视率。",
     "第二类用图像预测恢复性评分：深圳、上海和广州的三项研究采用语义分割特征和随机森林，",
     "其中上海的研究随机抽取三分之二的已评分照片用于训练。",
-    "Ma 和 Kwan 让 VLM 按 PRS-11 评分，按 80/20 随机划分数据。",
+    "Ma 和 Kwan 让视觉语言模型按 PRS-11 评分，按 80/20 随机划分数据。视觉语言模型下面简称 VLM。",
     "第三类是街景评估工具，如 SAGAI 和 StreetLens，任务是店面计数、人行道状况这类可以逐项核查的内容。",
     "本项目有三点创新。一是逐图关联，每张照片的视觉指标、VLM 评分和坐标保存在同一行。",
     "二是按城区检验，轮流留出整片城区，给出各组 R² 的配对差及区间。",
@@ -325,7 +280,8 @@ s = new_slide(tr("相关工作与项目创新", "Related work and innovation"), 
     "For example, Li and colleagues estimated the green view index from street views.",
     "The second predicts restorative ratings from images. Three studies in Shenzhen, Shanghai and Guangzhou used",
     "semantic segmentation features and random forests, and the Shanghai study drew two thirds of the rated photos at random for training.",
-    "Ma and Kwan had a VLM score the PRS-11 dimensions and split the data 80/20 at random.",
+    "Ma and Kwan had a vision-language model score the PRS-11 dimensions and split the data 80/20 at random.",
+    "I will call the vision-language model the VLM.",
     "The third group consists of street-view assessment tools such as SAGAI and StreetLens.",
     "Their tasks, such as counting shopfronts or grading pavement condition, can be checked item by item.",
     "This project has three innovations. The first is a photo-level link:",
@@ -358,6 +314,50 @@ for k, (left_head, left_body, right_head, right_body) in enumerate(pairs):
     for x, head, body in ((LEFT, left_head, left_body), (LEFT + column + gap, right_head, right_body)):
         text(s, x + 0.18, y + 0.08, column - 0.36, 1.42, [[(head, True)], body], size=BODY, spacing=1.05, after=0.2)
 
+# 4 --------------------------------------------------------------------- project development: aim and technical route
+s = new_slide(tr("项目开发：目标与技术路线", "Project development: aim and workflow"), 4, tr(say(
+    "本项目的目标是开发 PyRestore，把每张街景照片的视觉指标、VLM 评分和拍摄位置关联起来，",
+    "并用人工评分检验预测能力。",
+    "技术路线分六步：输入带坐标的照片；用语义分割计算三项视觉指标；由 VLM 按 PRS-11 的四个维度评分；",
+    "把结果和坐标写入合并表的同一行；最后两步对应两个案例。",
+    f"以图中的示例照片为例，分割模型把画面的 {n('ex.gvi.pct')}% 识别为植被，绿视率就是 {n('ex.gvi')}；VLM 给出的四维均值是 {n('ex.mean')}。",
+    f"深圳的 {n('sz.matched')} 张照片有逐图人工评分，用于检验；米兰的 {n('mi.n')} 张开放照片随软件分发，用于演示。",
+    "深圳案例考察三个问题：视觉指标与人工评分的关联有多强；预测未参与训练的城区时，",
+    "VLM 评分能否比视觉指标获得更高的 R²；少量本地已评分照片能使预测改善多少。"), say(
+    "The aim of the project is to develop PyRestore, which links the visual indicators, the VLM scores",
+    "and the capture position of each street-view photo, and tests predictive ability against human ratings.",
+    "The workflow has six steps. Georeferenced photos are the input. Semantic segmentation gives three visual indicators.",
+    "The VLM scores the four PRS-11 dimensions. The results and the coordinates are written into the same row of the merged table.",
+    "The last two steps correspond to the two cases.",
+    f"For the example photo in the figure, the segmentation model identifies {n('ex.gvi.pct')}% of the image as vegetation,",
+    f"so the green view index is {n('ex.gvi')}, and the mean of the four VLM scores is {n('ex.mean')}.",
+    f"For validation, we used {n('sz.matched')} Shenzhen photos with human ratings.",
+    f"The {n('mi.n')} open photos from Milan are distributed with the software and are used for demonstration.",
+    "The Shenzhen case examines three questions: how strongly the visual indicators are related to the human ratings,",
+    "whether VLM scores predict ratings in held-out areas better than visual indicators,",
+    "and how much a small number of locally rated photos improves the prediction.")),
+    credit=tr("报告图 2 的局部。示例照片：Jwslubbock，维基共享资源，CC BY-SA 3.0。",
+              "Part of Figure 2 of the report. Example photo: Jwslubbock, Wikimedia Commons, CC BY-SA 3.0."))
+text(s, LEFT, 1.47, WIDE, 0.45, tr("目标：把每张照片的视觉指标、VLM 评分与拍摄位置关联起来，并用人工评分检验预测能力。",
+                                   "Aim: link the indicators, VLM scores and position of each photo, and validate against human ratings."),
+     size=BODY)
+steps = tr([("01", "输入数据", "照片和坐标", 1.45), ("02", "视觉指标", "语义分割", 1.38), ("03", "VLM 评分", "四个维度", 1.45),
+            ("04", "合并数据表", "每张照片一行", 1.75),
+            ("05", "与人工评分的检验", f"深圳 {n('sz.matched')} 张", 2.25), ("06", "空间分析与制图", f"米兰 {n('mi.n')} 张", 2.05)],
+           [("01", "Input data", "photos, positions", 2.1), ("02", "Indicators", "segmentation", 1.7), ("03", "VLM scores", "four dimensions", 1.95),
+            ("04", "Merged table", "a row per photo", 1.9),
+            ("05", "Validation", f"Shenzhen, {n('sz.matched')}", 1.85), ("06", "Mapping", f"Milan, {n('mi.n')}", 1.25)])
+between = (WIDE - sum(step[3] for step in steps)) / (len(steps) - 1)        # room for an arrow between two steps
+x = LEFT
+for k, (number, name, case, width) in enumerate(steps):
+    box(s, x, 2.0, width, 1.22)
+    text(s, x + 0.02, 2.0, width - 0.04, 1.22, [[(number, True)], [(name, True)], case], size=BODY, align=PP_ALIGN.CENTER,
+         anchor=MSO_ANCHOR.MIDDLE, spacing=1.0, after=0.08)
+    if k < len(steps) - 1:
+        arrow(s, x + width + 0.05, 2.61, x + width + between - 0.05, 2.61)
+    x += width + between
+picture(s, "s03_route_blocks.png", LEFT, 3.38, width=WIDE)
+
 # 5 ---------------------------------------------------------------------------------------------- system design
 s = new_slide(tr("系统设计：一次 run_task 调用完成检查、计算、合并、比较和制图", "System design: one run_task call from input checks to maps"), 5, tr(say(
     "这一页是系统框图的简化版。用户提供照片清单、配置文件和任务文件，人工评分表可选。",
@@ -379,8 +379,8 @@ s = new_slide(tr("系统设计：一次 run_task 调用完成检查、计算、�
     "When the scoring of a single photo fails, the program records the reason and continues with the remaining photos.",
     "The model comparison is done by benchmark.py outside the frame, on the merged table.",
     "The project description was refined into eight requirements, and Table 2 of the report lists the module and the verification for each.")),
-    credit=tr("报告图 5 的简化版。蓝色虚线框内是 run_task 调用的模块，橙色表示与人工评分的比较。",
-              "Simplified from Figure 5. Dashed frame: modules called by run_task. Orange: comparison with human ratings."))
+    credit=tr("报告图 6 的简化版。蓝色虚线框内是 run_task 调用的模块，橙色表示与人工评分的比较。",
+              "Simplified from Figure 6. Dashed frame: modules called by run_task. Orange: comparison with human ratings."))
 picture(s, "s05_block_diagram.png", LEFT, 1.55, width=WIDE)
 
 # 6 ------------------------------------------------------------------------------------------------- interface
