@@ -10,7 +10,8 @@ value is rounded once, here, so both languages print the same numbers. Reference
 numbered in the order of first use. Tables 6 and 9 to 12 are generated from the same files.
 Needs pandoc, pdftotext and LibreOffice (soffice; see ``to_pdf`` for a machine without it).
 Output: PyRestore_Report.docx and .pdf (with ``_zh`` in the Chinese names) and numbers.json with every
-value that was inserted. With --publish the PDF is also copied to docs/.
+value that was inserted. With --publish the PDF is also copied to docs/. With PYRESTORE_STUDENT_ID set, the
+cover also names the student number and the files are called ``*_submission``; they are not published.
 """
 from __future__ import annotations
 
@@ -41,10 +42,11 @@ RESULTS = ROOT / "docs" / "results"
 MINUS = "\u2212"
 PUBLISH = False                     # set by --publish
 SONG, HEI, LATIN, SANS, MONO = "Songti SC", "Heiti SC", "Times New Roman", "Arial", "Menlo"
+COVER_LEADING = {"CoverName": 20.7, "CoverTitle": 20.7, "CoverInfo": 18.4}   # line heights in points
 PHOTO_FIGURES = ("fig02_segmentation_examples", "fig11_milan_demo")        # stored as JPEG in the document
 
 # Values measured by hand, not read from a result file: the test run and the fresh-folder check.
-MEASURED = {"check.tests": "93", "check.coverage": "83.2", "check.nb.seconds": "189"}
+MEASURED = {"check.tests": "94", "check.nb.seconds": "189"}
 
 # What differs between the two languages apart from the text itself.
 TEXTS = {
@@ -55,7 +57,7 @@ TEXTS = {
         "header": "Python toolbox for urban restorative quality assessment from street-view imagery",
         "title": "Python toolbox for urban restorative quality assessment from street-view imagery (PyRestore project report)",
         "references": "References", "appendix": "Links and User Manual", "interval": "95% interval",
-        "list": ", ",
+        "list": ", ", "student": "**Student:** Jiale Guo", "student_sep": ", ",
     },
     "zh": {
         "source": HERE / "zh" / "PyRestore_Report_zh.md", "stem": "PyRestore_Report_zh",
@@ -64,7 +66,7 @@ TEXTS = {
         "header": "基于街景图像的城市恢复性品质评估 Python 工具箱",
         "title": "基于街景图像的城市恢复性品质评估 Python 工具箱（PyRestore 项目报告）",
         "references": "参考文献", "appendix": "链接与用户手册", "interval": "95% 区间",
-        "list": "、",
+        "list": "、", "student": "**学生：**Jiale Guo", "student_sep": "，",
     },
 }
 LANG, T, BUILD, SOURCE, STEM = "en", TEXTS["en"], HERE / "en" / "build", TEXTS["en"]["source"], TEXTS["en"]["stem"]
@@ -323,7 +325,6 @@ WORDS = {
                   ["**Drawing tools**"],
                   ["Matplotlib, folium", ("matplotlib", "folium"), "charts, static maps and specification diagrams; interactive maps"],
                   ["draw.io", (), "the schematic of Figure 1"],
-                  ["pandoc, LibreOffice, python-pptx", (), "building this report and the slides"],
                   ["**Platforms**"],
                   ["uv", (), "project environment and locked dependencies"],
                   ["git, GitHub, GitHub Actions", (), "version control, hosting, automatic runs of the tests and notebooks"],
@@ -355,7 +356,6 @@ WORDS = {
                   ["**制图工具**"],
                   ["Matplotlib、folium", ("matplotlib", "folium"), "统计图、静态地图和规格图；交互地图"],
                   ["draw.io", (), "图 1 的示意图"],
-                  ["pandoc、LibreOffice、python-pptx", (), "生成本报告和演示稿"],
                   ["**平台**"],
                   ["uv", (), "项目环境和锁定的依赖"],
                   ["git、GitHub、GitHub Actions", (), "版本管理、托管、自动运行测试和 notebook"],
@@ -555,7 +555,7 @@ def images() -> None:
     """Copies of the figures for the document: 2400 px wide, photos as JPEG."""
     out = BUILD / "img"
     out.mkdir(parents=True, exist_ok=True)
-    for path in [path for folder in T["figures"] for path in sorted(folder.glob("*.png"))]:
+    for path in [path for folder in (*T["figures"], HERE / "assets") for path in sorted(folder.glob("*.png"))]:
         picture = Image.open(path).convert("RGB")
         if picture.width > 2400:
             picture = picture.resize((2400, round(picture.height * 2400 / picture.width)), Image.LANCZOS)
@@ -737,12 +737,10 @@ def reference(path: Path) -> None:
     set_fonts(styles["Verbatim Char"], MONO, SONG, 9)
     set_fonts(styles["Hyperlink"], LATIN, SONG, 10.5, colour="1A4E8A")
     styles["Hyperlink"].font.size = None
-    cover = {"CoverSmall": (SANS, HEI, 10.5, False, 0, 2, "444444"),
-             "CoverTitle": (SANS, HEI, 22, True, 24, 6, "111111"),
-             "CoverTitleEn": (SANS, HEI, 12.5, False, 2, 8, "444444"),
-             "CoverSubtitle": (SANS, HEI, 13.5, True, 4, 18, "222222"),
-             "CoverInfo": (LATIN, SONG, 10.5, False, 0, 3, "1A1A1A"),
-             "CoverNote": (LATIN, SONG, 8.5, False, 4, 0, "555555"),
+    cover = {"CoverLogo": (LATIN, SONG, 10.5, False, 81, 32, "000000"),
+             "CoverName": (LATIN, HEI, 16, True, 0, 7, "000000"),
+             "CoverTitle": (LATIN, SONG, 16, False, 0, 6, "000000"),
+             "CoverInfo": (LATIN, SONG, 16, False, 0, 8, "000000"),
              "Keywords": (LATIN, SONG, 9.5, False, 8, 6, "1A1A1A"),
              "ContentsTitle": (SANS, HEI, 15.5, True, 8, 10, "141414"),
              "Centered": (LATIN, SONG, 10.5, False, 2, 8, "1A1A1A"),
@@ -753,7 +751,12 @@ def reference(path: Path) -> None:
         style.base_style = styles["Normal"]
         set_fonts(style, latin, east, size, bold=bold, colour=colour)
         spacing(style, before, after, 1.24 if name != "References" else 1.2)
-        style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER if name == "Centered" else WD_ALIGN_PARAGRAPH.LEFT
+        if name in COVER_LEADING:                      # fixed line heights, whatever the mix of faces in a line
+            style.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+            style.paragraph_format.line_spacing = Pt(COVER_LEADING[name])
+            style.paragraph_format.left_indent = style.paragraph_format.right_indent = Mm(2)
+        centred = name == "Centered" or name.startswith("Cover")
+        style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER if centred else WD_ALIGN_PARAGRAPH.LEFT
         enable_cjk_spacing(style.element.get_or_add_pPr())
     styles["References"].paragraph_format.left_indent = Mm(7.5)
     styles["References"].paragraph_format.first_line_indent = Mm(-7.5)
@@ -788,6 +791,11 @@ def reference(path: Path) -> None:
     field(footer, "PAGE")
     for run in footer.runs:
         run.font.name, run.font.size, run.font.color.rgb = LATIN, Pt(9), RGBColor(0x55, 0x55, 0x55)
+    first = section.first_page_footer.paragraphs[0]                # the cover is page 1 and says so; it has no header
+    first.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    field(first, "PAGE")
+    for run in first.runs:
+        run.font.name, run.font.size, run.font.color.rgb = SANS, Pt(9), RGBColor(0, 0, 0)
     doc.save(path)
 
 
@@ -980,7 +988,7 @@ def polish(path: Path) -> None:
         if child.tag == qn("w:tbl") and body_children[i + 1].tag == qn("w:p"):
             after_table_paras.add(body_children[i + 1])
 
-    cover_img_seen = False
+    cover_info_seen = False
     in_appendix = False
     for paragraph in doc.paragraphs:
         p = paragraph._p
@@ -991,11 +999,24 @@ def polish(path: Path) -> None:
         has_drawing = bool(p.findall(".//" + qn("w:drawing")) or p.findall(".//" + qn("w:pict")))
         has_br = bool(p.findall(".//" + qn("w:br")))
 
-        # Give the cover figure clean spacing above it
-        if not cover_img_seen and has_drawing:
-            cover_img_seen = True
-            paragraph.paragraph_format.space_before = Pt(16)
-            paragraph.paragraph_format.space_after = Pt(4)
+        # Cover: the information lines stand apart from the title; bold Chinese labels are set in the sans face,
+        # because the bold of the serif face is hardly heavier than its regular; the link is bold and light blue
+        if sname.startswith("Cover"):
+            if sname == "CoverInfo" and not cover_info_seen:
+                cover_info_seen = True
+                paragraph.paragraph_format.space_before = Pt(34)
+            for run in paragraph.runs:
+                if run.bold and LANG == "zh":
+                    run._r.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), HEI)
+            for r in p.iterfind(f".//{qn('w:hyperlink')}/{qn('w:r')}"):
+                properties = r.get_or_add_rPr()
+                for tag, value in (("w:b", None), ("w:color", "4F81BD")):
+                    element = properties.find(qn(tag))
+                    if element is None:
+                        element = OxmlElement(tag)
+                        properties.append(element)
+                    if value:
+                        element.set(qn("w:val"), value)
             continue
 
         # Keep both UML diagrams and their captions together without reducing image size.
@@ -1006,6 +1027,11 @@ def polish(path: Path) -> None:
         # Keep the UX opening with the first interaction it describes.
         if sname == "First Paragraph" and text_stripped.startswith(("Users select data", "用户从 notebook")):
             paragraph.paragraph_format.keep_with_next = True
+
+        # Related Work fills one page of its own
+        if sname == "Heading 1" and re.match(r"2\s", text_stripped):
+            paragraph.paragraph_format.page_break_before = True
+            paragraph.paragraph_format.space_before = Pt(0)
 
         # The links and the user manual start on a fresh page
         if sname == "Heading 1" and text_stripped == T["appendix"]:
@@ -1140,18 +1166,35 @@ def heading_pages(pdf: Path, titles: list[str]) -> dict[str, int]:
     return found
 
 
+STUDENT_NUMBER = os.environ.get("PYRESTORE_STUDENT_ID", "").strip()
+
+
+def student_number(text: str) -> str:
+    """The copy handed in names the student number on the cover. The number is given when the report is built,
+    with PYRESTORE_STUDENT_ID, and that copy (``*_submission``) is never published."""
+    if not STUDENT_NUMBER:
+        return text
+    if PUBLISH:
+        raise SystemExit("a report with the student number is not copied to docs/; build it without --publish")
+    line = f"{T['student']}\n"
+    if text.count(line) != 1:
+        raise SystemExit(f"the cover has no line {T['student']!r}")
+    return text.replace(line, f"{T['student']}{T['student_sep']}{STUDENT_NUMBER}\n")
+
+
 def main() -> None:
     configure(language_argument(__doc__.splitlines()[0]))
     BUILD.mkdir(parents=True, exist_ok=True)
     images()
     reference(BUILD / "reference.docx")
     n = numbers()
-    text = citations(SOURCE.read_text())
+    text = citations(student_number(SOURCE.read_text()))
+    stem = f"{STEM}_submission" if STUDENT_NUMBER else STEM
     titles = [title for _, title in headings(text)]
     pages: dict[str, int] = {}
     for _ in range(3):                             # the contents need the page numbers of the previous pass
         markdown, used = resolve(text, n, pages)
-        pdf = to_pdf(to_docx(markdown, STEM))
+        pdf = to_pdf(to_docx(markdown, stem))
         new = heading_pages(pdf, titles)
         if new == pages:
             break

@@ -240,9 +240,9 @@ s = new_slide(tr("研究背景：城市居民的压力与街道环境的恢复�
     "全球有超过 10 亿人受精神健康问题影响。图中蓝色部分是城市居民的两类压力源：",
     "一类来自社会经济方面，如工作负荷过重、失业和孤独；另一类来自环境，如空气污染、噪声和高温。",
     "例如，热浪期间因精神疾病就诊或住院的发生率比非热浪期间高 9.7%。",
-    "朱红色部分是压力带来的反应，涉及情绪、注意力、睡眠和身体。",
+    "橙色部分是压力带来的反应，涉及情绪、注意力、睡眠和身体。",
     "绿色部分表示环境也能提供恢复的机会：实验发现，经历压力后观看自然景观的人恢复得更快、更充分。",
-    "街道是人们日常接触户外环境的场所。了解哪些街景让人放松通常依靠问卷，",
+    "街道是人们在城市中日常接触户外环境最多的场所之一。了解哪些街景让人放松通常依靠问卷，",
     "但每增加一个地点都要再请多人评价，难以覆盖整座城市。",
     "带坐标的街景图像可以扩大评估范围，前提是有便于处理新照片的软件，并且了解模型在未调查街区的预测能力。"), say(
     "More than 1 billion people worldwide live with a mental health condition.",
@@ -250,16 +250,16 @@ s = new_slide(tr("研究背景：城市居民的压力与街道环境的恢复�
     "One group is socio-economic, such as excessive workload, unemployment and loneliness.",
     "The other is environmental, such as air pollution, noise and heat.",
     "For example, rates of hospital visits or admissions for mental illness were 9.7% higher during heatwaves than in other periods.",
-    "The vermilion part shows the effects of stress on mood, attention, sleep and the body.",
+    "The orange part shows the effects of stress on mood, attention, sleep and the body.",
     "The green part shows that the environment can also offer opportunities for recovery.",
     "In an experiment, people who viewed natural scenes after a stressful experience recovered faster and more completely.",
-    "For many people, streets are part of daily life.",
+    "Streets are among the outdoor settings that city dwellers encounter most in daily life.",
     "Learning which street views help people relax usually relies on questionnaires,",
     "but each additional location needs several raters, making a citywide survey difficult.",
     "Georeferenced street-view imagery can extend the assessment, provided that software handles new photos easily",
     "and we know how well models predict ratings in areas outside the survey.")),
-    credit=tr("报告图 1。箭头表示文献报告的关联，各项依据见报告 1.1 节。",
-              "Figure 1 of the report. Arrows indicate associations reported in the literature; sources are in Section 1.1."))
+    credit=tr("报告图 1。各项依据见报告 1.1 节。",
+              "Figure 1 of the report. Sources are in Section 1.1."))
 picture(s, tr("../stress_schematic_zh.png", "../stress_schematic.png"), LEFT, 1.7, height=4.7)
 text(s, 9.9, 1.75, 2.85, 4.7, tr(["全球超过 10 亿人\n受精神健康问题影响", "问卷须逐处请多人\n评价，覆盖范围有限", "街景图像可以扩大\n评估范围"],
                                   ["More than 1 billion people live with a mental health condition",
@@ -291,7 +291,7 @@ s = new_slide(tr("相关工作与项目创新", "Related work and innovation"), 
     f"The third is an open case: the {n('mi.n')} Milan photos are distributed with the repository under CC BY-SA 4.0.")))
 column, gap, top = 5.95, 0.23, 1.45
 text(s, LEFT, top, column, 0.45, tr("已有工作", "Existing work"), size=20, bold=True, colour=GREY)
-text(s, LEFT + column + gap, top, column, 0.45, tr("本项目", "This project"), size=20, bold=True, colour=BLUE)
+text(s, LEFT + column + gap, top, column, 0.45, tr("PyRestore", "PyRestore"), size=20, bold=True, colour=BLUE)
 pairs = tr([
     ("视觉指标", "Li 等（2015）按颜色识别街景中的植被，用植被所占的画面比例估算绿视率。",
      "逐图关联", "每张照片的视觉指标、VLM 评分和坐标保存在同一行，可导出，也可在地图上对照原图。"),
@@ -389,9 +389,8 @@ s = new_slide(tr("使用方式：在 notebook 中调用函数，输入有误时�
     "这里读入已保存的视觉指标和 VLM 评分，所以不需要密钥。返回的合并表每张照片一行，每行带状态。",
     "下方是输入有误时的反馈：清单缺少纬度列，程序直接指出缺少 lat 列。",
     "仓库附两个 notebook，分别对应深圳的检验和米兰的演示，每一步之前都有说明。",
-    "本机上传页面一次可处理最多 50 张照片，无需清单。无法读取的文件一律剔除。模糊或与已保留照片相距不足 50 米的照片默认剔除，用户可改为保留。计算视觉指标不需要密钥。设置密钥并勾选同意后，页面才把去除元数据的副本发给评分服务。重新评分的结果可能略有差别。",
-    f"软件质量方面，{n('check.tests')} 项自动测试覆盖软件包 {n('check.coverage')}% 的代码；",
-    "每次推送后，GitHub Actions 自动检查代码风格、运行测试并执行两个 notebook。"), say(
+    "本机上传页面适合少量照片，一次默认最多 50 张，上限可在启动时调整，无需清单；整座城市的照片按清单批量处理，张数不限。无法读取的文件一律剔除。模糊或与已保留照片相距不足 50 米的照片默认剔除，用户可改为保留。计算视觉指标不需要密钥。设置密钥并勾选同意后，页面才把去除元数据的副本发给评分服务。重新评分的结果可能略有差别。",
+    f"软件质量方面，八项需求通过 {n('check.tests')} 项自动测试、案例运行和结果对照加以核查。"), say(
     "Users work with the toolbox in a notebook. The upper left shows a call from the Milan case,",
     "with the manifest, the task file and the configuration file.",
     "Here the stored visual indicators and VLM scores are read in, so no key is needed.",
@@ -400,23 +399,23 @@ s = new_slide(tr("使用方式：在 notebook 中调用函数，输入有误时�
     "and the program states directly that the column lat is missing.",
     "The repository contains two notebooks, one for the Shenzhen validation and one for the Milan demonstration,",
     "with an explanation before every step.",
-    "The local upload page handles up to 50 photos at a time without a manifest.",
+    "The local upload page is meant for a small set: up to 50 photos at a time by default, without a manifest, and the limit can be changed at start-up.",
+    "A whole city is processed in a batch from a manifest, with no limit on the number of photos.",
     "It excludes unreadable files and flags blurred photos and those taken less than 50 m from a retained photo.",
     "Users can choose to keep flagged photos. Computing the visual indicators needs no key.",
     "Only after a key has been set and the consent box ticked does the page send copies without metadata to the scoring service.",
     "Scores may differ slightly on a repeat run.",
-    f"As for software quality, {n('check.tests')} automated tests cover {n('check.coverage')}% of the package code.",
-    "After every push, GitHub Actions checks the code style, runs the tests and executes both notebooks.")),
+    f"As for software quality, the eight requirements are verified by {n('check.tests')} automated tests, by running the cases and by comparing results.")),
     credit=tr("代码截图和提示保留软件的英文原文。", None))
 picture(s, "s06_notebook_call.png", LEFT, 1.55, width=7.9)
 text(s, 8.85, 1.55, 3.9, 3.4, tr(["输入：清单、任务文件\n和配置文件", "输出：每张照片一行的\n合并表，每行带状态",
                                   "两个 notebook 用已有表格\n复现两个案例，无需密钥",
-                                  f"{n('check.tests')} 项自动测试\n覆盖 {n('check.coverage')}% 的代码",
-                                  "本机网页一次可上传 50 张照片"],
+                                  f"{n('check.tests')} 项自动测试和案例\n运行核查八项需求",
+                                  "少量照片用本机网页，\n整座城市按清单批量处理"],
                                  ["Input: manifest, task file and configuration file", "Output: merged table, one row per photo with a status",
                                   "Two notebooks reproduce both cases without a key",
-                                  f"{n('check.tests')} automated tests cover {n('check.coverage')}% of the code",
-                                  "Local web page for up to 50 photos"]), size=BODY, bullet=True, spacing=1.05, after=tr(0.5, 0.35))
+                                  f"{n('check.tests')} automated tests and two case runs check the requirements",
+                                  "Web page for a few photos, manifest for a whole city"]), size=BODY, bullet=True, spacing=1.05, after=tr(0.5, 0.35))
 text(s, LEFT, 5.15, WIDE, 0.42, tr("清单缺少纬度列时的提示", "Message for a manifest without the latitude column"), size=BODY, bold=True)
 box(s, LEFT, 5.65, WIDE, 0.95, fill=RGBColor(0xFB, 0xE8, 0xDC), outline=None, rounded=False)
 text(s, LEFT + 0.15, 5.65, WIDE - 0.3, 0.95, manifest_message(), size=BODY, bold=True, anchor=MSO_ANCHOR.MIDDLE, spacing=1.05, face="Courier New")
@@ -516,7 +515,7 @@ s = new_slide(tr("结论、局限与可持续发展目标", "Conclusions, limita
     f"总结三点。第一，在深圳的 {n('sz.matched')} 张照片中，三项视觉指标与人工评分的相关都较弱，单用它们预测留出城区时 R² 为 {n('t8.cv.ridge.r2')}。",
     f"第二，改用四项 VLM 评分后，R² 提高到 {n('t8.vlm.ridge.r2')}。",
     f"第三，再加入训练区内相似照片的人工评分，R² 升至 {n('t8.vlmprior.ridge.r2')}。",
-    "因此，PyRestore 的地图适合用来选择实地走访和问卷调查的地点。",
+    "因此，PyRestore 的地图适合用来选择实地走访和问卷调查的地点；规划人员可以从分值较低的街景入手，经实地核实后，考虑先改善哪些街道的绿化和步行空间。",
     "局限有四点：检验只依据深圳的一次调查；评分采用固定的模型和提示词；",
     "先验知识依赖本地已有的人工评分；两个案例的资料各有缺口。",
     "项目对应三个可持续发展目标：目标 3，帮助公共卫生研究者安排居民问卷；",
@@ -528,6 +527,7 @@ s = new_slide(tr("结论、局限与可持续发展目标", "Conclusions, limita
     f"Second, with the four VLM scores, R² increases to {n('t8.vlm.ridge.r2')}.",
     f"Third, adding the human ratings of similar photos in the training blocks raises R² to {n('t8.vlmprior.ridge.r2')}.",
     "The maps of PyRestore are therefore suited to choosing places for field visits and questionnaire surveys.",
+    "Planners can start from low-scoring views, check them on site and consider where to improve greenery and pedestrian space first.",
     "There are four limitations. The validation rests on a single survey in Shenzhen. The scores use fixed models and prompts.",
     "The prior knowledge depends on human ratings that already exist locally. And the data of both cases have gaps.",
     "The project relates to three Sustainable Development Goals. For Goal 3, it helps public health researchers plan resident questionnaires.",

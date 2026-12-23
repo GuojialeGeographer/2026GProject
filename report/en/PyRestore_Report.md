@@ -1,52 +1,42 @@
-::: {custom-style="CoverSmall"}
-Politecnico di Milano
+::: {custom-style="CoverLogo"}
+![](polimi_school_banner.png){width=15.23cm}
 :::
 
-::: {custom-style="CoverSmall"}
-MSc Geoinformatics Engineering
-:::
-
-::: {custom-style="CoverSmall"}
-054183 GeoInformatics Project (5 CFU), academic year 2025/26
+::: {custom-style="CoverName"}
+PyRestore:
 :::
 
 ::: {custom-style="CoverTitle"}
-Python toolbox for urban restorative quality\
-assessment from street-view imagery
-:::
-
-::: {custom-style="CoverSubtitle"}
-PyRestore project report
+Python toolbox for urban restorative quality assessment from street-view imagery
 :::
 
 ::: {custom-style="CoverInfo"}
-Student: Jiale Guo
+**Student:** Jiale Guo
 :::
 
 ::: {custom-style="CoverInfo"}
-Supervisors: Prof. Daniele Oxoli, Prof. Lorenzo Gianquintieri
+**Supervisors:** Prof. Daniele Oxoli, Prof. Lorenzo Gianquintieri
 :::
 
 ::: {custom-style="CoverInfo"}
-Course coordinator: Prof. Mariagrazia Fugini
+**Duration:** May to December 2026
 :::
 
 ::: {custom-style="CoverInfo"}
-Duration: May to December 2026
+**Course:** GeoInformatics Project
 :::
 
 ::: {custom-style="CoverInfo"}
-Source code: <https://github.com/GuojialeGeographer/2026GProject>
+**Course Instructor:** FUGINI MARIAGRAZIA
 :::
 
 ::: {custom-style="CoverInfo"}
-Project page: <https://guojialegeographer.github.io/2026GProject/>
+**Academic year:** 2025/2026
 :::
 
-![](fig10_shenzhen_maps.png){width=17cm}
-
-::: {custom-style="CoverNote"}
-The same {{t7.n}} street-view positions in Shenzhen: (a) mean of the four vision-language model scores, (b) mean of the four dimensions of the human ratings. This is Figure 13 of the report.
+::: {custom-style="CoverInfo"}
+**Source code:**\
+**<https://github.com/GuojialeGeographer/2026GProject.git>**
 :::
 
 {{pagebreak}}
@@ -55,7 +45,7 @@ The same {{t7.n}} street-view positions in Shenzhen: (a) mean of the four vision
 
 More than 1 billion people worldwide live with a mental health condition. Urban residents face many sources of stress, including heavy workloads, financial hardship, loneliness, and external pressures such as air pollution, noise and extremes of temperature. Everyday surroundings can also aid recovery. Looking at natural scenery, for example, can ease tension. To learn which streets offer this experience, researchers usually ask several people to rate each location, which makes it difficult to survey an entire city. Street-view imagery can extend coverage if researchers can process new photos and assess how well models predict human ratings in areas outside the survey.
 
-PyRestore is an open-source Python toolbox for georeferenced street-view photos. It computes three visual indicators (green view index, sky share and enclosure) and uses a vision-language model (VLM) to score the four dimensions of the short Perceived Restorativeness Scale (PRS-11). Users can map the results and compare them with human ratings. Across {{sz.matched}} photos in Shenzhen, the green view index showed a weak positive correlation with human ratings (*r* = {{t6.GVI.r}}). We held out one spatial block at a time and used ridge regression to predict ratings for the photos in that block. The coefficient of determination (*R*²) was {{t8.cv.ridge.r2}} with the three visual indicators and {{t8.vlm.ridge.r2}} with the four VLM scores. Adding human ratings of similar photos from the training blocks raised *R*² to {{t8.vlmprior.ridge.r2}}. A second case demonstrates the workflow from {{mi.n}} openly licensed street-view photos in Milan to an interactive map. Researchers can inspect photos alongside their scores to select streets for field visits.
+PyRestore is an open-source Python toolbox for georeferenced street-view photos. It computes three visual indicators (green view index, sky share and enclosure) and uses a vision-language model (VLM) to score the four dimensions of the short Perceived Restorativeness Scale (PRS-11). Users can map the results and compare them with human ratings. Across {{sz.matched}} photos in Shenzhen, the green view index showed a weak positive correlation with human ratings (*r* = {{t6.GVI.r}}). We held out one spatial block at a time and used ridge regression to predict ratings for the photos in that block. The coefficient of determination (*R*²) was {{t8.cv.ridge.r2}} with the three visual indicators and {{t8.vlm.ridge.r2}} with the four VLM scores. Adding human ratings of similar photos from the training blocks raised *R*² to {{t8.vlmprior.ridge.r2}}. A second case demonstrates the workflow from {{mi.n}} openly licensed street-view photos in Milan to an interactive map. Researchers and planners can inspect photos alongside their scores to find streets that may offer little chance to relax, as a basis for field visits and for improving street greenery and pedestrian space.
 
 ::: {custom-style="Keywords"}
 **Keywords:** street-view imagery, restorative quality, semantic segmentation, vision-language model, spatial cross-validation, Python, GIS
@@ -77,9 +67,9 @@ The mental health of urban residents is closely tied to the conditions of daily 
 
 The local environment can also be a source of stress. Long-term exposure to fine particulate matter is associated with a higher risk of depression [@braithwaite]. Depression and anxiety are more common among people who report greater annoyance from noise [@beutel]. Other stressors vary with the season. Rates of hospital visits or admissions for mental illness were 9.7% higher during heatwaves than during periods without heatwaves [@thompson]. In colder months, people report lower stress on average when temperatures are higher [@fischer]. Limited winter daylight may be linked to seasonal affective disorder. A meta-analysis estimated its pooled prevalence at about 5% and found higher rates at higher latitudes [@kimsad]. People under stress may feel anxious or irritable, have trouble concentrating or sleeping, or experience headaches [@stress] (Figure 1). Some changes in attention appear reversible. Liston et al. found that after a month of reduced stress, participants no longer differed significantly from controls in attentional control [@liston].
 
-The setting in which people rest also affects how quickly they recover. In the experiment of Ulrich et al., participants who viewed natural scenes after a stressful experience recovered faster and more completely than those who viewed urban scenes [@ulrich]. Urban green space may also reduce harmful environmental exposures and provide places for activity and social contact [@markevych]. Streets are part of daily life outdoors [@kang], and street trees, building frontages and pedestrian space can all be adjusted through planning and design. Assessing a street therefore involves recording its visible features and asking how much the view helps people feel they can relax and recover.
+The setting in which people rest also affects how quickly they recover. In the experiment of Ulrich et al., participants who viewed natural scenes after a stressful experience recovered faster and more completely than those who viewed non-natural settings [@ulrich]. Urban green space may also reduce harmful environmental exposures and provide places for activity and social contact [@markevych]. Streets are among the outdoor settings that city dwellers encounter most in daily life [@kang], and street trees, building frontages and pedestrian space can all be adjusted through planning and design. Assessing a street therefore involves recording its visible features and asking how much the view helps people feel they can relax and recover.
 
-![**Figure 1.** Sources of stress for urban residents and their mental and physical effects. Blue lists socio-economic and environmental stressors [@who; @kimjob; @guan; @lonely; @braithwaite; @beutel; @thompson; @fischer; @kimsad], vermilion summarises the effects on mood, attention, sleep and the body [@stress; @liston], and green marks the opportunities for recovery that the environment may offer [@ulrich; @markevych; @kang]. Arrows indicate associations reported in the literature.](stress_schematic.png){width=13.8cm}
+![**Figure 1.** Sources of stress for urban residents and their mental and physical effects. Blue lists socio-economic and environmental stressors [@who; @kimjob; @guan; @lonely; @braithwaite; @beutel; @thompson; @fischer; @kimsad], orange summarises the effects on mood, attention, sleep and the body [@stress; @liston], and green marks the opportunities for recovery that the environment may offer [@ulrich; @markevych; @kang].](stress_schematic.png){width=13.8cm}
 
 ## 1.2 Measuring restorative quality
 
@@ -87,13 +77,13 @@ Environmental psychologists often use questionnaires to measure these perception
 
 Multi-source geospatial big data have made it possible to study entire cities. Zheng et al. built a daily index of expressed happiness for 144 Chinese cities in 2014 from 210 million geotagged Weibo posts and found that the happiness expressed in the posts was lower when the concentration of fine particulate matter was higher [@zheng]. Xiao et al. used mobile phone data from Shanghai to analyse when and where millions of people visited parks and found that park accessibility differed between areas [@xiao]. Georeferenced street-view imagery, in turn, records the greenery, sky and buildings that can be seen from the street [@biljecki]. Studies in Shenzhen, Shanghai and Guangzhou asked participants to rate a sample of street views and then estimated the ratings of other locations from the image content [@han; @lei; @kang]. Ma and Kwan used a vision-language model (VLM) to rate street views on the four PRS-11 dimensions [@ma].
 
-Applying these methods to a new street survey poses three practical problems. Each additional site needs several raters, so a survey may leave much of the street network uncovered. Photos, visual indicators, model scores and coordinates often come from separate tools, leaving researchers to write code to match and check the records. There is also the question of how well a model will perform in an unsurveyed area. A random split can place neighbouring views of the same street in the training and test sets. Accuracy under that split may tell us little about predictions for an area with no local ratings.
+Applying these methods to a new survey of natural scenery along streets poses three practical problems. Each additional site needs several raters, so a survey may leave much of the street network uncovered. Photos, visual indicators, model scores and coordinates often come from separate tools, leaving researchers to write code to match and check the records. There is also the question of how well a model will perform in an unsurveyed area. A random split can place neighbouring views of the same street in the training and test sets. Accuracy under that split may tell us little about predictions for an area with no local ratings.
 
-PyRestore combines photo processing, scoring, validation and mapping. Each record links the indicators and scores to the location of one photo for use in a GIS. Where human ratings are available, researchers can withhold an entire area from training and check the predictions against its ratings before extending the analysis elsewhere. Planners can inspect the photos behind high or low scores on the map and decide which streets to visit or survey first.
+PyRestore combines the processing, scoring, validation and mapping of street-view images in one workflow. Each record links the indicators and scores to the location of one photo for use in a GIS. Where human ratings are available, researchers can withhold an entire area from training and check the predictions against its ratings before extending the analysis elsewhere. For planners, the map shows which streets may offer little chance to relax, and the photos behind low scores show what those views lack. This gives a basis for deciding where to improve greenery and pedestrian space first, so that residents have more opportunities to recover during everyday trips.
 
 ## 1.3 Project aim and report contents
 
-The aim of the project is to develop a Python toolbox that reads georeferenced street-view photos, computes visual indicators, obtains VLM scores, lets users inspect the results on an interactive map and, where human ratings are available, tests the predictive ability of the models.
+The aim of the project is to develop a Python toolbox that reads georeferenced street-view photos, computes several visual indicators from the images, obtains VLM scores, lets users inspect the results on an interactive map and, where human ratings are available, tests the predictive ability of the models.
 
 The Shenzhen case takes the PRS-11 human ratings of each photo as the reference and examines three questions.
 
@@ -103,13 +93,7 @@ The Shenzhen case takes the PRS-11 human ratings of each photo as the reference 
 
 We used {{sz.matched}} Shenzhen photos with human ratings for these tests [@ma]. The {{mi.n}} open photos from Milan can be distributed with the software, so that users can reproduce the process from photos to a map.
 
-**Title.** Python toolbox for urban restorative quality assessment from street-view imagery (PyRestore).
-
-**Author.** Jiale Guo, MSc Geoinformatics Engineering, Politecnico di Milano. Supervisors: Prof. Daniele Oxoli and Prof. Lorenzo Gianquintieri.
-
-**Duration.** May to December 2026.
-
-**Contents.** Chapter 2 reviews related work and compares it with this project. Chapter 3 states the innovation of the project. Chapter 4 describes the development, from the requirements, data and methods to the tools used. Chapter 5 contains the specification documents. Chapter 6 reports the results of the two cases, and Chapter 7 gives the conclusions, the limitations and the contribution to the Sustainable Development Goals. The links and the user manual follow the references.
+PyRestore was developed by Jiale Guo between May and December 2026 under the supervision of Prof. Daniele Oxoli and Prof. Lorenzo Gianquintieri. In this report, Chapter 2 reviews related work and compares it with this project. Chapter 3 states the innovation of the project. Chapter 4 describes the development, from the requirements, data and methods to the tools used. Chapter 5 contains the specification documents. Chapter 6 reports the results of the two cases, and Chapter 7 gives the conclusions, the limitations and the contribution to the Sustainable Development Goals. The links and the user manual follow the references.
 
 # 2 Related Work
 
@@ -121,9 +105,9 @@ Semantic segmentation assigns each pixel to a class such as vegetation, sky or b
 
 ## 2.2 Image-based prediction of restorative quality
 
-Studies in Nanshan, Shenzhen [@han], Huangpu, Shanghai [@lei], and Liwan, Guangzhou [@kang] used semantic segmentation to extract features and trained random forests on rated photos to predict ratings elsewhere.
+Earlier studies show that image features partly predict restorativeness ratings. Three studies in Shenzhen [@han], Shanghai [@lei] and Guangzhou [@kang] trained random forests on features from semantic segmentation. Ma and Kwan had a VLM score the scale dimensions directly [@ma]. Adding the descriptions and human ratings of similar views retrieved with CLIP to the prompt as prior knowledge raised the *R*² of Claude-3.7-Sonnet from 0.368 to 0.760, against a test *R*² of 0.225 for the best conventional model, a random forest trained on 24 features.
 
-Ma and Kwan had a VLM score the scale dimensions directly and examined whether similar street views can serve as a reference for its judgement [@ma]. They used a CLIP model to retrieve street views similar to the target photo and wrote the text descriptions and human ratings of these views into the prompt as prior knowledge. Claude-3.7-Sonnet reached an *R*² of 0.368 without prior knowledge and 0.760 with it. Among the conventional machine learning models trained on 24 features, the random forest had the highest test *R*², 0.225. The study split the data 80/20 at random, so neighbouring street views may appear in both the training set and the test set.
+Ma and Kwan’s 80/20 random split may place neighbouring views in both training and test sets, leaving whole unsurveyed areas untested. The studies report models and experiments (Table 1), so a new city means reassembling the steps. PyRestore therefore tests on whole held-out areas and keeps the steps in one package.
 
 ## 2.3 Street-view assessment tools
 
@@ -143,8 +127,8 @@ Table: **Table 1.** Comparison with related work.
 | Kang et al. 2025 [@kang] | Baidu, Liwan (Guangzhou), 1,516 positions | Perceived Restorativeness Scale, four dimensions | 200 photos, about 260 valid questionnaires, 70/30 split | Not stated |
 | Ma and Kwan 2026 [@ma] | Baidu, Shenzhen | PRS-11 scores, conventional features, VLM | 122 raters, random 80/20 split of photos | Data and code |
 | SAGAI 2025 [@sagai] | Google Street View, Nice and Vienna | Urban–rural class, shopfront count, pavement width | Stratified random sample against manual annotations | Python scripts, Colab notebook |
-| StreetLens 2025 [@streetlens] | Google Street View (demonstration) | Local features by codebook, e.g. pavement condition | Judgements reviewed against existing human coding | Colab notebook |
-| **This project** | Georeferenced photos, Shenzhen and Milan | Three visual indicators, four VLM scores | {{sz.matched}} Shenzhen photos, prediction by spatial block, paired differences | Python package, two notebooks, tests, manual |
+| StreetLens 2025 [@streetlens] | Google Street View | Local features by codebook, e.g. pavement condition | Judgements reviewed against existing human coding | Colab notebook |
+| **PyRestore** | Georeferenced photos, Shenzhen and Milan | Three visual indicators, four VLM scores | {{sz.matched}} Shenzhen photos, prediction by spatial block, paired differences | Python package, two notebooks, tests, manual |
 
 # 3 Innovation of the Project
 
@@ -172,8 +156,8 @@ Table: **Table 2.** Implementation and verification of the eight project require
 | R4 Merge both kinds of result into one table | `harmonise.py`, `pipeline.py` | Automated tests: one-to-one join, failed rows kept with a status | Section 4.5, Figure 15 |
 | R5 Machine learning analysis | `benchmark.py`, `validate.py` | Automated tests, including checks against information leakage | Section 4.6, Tables 11 and 12, Figure 14 |
 | R6 Interactive visualisation | `map.py`, upload page `upload_app.py` | Automated tests: pop-up content, colour range, scale bar and north arrow; the upload page sends no photo without consent and removes metadata before sending | Section 4.7, Figure 16; Section 5.7, Figure 11 |
-| R7 Case based on open street-view data | Data of the Milan case, notebook 02 | Notebook 02 runs automatically after every push | Section 6.5 |
-| R8 Notebooks and documentation | Two notebooks, README, user manual | Both cases run by following the installation instructions and are checked again automatically after every push | Section 4.8, Links and User Manual |
+| R7 Case based on open street-view data | Data of the Milan case, notebook 02 | Notebook 02 runs from the tables stored in the repository | Section 6.5 |
+| R8 Notebooks and documentation | Two notebooks, README, user manual | Both cases run by following the installation instructions | Section 4.8, Links and User Manual |
 
 PyRestore scores individual photos. Separate records for different visits to the same place preserve the link between each score and the view it describes. The segmentation model and the VLM are pretrained, so users can analyse their own photos without training a model.
 
@@ -185,7 +169,7 @@ The Shenzhen case uses the public data package of Ma and Kwan [@ma]. Its rating 
 
 The Milan case uses street-view photos from the open platform KartaView. The selection area is a circle with a radius of 800 m centred on a point between Porta Venezia and the park Giardini Indro Montanelli. To limit seasonal differences, the selection was restricted to the {{mi.candidates}} photos of a single drive. A script removed {{mi.blurred}} blurred photos with a sharpness threshold, then kept, in the order of capture, the photos at least 50 m away from all photos already selected, and cropped the car bonnet from the bottom of each image. The final set has {{mi.n}} photos, of which the {{mi.n.park}} within 60 m of the park boundary are classed as park edge and the other {{mi.n.street}} as street.
 
-Human ratings must correspond one to one to the photos being tested (Table 3). In the Shenzhen survey, 122 residents took part and each photo received at least 20 ratings [@ma]. No public PRS-11 ratings were found for the Milan photos. The Shenzhen case is therefore used to test predictive ability, and the Milan case to demonstrate how open street-view data are processed and displayed.
+Human ratings must correspond one to one to the photos being tested (Table 3). In the Shenzhen survey, 122 residents took part and each photo received at least 20 ratings [@ma]. KartaView provides only photos, and the Milan photos have no PRS-11 human ratings. The Shenzhen case is therefore used to test predictive ability, and the Milan case to demonstrate how open street-view data are processed and displayed.
 
 Table: **Table 3.** Comparison of the two cases.
 
@@ -296,11 +280,11 @@ The toolbox provides two kinds of interactive map that open in a browser. The po
 
 ## 4.8 Software quality
 
-The eight requirements in Table 2 are verified by automated tests, by running the cases and by comparing results. The {{check.tests}} automated tests cover {{check.coverage}}% of the package code and replace the external service and the models with mocked replies and segmentation outputs. After every push, GitHub Actions checks the code style, runs the tests and executes both notebooks. After installing the software as described, readers can reproduce both cases from the stored tables without a key.
+The eight requirements in Table 2 are verified by automated tests, by running the cases and by comparing results. The {{check.tests}} automated tests replace the external service and the models with mocked replies and segmentation outputs. After installing the software as described, readers can reproduce both cases from the stored tables without a key.
 
 ## 4.9 Used tools
 
-Table 6 lists the software used for image analysis, spatial computation and mapping, together with the development platforms. The code is managed with Git, and the charts, maps and specification diagrams are generated by scripts. When the report is built, the program reads the values of the analysis directly from the result tables.
+Table 6 lists the software used for image analysis, spatial computation and mapping, together with the development platforms. The code is managed with Git, and the charts, maps and specification diagrams are generated by scripts.
 
 Table: **Table 6.** Software, drawing tools and platforms. Versions are those of the locked project environment.
 
@@ -310,13 +294,13 @@ Table: **Table 6.** Software, drawing tools and platforms. Versions are those of
 
 ## 5.1 BPMN process
 
-Figure 4 uses BPMN 2.0 to represent how the user, PyRestore and the external VLM service work together when a batch of street-view photos is scored. The user and the software each occupy a lane, the external service forms a separate pool, and photos, prompts and replies pass between the pools as messages.
+Figure 4 uses BPMN to represent how the user, PyRestore and the external VLM service work together when a batch of street-view photos is scored. The user and the software each occupy a lane, the external service forms a separate pool, and photos, prompts and replies pass between the pools as messages.
 
 If the manifest lacks a column, repeats an identifier or contains out-of-range coordinates, the whole batch cannot be merged reliably, and the program stops before any computation and asks the user to correct the input. If only the scoring request of one photo fails, the program records the reason in the row concerned and continues with the remaining photos.
 
 The Shenzhen case starts from the stored visual indicator and VLM score tables, merges them, compares them with the human ratings and then runs the model comparison separately. The Milan case produces the photo map in a separate step once the main program `run_task` has completed the merge. The spatial analysis in the main program requires more valid scores than nearest neighbours and scores that are not all equal. When these conditions are not met, the run record states why the step was skipped.
 
-![**Figure 4.** BPMN 2.0 process for the batch scoring of street-view photos. Solid lines show the sequence flow within a pool, and dashed lines the message flow to and from the VLM service. The three horizontal bars below the scoring task mark a task that is performed once per photo, in sequence. Orange tasks require human ratings. On invalid input, the process returns to the user.](fig04_bpmn.png){width=15.9cm}
+![**Figure 4.** BPMN process for the batch scoring of street-view photos. Solid lines show the sequence flow within a pool, and dashed lines the message flow to and from the VLM service. The three horizontal bars below the scoring task mark a task that is performed once per photo, in sequence. Orange tasks require human ratings. On invalid input, the process returns to the user.](fig04_bpmn.png){width=15.9cm}
 
 ## 5.2 Data schema (ER)
 
@@ -417,7 +401,7 @@ Users select data and run the analysis in the notebooks and then view individual
 
 ![**Figure 10.** User interface and feedback. (a) Function call in the notebook (①) and the returned table (②). (b) Scores and the three visual indicators in the map pop-up (①), and the photo attribution and source link (②). (c) Function call with a manifest that lacks the latitude column (①), and the message that names the missing column `lat` (②). Photo © KartaView contributors, CC BY-SA 4.0. Base map © OpenStreetMap contributors.](fig_ux_panels.png){width=15.9cm}
 
-**Upload page.** Users can select up to 50 JPG or PNG photos in a local browser window (UC2) without preparing a manifest or configuration file. The page applies the Milan selection rules (Section 4.2). It excludes unreadable files and flags blurred photos and those taken less than 50 m from a retained photo. Users can restore flagged photos before clicking Analyse. The page shows how many photos will be analysed and whether they will be sent for scoring. The three visual indicators are computed locally. Only with a key and explicit consent does the page send copies stripped of metadata to the VLM service, at the key owner’s expense. The downloadable CSV contains one row per analysed photo, including the four scores and their mean when available (Figure 11). Photos with coordinates also appear on a map. The page deletes temporary copies after analysis and does not cache scores. Scores may differ slightly on a repeat run (Section 4.4).
+**Upload page.** For a small set, users can select up to 50 JPG or PNG photos at a time in a local browser window (UC2) without preparing a manifest or configuration file. Fifty is the default limit and can be changed when the page is started. The photos of a whole city are instead listed in a manifest and processed in a batch, with no limit on their number. The page applies the Milan selection rules (Section 4.2). It excludes unreadable files and flags blurred photos and those taken less than 50 m from a retained photo. Users can restore flagged photos before clicking Analyse. The page shows how many photos will be analysed and whether they will be sent for scoring. The three visual indicators are computed locally. Only with a key and explicit consent does the page send copies stripped of metadata to the VLM service, at the key owner’s expense. The downloadable CSV contains one row per analysed photo, including the four scores and their mean when available (Figure 11). Photos with coordinates also appear on a map. The page deletes temporary copies after analysis and does not cache scores. Scores may differ slightly on a repeat run (Section 4.4).
 
 ![**Figure 11.** The upload page running on the local computer. (a) Result table (③) obtained after ticking the consent box (①) and selecting two photos of the Milan case (②). After the photo name, the table lists the three visual indicators, the scores of the four dimensions and the mean of the four dimensions. (b) Pop-up of the map on the page, showing the second photo and the mean of its four scores. Photos © KartaView contributors, CC BY-SA 4.0. Base map © OpenStreetMap contributors.](fig_upload_page.png){width=15.9cm}
 
@@ -499,20 +483,20 @@ On the map, the brighter points lie along the southern edge of the park (Figure 
 
 Across {{sz.matched}} Shenzhen photos, human ratings showed a weak positive correlation with the green view index and weak negative correlations with sky share and enclosure. With these three indicators, ridge regression achieved an out-of-block *R*² of {{t8.cv.ridge.r2}}. Using the four VLM scores instead raised *R*² to {{t8.vlm.ridge.r2}}. Correlation with human ratings was highest for being away and lowest for coherence. Adding human ratings of similar photos from the training blocks increased *R*² to {{t8.vlmprior.ridge.r2}}. Even with only {{few.n80.perblock}} rated photos per training block, every draw showed an improvement.
 
-PyRestore links photos, visual indicators and VLM scores to specific locations. Researchers can use the map to find street views with high or low scores, check the original photos, and then choose places for field visits and questionnaire surveys. Where local human ratings already exist, the block validation can also show, before a survey is extended, whether the ratings of similar street views improve the prediction.
+PyRestore links photos, visual indicators and VLM scores to specific locations. Researchers can use the map to find street views with high or low scores, check the original photos, and then choose places for field visits and questionnaire surveys. Where local human ratings already exist, the block validation can also show, before a survey is extended, whether the ratings of similar street views improve the prediction. Planners can start from low-scoring views, check them on site and consider where to improve greenery and pedestrian space first.
 
 ## 7.2 Limitations
 
 1. **Survey population.** The {{sz.matched}} photos used for validation come from a single survey in Shenzhen, in which 122 local residents took part. Local survey data are still needed to establish whether the results of the block validation within the city hold for other cities or populations.
 2. **Models and prompts.** Each set of scores was produced with a fixed model and prompt, and results with other models or prompts were not tested.
 3. **Prior knowledge.** The retrieval of similar street views depends on human ratings that already exist locally. The effect of writing these ratings into the prompt was tested only in the text description task.
-4. **Data availability.** The Milan photos have no corresponding human ratings, so the predictive accuracy of the models there cannot be assessed. The original Shenzhen images are currently unavailable, so their visual indicators are taken from the class shares in the data package and their VLM scores from the stored results.
+4. **Data availability.** The Milan photos have no corresponding human ratings, so the predictive accuracy of the models there cannot be assessed. At the request of the data authors, the original Shenzhen images are not redistributed, and the repository provides only the indicator and score tables. Their visual indicators are therefore taken from the class shares in the data package and their VLM scores from the stored results.
 
 ## 7.3 Sustainable Development Goals
 
 **Goal 3: Good health and well-being.** To help researchers choose survey locations, PyRestore estimates the restorative quality of street views on the four PRS-11 dimensions and tests these estimates against human ratings (Table 2, R3 and R5). Table 10 shows the differences in scores by dimension, and Tables 11 and 12 give the predictive performance of the models in held-out blocks. Public health researchers can use this information to plan resident questionnaires on whether everyday walking environments help people relax.
 
-**Goal 9: Industry, innovation and infrastructure.** Planning agencies, universities and companies that analyse street-view imagery can reuse the same functions for photo processing and spatial data export (R1, R2, R4 and R8). The code is open under the MIT licence, and the scoring rules are stored separately from the model configuration. The {{check.tests}} automated tests and the automatic runs after every push confirm that both cases can be reproduced (Section 4.8). Users can first run the two notebooks supplied to check the output and then replace the photo manifest and the configuration file as described in the user manual.
+**Goal 9: Industry, innovation and infrastructure.** Planning agencies, universities and companies that analyse street-view imagery can reuse the same functions for photo processing and spatial data export (R1, R2, R4 and R8). The code is open under the MIT licence, and the scoring rules are stored separately from the model configuration. Users can first run the two notebooks supplied to check the output (Section 4.8) and then replace the photo manifest and the configuration file as described in the user manual.
 
 **Goal 11: Sustainable cities and communities.** Target 11.7 concerns green and public spaces that everyone can use. The Milan map displays openly licensed photos from the park edge and nearby streets alongside their indicators and scores (R6 and R7, Figure 16). Planners and community organisations can select street segments for site visits from the map, import the points into a GIS and view them together with other data on public space. Residents can open the same map, look at the scores of the photos in their neighbourhood and, when street improvements are discussed, point to the segments they would like to see examined first. The steps for processing photos of other neighbourhoods are given in the user manual, and a small number of photos can be handled directly on the upload page (Section 5.7).
 

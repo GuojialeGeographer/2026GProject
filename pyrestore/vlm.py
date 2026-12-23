@@ -190,7 +190,7 @@ def request_hash(task: dict[str, Any], cfg: dict[str, Any]) -> str:
     vcfg = cfg["vlm"]
     request_contract = {
         "task_prompt_hash": task_prompt_hash(task),
-        "model": vcfg.get("model", "gpt-4o"),
+        "model": vcfg.get("model", "gpt-6-luna"),
         "provider_id": vcfg.get("provider_id", "openai-compatible"),
         "max_image_px": int(vcfg.get("max_image_px", 1024)),
         "jpeg_quality": int(vcfg.get("jpeg_quality", 85)),
@@ -402,7 +402,7 @@ def analyse_images(
     similar places, or with none, is never reused.
     """
     vcfg = cfg["vlm"]
-    model = vcfg.get("model", "gpt-4o")
+    model = vcfg.get("model", "gpt-6-luna")
     task_id = task["id"]
     prompt_hash = prior_request_hash(request_hash(task, cfg), prior_text)
     paths = [str(p) for p in image_paths]
@@ -511,7 +511,7 @@ def score_vlm_batch(
         raise ValueError(f"Input table is missing required columns: {sorted(required)}")
 
     vcfg = cfg["vlm"]
-    model = vcfg.get("model", "gpt-4o")
+    model = vcfg.get("model", "gpt-6-luna")
     prompt_hash = request_hash(task, cfg)
     owns_cache = cache is None and bool(vcfg.get("cache_db"))
     if owns_cache:

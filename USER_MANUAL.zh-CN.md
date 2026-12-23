@@ -18,8 +18,8 @@ uv sync --extra dev --extra app
 
 | 安装内容 | 命令 | 增加的软件 | 用途 |
 |---|---|---|---|
-| 基础 + dev | `uv sync --extra dev` | pandas、GeoPandas、folium、scikit-learn、pytest、Jupyter 内核 | 用已保存的表格运行两个 notebook，92 项测试（跳过页面渲染测试） |
-| 基础 + dev + app | `uv sync --extra dev --extra app` | Streamlit | 全部 93 项测试，包括页面渲染 |
+| 基础 + dev | `uv sync --extra dev` | pandas、GeoPandas、folium、scikit-learn、pytest、Jupyter 内核 | 用已保存的表格运行两个 notebook，93 项测试（跳过页面渲染测试） |
+| 基础 + dev + app | `uv sync --extra dev --extra app` | Streamlit | 全部 94 项测试，包括页面渲染 |
 | 基础 + dev + app + cv | `uv sync --extra dev --extra cv --extra app` | PyTorch、transformers、OpenCV（约 2 GB） | 对照片运行 SegFormer，包括在上传页面上（3.7 节），以及该页面的模糊检查 |
 
 所有命令都在仓库目录下用 `uv run` 运行，这样使用的是项目自己的环境。
@@ -27,7 +27,7 @@ uv sync --extra dev --extra app
 ## 2. 运行两个现成案例
 
 ```bash
-uv run pytest                              # 安装 dev 和 app 后共 93 项测试
+uv run pytest                              # 安装 dev 和 app 后共 94 项测试
 uv run python scripts/run_notebooks.py     # 运行两个 notebook，约三分钟
 uv run --with jupyterlab jupyter lab notebooks   # 或在 JupyterLab 中打开
 ```
@@ -186,7 +186,7 @@ uv run streamlit run upload_app.py
 在浏览器中打开命令行显示的地址；端口未被占用时是 `http://127.0.0.1:8501`。
 
 1. 需要 PRS-11 评分时，先在启动页面前把自己的密钥填进 `.env`（3.2 节）。在 `.env` 中将 `PYRESTORE_UPLOAD_MODEL` 设为该服务支持的视觉模型名，留空时沿用 `config/milan.yaml` 中的模型。修改后请重启页面。勾选“I agree that my photos are sent to the scoring service”。
-2. 选择最多 50 张照片。页面读取 JPG 和 PNG，不读取手机的 HEIC 文件。
+2. 选择最多 50 张照片。页面读取 JPG 和 PNG，不读取手机的 HEIC 文件。50 张是一次上传的默认上限，可在启动页面时调整：在 `.env` 中设置 `PYRESTORE_UPLOAD_MAX_PHOTOS`，或在命令行写成 `PYRESTORE_UPLOAD_MAX_PHOTOS=200 uv run streamlit run upload_app.py`。页面适合处理少量照片；处理整座城市的照片时，请把照片列入清单后批量处理（3.1 至 3.4 节），张数不受限制。
 3. 页面建议剔除照片时，会出现“Check before the analysis”一栏。每张被建议剔除的照片带一个已勾选的选项并写明原因；取消勾选即保留这张照片。无法读取的文件一律剔除。下面一行显示将分析几张照片，以及是否发送它们的副本。
 4. 点击 Analyse。
 

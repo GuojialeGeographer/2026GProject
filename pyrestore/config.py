@@ -16,7 +16,7 @@ import yaml
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "vlm": {
-        "model": "gpt-5.4-mini",
+        "model": "gpt-6-luna",
         "provider_id": "openai-compatible",
         "max_image_px": 1024,
         "jpeg_quality": 85,

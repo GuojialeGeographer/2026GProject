@@ -1,6 +1,7 @@
 """Local upload page: upload street photos, get three visual indicators and PRS-11 scores.
 
     uv run streamlit run upload_app.py
+    PYRESTORE_UPLOAD_MAX_PHOTOS=200 uv run streamlit run upload_app.py    # more than 50 photos per upload
 
 The page runs on the user's own computer. Before the analysis it checks the photos with the rules of
 the Milan case (pyrestore.manifest) and proposes to leave out those that cannot be read, are blurred
@@ -27,7 +28,7 @@ from pyrestore.map import photo_map
 from pyrestore.vlm import load_task, score_vlm_batch
 
 ROOT = Path(__file__).resolve().parent
-MAX_PHOTOS = 50
+MAX_PHOTOS = 50  # default for one upload; PYRESTORE_UPLOAD_MAX_PHOTOS changes it when the page is started
 MAX_SIDE = 1600  # segmentation memory grows with the pixel count
 INDICATORS = {"GVI": "Green view (GVI)", "SVF": "Sky share", "enclosure": "Enclosure"}
 SCORES = {
@@ -42,6 +43,13 @@ MEANING = (
     "fence), while the PRS-11 scores are a vision-language model's estimate of how restorative the view looks, "
     "not a rating by people or a health measure."
 )
+
+
+def max_photos() -> int:
+    """Photos accepted in one upload: PYRESTORE_UPLOAD_MAX_PHOTOS when it is a positive whole number, else 50."""
+    load_dotenv(Path.cwd() / ".env")
+    value = os.environ.get("PYRESTORE_UPLOAD_MAX_PHOTOS", "").strip()
+    return int(value) if value.isdecimal() and int(value) > 0 else MAX_PHOTOS
 
 
 def gps_position(image: Image.Image) -> tuple[float, float] | None:
@@ -211,10 +219,11 @@ def main() -> None:
         "OpenStreetMap tiles around that place."
     )
     send = st.checkbox("I agree that my photos are sent to the scoring service")
-    uploads = st.file_uploader(f"Photos (JPG or PNG, up to {MAX_PHOTOS})", type=["jpg", "jpeg", "png"],
+    limit = max_photos()
+    uploads = st.file_uploader(f"Photos (JPG or PNG, up to {limit})", type=["jpg", "jpeg", "png"],
                                accept_multiple_files=True)
-    if len(uploads) > MAX_PHOTOS:
-        st.error(f"Please upload at most {MAX_PHOTOS} photos at a time.")
+    if len(uploads) > limit:
+        st.error(f"Please upload at most {limit} photos at a time.")
         return
     files, ids = [(u.name, u.getvalue()) for u in uploads], [u.file_id for u in uploads]
     if uploads and st.session_state.get("checked", (None, None))[0] != ids:      # checked once for a set of uploads

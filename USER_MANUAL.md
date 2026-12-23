@@ -22,8 +22,8 @@ uv sync --extra dev --extra app
 
 | Install | Command | What it adds | Needed for |
 |---|---|---|---|
-| base + dev | `uv sync --extra dev` | pandas, GeoPandas, folium, scikit-learn, pytest, Jupyter kernel | both notebooks with stored tables, 92 tests (page rendering skipped) |
-| base + dev + app | `uv sync --extra dev --extra app` | Streamlit | all 93 tests, including page rendering |
+| base + dev | `uv sync --extra dev` | pandas, GeoPandas, folium, scikit-learn, pytest, Jupyter kernel | both notebooks with stored tables, 93 tests (page rendering skipped) |
+| base + dev + app | `uv sync --extra dev --extra app` | Streamlit | all 94 tests, including page rendering |
 | base + dev + app + cv | `uv sync --extra dev --extra cv --extra app` | PyTorch, transformers, OpenCV (about 2 GB) | running SegFormer on photos, including on the upload page (section 3.7), and the blur check of that page |
 
 Run every command from the repository folder and with `uv run`, which uses the project
@@ -32,7 +32,7 @@ environment.
 ## 2. Run the two prepared cases
 
 ```bash
-uv run pytest                              # 93 tests with dev and app
+uv run pytest                              # 94 tests with dev and app
 uv run python scripts/run_notebooks.py     # runs both notebooks, about three minutes
 uv run --with jupyterlab jupyter lab notebooks   # or open them in JupyterLab
 ```
@@ -227,7 +227,12 @@ Open the address that the command prints, `http://127.0.0.1:8501` unless that po
    Set `PYRESTORE_UPLOAD_MODEL` in `.env` to a vision model supported by your endpoint, or leave
    it blank to use the model in `config/milan.yaml`. Restart after changing these settings. Tick
    "I agree that my photos are sent to the scoring service".
-2. Choose up to 50 photos. JPG and PNG are read; HEIC files of a phone are not.
+2. Choose up to 50 photos. JPG and PNG are read; HEIC files of a phone are not. The limit of 50
+   applies to one upload and can be changed when the page is started: set
+   `PYRESTORE_UPLOAD_MAX_PHOTOS` in `.env`, or on the command line as in
+   `PYRESTORE_UPLOAD_MAX_PHOTOS=200 uv run streamlit run upload_app.py`. The page is meant for a
+   small set of photos. For a whole city, list the photos in a manifest and process them in a
+   batch (sections 3.1 to 3.4), which has no limit on the number of photos.
 3. Read "Check before the analysis", which appears when the page proposes to leave photos out.
    Untick a flagged photo to keep it. Unreadable files are always excluded. The line
    below states how many photos will be analysed and whether copies of them will be sent.

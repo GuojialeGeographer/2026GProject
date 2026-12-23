@@ -30,7 +30,7 @@ PyRestore 读取带坐标的街景照片，为每张照片记录以下数据。
 git clone https://github.com/GuojialeGeographer/2026GProject.git
 cd 2026GProject
 uv sync --extra dev --extra app        # 包含上传页面的测试
-uv run pytest                          # 93 项测试
+uv run pytest                          # 94 项测试
 uv run python scripts/run_notebooks.py # 两个 notebook，约三分钟
 ```
 
@@ -69,7 +69,7 @@ PyRestore 需下载到自己的电脑上运行。本项目不提供可以在线�
    uv run streamlit run upload_app.py     # http://127.0.0.1:8501
    ```
 
-页面一次接受最多 50 张 JPG 或 PNG 照片。无法读取的文件一律剔除。模糊或与已保留照片相距不足 50 米的照片默认剔除，取消勾选即可保留。随后页面在本机计算三项视觉指标。只有设置了密钥并勾选同意，页面才把去除元数据的副本发给评分服务，发送前显示将发送的张数。
+页面一次接受最多 50 张 JPG 或 PNG 照片；启动时可用 `PYRESTORE_UPLOAD_MAX_PHOTOS` 调整上限，整座城市的照片按清单批量处理，张数不受限制（见用户手册）。无法读取的文件一律剔除。模糊或与已保留照片相距不足 50 米的照片默认剔除，取消勾选即可保留。随后页面在本机计算三项视觉指标。只有设置了密钥并勾选同意，页面才把去除元数据的副本发给评分服务，发送前显示将发送的张数。
 
 计算三项视觉指标、运行两个 notebook 和全部测试都不需要密钥。只有新的 PRS-11 评分需要密钥。
 
@@ -115,7 +115,7 @@ data/milan/     59 张照片、清单、署名表、视觉指标表、VLM 评分
 data/example/   上图的示例照片及其表格
 notebooks/      01_shenzhen_validation.ipynb, 02_milan_demo.ipynb
 scripts/        数据处理、分析、绘图和运行 notebook 的脚本
-tests/          93 项测试
+tests/          94 项测试
 report/         报告的中英文正文，报告、演示稿和项目页面的构建脚本
 docs/           报告、演示稿、图、结果表、两张交互地图、项目页面
 upload_app.py   本机上传页面（Streamlit）

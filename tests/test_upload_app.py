@@ -35,6 +35,7 @@ def photo(gps: bool = False, north_m: float = 0.0, taken: str | None = None, sha
 def no_credentials(monkeypatch, tmp_path):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("PYRESTORE_UPLOAD_MODEL", raising=False)
+    monkeypatch.delenv("PYRESTORE_UPLOAD_MAX_PHOTOS", raising=False)
     monkeypatch.chdir(tmp_path)  # so that no .env is picked up
 
 
@@ -146,10 +147,22 @@ def test_check_of_two_photos_does_not_judge_blur_and_needs_positions_for_the_dis
     assert app.check([("bad.jpg", b"")], measure=measure) == (["cannot be read as an image"], [])
 
 
-def test_page_renders():
+def test_page_renders(monkeypatch):
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
 
     page = AppTest.from_file(str(APP), default_timeout=60).run()
     assert not page.exception
     assert not page.checkbox[0].value and page.button[0].disabled
+    assert page.get("file_uploader")[0].proto.label == "Photos (JPG or PNG, up to 50)"
+    monkeypatch.setenv("PYRESTORE_UPLOAD_MAX_PHOTOS", "200")
+    assert page.run().get("file_uploader")[0].proto.label == "Photos (JPG or PNG, up to 200)"
+
+
+def test_upload_limit_is_set_when_the_page_starts(monkeypatch):
+    assert app.max_photos() == 50
+    for value in ("0", "-5", "12.5", "many"):
+        monkeypatch.setenv("PYRESTORE_UPLOAD_MAX_PHOTOS", value)
+        assert app.max_photos() == 50
+    monkeypatch.setenv("PYRESTORE_UPLOAD_MAX_PHOTOS", "200")
+    assert app.max_photos() == 200

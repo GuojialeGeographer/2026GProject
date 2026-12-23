@@ -39,7 +39,7 @@ Python 3.10 or newer and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/GuojialeGeographer/2026GProject.git
 cd 2026GProject
 uv sync --extra dev --extra app        # includes the upload page rendering test
-uv run pytest                          # 93 tests
+uv run pytest                          # 94 tests
 uv run python scripts/run_notebooks.py # both notebooks, about three minutes
 ```
 
@@ -79,7 +79,9 @@ Run PyRestore locally. The project page displays the report, maps and notebooks 
    uv run streamlit run upload_app.py     # http://127.0.0.1:8501
    ```
 
-Select up to 50 JPG or PNG photos. The page excludes unreadable files. It also flags blurred
+Select up to 50 JPG or PNG photos; `PYRESTORE_UPLOAD_MAX_PHOTOS` changes this limit when the page
+is started, and a whole city is processed from a manifest without a limit (see the user manual).
+The page excludes unreadable files. It also flags blurred
 photos and those taken less than 50 m from a retained photo. Untick a flagged photo to keep it.
 The page shows how many photos will be analysed and whether they will be sent for scoring.
 It computes the three visual indicators locally. Only with a key and your consent does it send
@@ -133,7 +135,7 @@ data/milan/     59 photos, manifest, attribution, visual indicator table, VLM sc
 data/example/   the example photo of the figure above with its tables
 notebooks/      01_shenzhen_validation.ipynb, 02_milan_demo.ipynb
 scripts/        data processing, analysis, figures and notebook execution
-tests/          93 tests
+tests/          94 tests
 report/         text of the report in English and Chinese, build scripts for report, slides and project page
 docs/           report, slides, figures, result tables, interactive maps, project page
 upload_app.py   local upload page (Streamlit)
