@@ -1,0 +1,20 @@
+# Settings for the Milan demonstration (notebook 02).
+# The defaults read the stored scores, so no key is needed. To score the photos again, put the key
+# in .env and set offline: false and allow_remote_images: true.
+vlm:
+  model: gpt-6-luna
+  provider_id: gisphere-newapi   # label of the OpenAI-compatible endpoint used for the stored scores
+  max_image_px: 1024
+  jpeg_quality: 85
+  max_completion_tokens: 800
+  max_retries: 2
+  offline: true
+  allow_remote_images: false
+  cache_db: cache/milan_vlm.sqlite
+cv:
+  segmenter: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+output:
+  dir: outputs/milan
+provenance:
+  data_status: 59 KartaView photos, Milan, June 2016 (CC BY-SA 4.0); no human ratings
+  run_note: demonstration on open street-level imagery

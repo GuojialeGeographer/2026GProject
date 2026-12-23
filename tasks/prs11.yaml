@@ -1,12 +1,10 @@
-# Case A — urban visual restorative quality (ART / PRS-11), single-scene.
-# Reference implementation of the framework claim: the same pipeline that runs the six-dimension
-# perception task and the renewal task runs this one — only this file differs.
+# Visual restorative quality of one street-view image, after Attention Restoration Theory and
+# the Perceived Restorativeness Scale (PRS-11).
 id: restorative_quality_prs11
 version: "1.1"
 description: >
-  Attention-Restoration-Theory-aligned visual restorative quality of one streetscape.
-  Four PRS-11 dimensions scored 0-1; their mean is the overall screening value.
-  Validation reference (optional): human PRS-11 ratings for the same captures.
+  Four PRS-11 dimensions (being-away, coherence, scope, fascination) scored 0-1 for one image,
+  plus their mean. A table of human PRS-11 ratings for the same images can be given as reference.
 input_signature: single_scene
 prompt:
   # Pinned sampling parameter. Many newer OpenAI reasoning-style models reject custom

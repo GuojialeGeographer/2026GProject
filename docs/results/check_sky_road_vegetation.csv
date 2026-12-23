@@ -1,0 +1,5 @@
+a,b,n,pearson_r
+seg_sky,seg_road,465,0.370022
+seg_sky,seg_vegetation,465,-0.517253
+seg_sky,seg_building,465,-0.421273
+seg_sky,Average,465,-0.212741

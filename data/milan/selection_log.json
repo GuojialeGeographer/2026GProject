@@ -1,0 +1,73 @@
+{
+ "centre_lat_lon": [
+  45.4746,
+  9.205
+ ],
+ "radius_m": 800.0,
+ "spacing_m": 50.0,
+ "chosen_sequence": 7461,
+ "month": "2016-06",
+ "sequences_not_used": {
+  "51043": "image URLs return HTTP 500",
+  "1302669": "other season (2018-10)",
+  "1324269": "other season (2019-01); dirty windscreen and reflections in the samples viewed",
+  "1353725": "other season (2019-01)"
+ },
+ "candidates_within_radius": 271,
+ "download_failed": 0,
+ "blur_rule": "sharpness < 0.25 x sequence median",
+ "blur_threshold": 585.2,
+ "sharpness_median": 2340.9,
+ "dropped_as_blurred": 12,
+ "blurred_photo_ids": [
+  2219836,
+  2219845,
+  2219876,
+  2219900,
+  2219905,
+  2219910,
+  2219930,
+  2219940,
+  2219950,
+  2219955,
+  2222744,
+  2222749
+ ],
+ "bonnet_crop_fraction_from_bottom": 0.022,
+ "mean_brightness_of_bottom_24_rows_of_240": [
+  76.0,
+  74.7,
+  73.7,
+  73.1,
+  72.2,
+  71.5,
+  71.2,
+  71.1,
+  71.4,
+  72.0,
+  73.3,
+  74.5,
+  75.2,
+  76.2,
+  77.2,
+  77.7,
+  77.4,
+  76.4,
+  74.7,
+  71.7,
+  70.3,
+  69.6,
+  68.8,
+  67.8
+ ],
+ "after_quality_filter": 259,
+ "after_50m_thinning": 59,
+ "park_edge": 13,
+ "street": 46,
+ "image_size_px": [
+  [
+   1280,
+   956
+  ]
+ ]
+}

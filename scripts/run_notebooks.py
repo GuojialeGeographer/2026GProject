@@ -1,4 +1,4 @@
-"""Execute the four project notebooks headlessly and fail on the first cell error.
+"""Execute the two project notebooks headlessly and fail on the first cell error.
 
 Each notebook locates the repository root itself, so the result must not depend on where Jupyter
 was started. This script checks exactly that: it runs every notebook from a chosen working

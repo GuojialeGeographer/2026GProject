@@ -1,0 +1,2 @@
+capture_id,task_id,vlm_model,prompt_hash,cache_hit,vlm_being_away,vlm_coherence,vlm_scope,vlm_fascination,vlm_restorative_average,vlm_status,vlm_error
+commons-citta-studi-2018,restorative_quality_prs11,gpt-6-luna,7d4d2d8bc7babfae,False,0.62,0.68,0.58,0.56,0.61,ok,

@@ -1,16 +1,14 @@
-"""Harmonisation tests: manifest-left joins, paired suffixes, deltas, exports."""
+"""Harmonisation tests: manifest-left joins and exports."""
 from __future__ import annotations
 
 import pandas as pd
 
 from pyrestore.harmonise import (
     export_dataset,
-    harmonise_paired,
     harmonise_single,
     quality_summary,
     to_geodataframe,
 )
-from pyrestore.pairs import make_pairs
 
 
 def _cv_table(manifest):
@@ -51,20 +49,6 @@ def test_labels_get_human_prefix(manifest):
     table = harmonise_single(manifest, _cv_table(manifest), _vlm_table(manifest), labels=labels)
     assert "human_Being-away" in table.columns
     assert "Being-away" not in table.columns
-
-
-def test_harmonise_paired_with_deltas(paired_manifest):
-    pairs = make_pairs(paired_manifest)
-    ok = pairs[pairs["comparability_status"] == "ok"]
-    vlm = pd.DataFrame(
-        [{"pair_id": p, "vlm_renewal_detected": "yes", "vlm_status": "ok", "vlm_error": ""} for p in ok["pair_id"]]
-    )
-    table = harmonise_paired(ok, _cv_table(paired_manifest), vlm, cv_delta_columns=("GVI", "SVF"))
-    assert len(table) == 4
-    assert {"GVI_before", "GVI_after", "GVI_delta"}.issubset(table.columns)
-    assert (table["GVI_delta"] == 0.0).all()
-    assert table["lon"].notna().all()
-    assert "vlm_renewal_detected" in table.columns
 
 
 def test_quality_summary_and_export(manifest, tmp_path):

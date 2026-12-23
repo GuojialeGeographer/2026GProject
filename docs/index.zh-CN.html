@@ -1,0 +1,30 @@
+<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>PyRestore</title><style>
+body{font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;color:#1a1a1a;max-width:900px;margin:32px auto;padding:0 18px;line-height:1.55}
+h1{font-size:26px;margin-bottom:4px} h2{font-size:19px;margin-top:30px;border-bottom:2px solid #0072B2;padding-bottom:4px}
+a{color:#0072B2} img{max-width:100%;border:1px solid #d9d9d9} figure{margin:18px 0}
+figcaption,small{color:#5f5f5f;font-size:13px} p.switch{float:right;margin:8px 0 0}
+</style></head><body>
+<p class='switch'><a href='index.html'>English</a></p>
+<h1>PyRestore</h1><p><b>基于街景图像的城市恢复性品质评估 Python 工具箱</b><br>Jiale Guo，054183 GeoInformatics Project，Politecnico di Milano，2025/26 学年。指导教师：Prof. Daniele Oxoli、Prof. Lorenzo Gianquintieri。</p>
+<p>PyRestore 读取带坐标的街景照片，用语义分割计算绿视率、天空占比和围合度，并请视觉语言模型（VLM）按简版感知恢复性量表（PRS-11）的四个维度评分。每张照片的视觉指标、评分和位置保存在同一行。工具箱可生成交互地图；有人工评分时，可将评分与人工评分比较。</p>
+<p>请将 PyRestore 下载到本机运行。只有获取新的 VLM 评分才需要自己的密钥。本页面只展示报告、地图和 notebook，不接收照片。<a href='https://github.com/GuojialeGeographer/2026GProject/blob/main/README.zh-CN.md'>安装和使用方法</a>见仓库的 README。</p>
+<figure><img src='figures/zh/fig_framework_zh.png' alt='基于街景图像的城市恢复性品质评估 Python 工具箱'><figcaption>PyRestore 技术路线。示例照片：Città Studi，作者 Jwslubbock，维基共享资源，CC BY-SA 3.0。步骤 06 的照片 © KartaView 贡献者，CC BY-SA 4.0，经裁剪。底图 © OpenStreetMap 贡献者。人工评分：Ma 和 Kwan（2026）。区界：DataV.GeoAtlas。本图按 CC BY-SA 4.0 共享。</figcaption></figure>
+<h2>文档</h2><ul>
+<li><a href='PyRestore_Report_zh.pdf'>报告（PDF）</a></li>
+<li><a href='PyRestore_Slides_zh.pdf'>演示稿（PDF，10 页）</a></li>
+<li><a href='PyRestore_zh.pptx'>演示稿（PowerPoint，含讲稿备注）</a></li>
+<li><a href='notebooks/01_shenzhen_validation.html'>Notebook 01：深圳，评分与人工评分的比较（英文）</a></li>
+<li><a href='notebooks/02_milan_demo.html'>Notebook 02：米兰，从开放照片到地图（英文）</a></li>
+<li><a href='milan_map.html'>米兰 59 张照片的交互地图，弹出框里可以看到照片</a></li>
+<li><a href='shenzhen_map.html'>深圳 465 个点位的交互地图，弹出框列出 VLM 四维均值和人工评分（街景照片不能再分发，所以不显示）</a></li>
+<li><a href='https://github.com/GuojialeGeographer/2026GProject'>GitHub 上的源代码、数据和测试</a></li>
+<li><a href='https://github.com/GuojialeGeographer/2026GProject/blob/main/USER_MANUAL.zh-CN.md'>用户手册</a></li>
+</ul><h2>主要结果</h2><ul>
+<li>在深圳的 465 张照片中，绿视率、天空占比和围合度与人工评分四维均值的相关都较弱（<i>r</i> = 0.28、−0.21 和 −0.11）。</li>
+<li>VLM 四维均值与人工评分四维均值的相关系数为 <i>r</i> = 0.34。分维度看，远离日常最高（0.57），连贯性最低（0.11）。</li>
+<li>轮流留出整片城区时，岭回归仅用三项视觉指标的 <i>R</i>² 为 0.065，用四项 VLM 评分为 0.150（差值 +0.085，95% 区间 0.037 至 0.133）。加入训练区内相似照片的人工评分后升至 0.314。</li>
+<li>米兰案例用 59 张开放街景照片演示从清单到交互地图的过程。这些照片没有人工评分，案例只作演示。</li>
+</ul><h2>数据与许可</h2><p>代码采用 MIT 许可。米兰照片 © KartaView 贡献者，CC BY-SA 4.0。深圳街景原图不随仓库分发，仓库只保存由其导出的表格。各项来源和条款见仓库的 README。</p>
+</body></html>

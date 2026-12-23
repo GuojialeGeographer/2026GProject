@@ -1,277 +1,308 @@
-# PyRestore User Manual
+# PyRestore user manual
 
-## 1. Installation
+[中文](USER_MANUAL.zh-CN.md)
 
-```bash
-uv sync --extra dev --frozen
-uv run pytest --cov
-# Optional live SegFormer extraction:
-uv sync --extra dev --extra cv --frozen
-```
+PyRestore scores street-view photos in two ways, joins the results in one table and draws a map.
+This manual covers installation, the two prepared cases, running the toolbox on your own photos,
+the output files and common errors on a first run.
 
-Requirements: Python ≥ 3.10. Core dependencies (pandas, GeoPandas, folium, esda, openai, …)
-install automatically. Live VLM scoring needs an OpenAI-compatible endpoint. The `dev` extra
-also installs scikit-learn for the modelling cell of notebook 02 (`--extra ml` installs it alone).
+PyRestore runs on your computer, including the upload page in Section 3.7. The public project page
+does not accept photos. You can run both cases, run all tests and compute the three visual indicators
+without a key. Only new PRS-11 scores require a key.
 
-### 1.1 Where to run from
+## 1. Install
 
-Run Python commands from the **repository root** (the folder with `pyproject.toml`). Paths such as
-`tasks/prs11.yaml` and `data/demo/manifest.csv` in this manual are relative to it. The notebooks
-are the exception: their first cell finds the repository root and changes into it, so they work
-whether Jupyter was started in the root or in `notebooks/`.
-
-### 1.2 Opening the notebooks
-
-The notebooks are saved with the kernel name `pyrestore-gip`. Register the project environment
-under that name once:
+You need Python 3.10 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv run python -m ipykernel install --user --name pyrestore-gip --display-name "Python 3 (PyRestore GIP)"
+git clone https://github.com/GuojialeGeographer/2026GProject.git
+cd 2026GProject
+uv sync --extra dev --extra app
 ```
 
-Then open `notebooks/01_single_scene_demo.ipynb` … `04_case_b_renewal.ipynb` in JupyterLab or VS
-Code and choose that kernel (or any kernel that uses this project's `.venv`). To execute all four
-without a front end:
+| Install | Command | What it adds | Needed for |
+|---|---|---|---|
+| base + dev | `uv sync --extra dev` | pandas, GeoPandas, folium, scikit-learn, pytest, Jupyter kernel | both notebooks with stored tables, 92 tests (page rendering skipped) |
+| base + dev + app | `uv sync --extra dev --extra app` | Streamlit | all 93 tests, including page rendering |
+| base + dev + app + cv | `uv sync --extra dev --extra cv --extra app` | PyTorch, transformers, OpenCV (about 2 GB) | running SegFormer on photos, including on the upload page (section 3.7), and the blur check of that page |
+
+Run every command from the repository folder and with `uv run`, which uses the project
+environment.
+
+## 2. Run the two prepared cases
 
 ```bash
-uv run python scripts/run_notebooks.py                 # from the repository root
-uv run python scripts/run_notebooks.py --cwd notebooks # same, as if started in notebooks/
+uv run pytest                              # 93 tests with dev and app
+uv run python scripts/run_notebooks.py     # runs both notebooks, about three minutes
+uv run --with jupyterlab jupyter lab notebooks   # or open them in JupyterLab
 ```
 
-Executed copies with all outputs are also published as HTML under `docs/notebooks/`.
+| Notebook | Data | What it shows | Needs |
+|---|---|---|---|
+| `01_shenzhen_validation.ipynb` | 465 Shenzhen records with human ratings (tables only) | visual indicators and VLM scores compared with the human ratings; prediction for five spatial blocks held out in turn; maps | nothing else |
+| `02_milan_demo.ipynb` | 59 open photos in Milan | from the photo manifest to the merged table and the interactive map | nothing else; with the `cv` extra SegFormer runs on the photos; with a key and `RESCORE = True` the photos are scored again |
 
-## 2. Credentials
+The tables and figures of the report are made by scripts:
 
-Copy `.env.example` to `.env` and fill in:
-
+```bash
+uv run python scripts/shenzhen_tables.py              # Tables 9 to 12, Figures 12 and 14 (about 15 minutes)
+uv run python scripts/make_shenzhen_map.py            # Figure 13 and the interactive map docs/shenzhen_map.html
+uv run python scripts/milan_05_outputs.py             # Milan table and interactive map
+uv run python scripts/make_milan_figure.py            # Figure 16 (from the stored screenshots)
+uv run python scripts/make_framework_figure.py        # Figure 2
+uv run python scripts/milan_03_cv.py --figure-only    # Figure 3 (needs the cv extra)
+uv run python scripts/make_diagrams.py                # Figures 4 to 9
+uv run python scripts/make_screen_figures.py          # Figures 10, 11 and 15 (from the stored screenshots)
+uv run python scripts/make_deck_figures.py            # pictures of the slides
 ```
-OPENAI_API_KEY=sk-...
-OPENAI_BASE_URL=https://api.openai.com/v1     # any OpenAI-compatible endpoint
+
+Every figure script takes `--lang zh` for Chinese labels. Figure 1 is drawn in draw.io
+(`docs/figures/stress_schematic.drawio`). The report, the slides and the project page are built
+from the same result tables; this needs pandoc, poppler and LibreOffice:
+
+```bash
+uv run --with python-docx python report/build_report.py                         # add --lang zh for Chinese
+uv run --with python-docx --with python-pptx python report/build_slides.py      # add --lang zh for Chinese
+uv run --with python-docx --with python-pptx python report/check_numbers.py     # numbers against the result tables
+uv run --with python-docx python report/build_page.py                           # docs/index.html and docs/index.zh-CN.html
 ```
 
-Credentials are read at call time from the environment (`.env` in the working directory is
-honoured). They must never be written into config files, notebooks or committed files.
+## 3. Score your own photos
 
-Live transmission also requires an explicit runtime acknowledgement:
+### 3.1 The manifest
+
+A CSV file with one row per photo.
+
+| Column | Required | Meaning |
+|---|---|---|
+| `capture_id` | yes | unique name of the photo |
+| `site_id` | yes | name of the place; may equal `capture_id` |
+| `image_path` | yes | path of the image file, relative to the manifest |
+| `lon`, `lat` | yes | WGS 84 coordinates in degrees |
+| `captured_at`, `heading`, `camera`, `source`, `licence` | no | kept in the output as given |
+
+### 3.2 The key
+
+Scoring sends each photo to a vision-language model through an OpenAI-compatible endpoint.
+
+```bash
+cp -n .env.example .env      # then put your key in .env
+```
+
+`.env` holds `OPENAI_API_KEY` and, for an endpoint other than OpenAI, `OPENAI_BASE_URL`. The file
+is ignored by git. The key is read from the environment when a request is made. Error messages of the endpoint are stored in
+`vlm_error`; read them before you share an output table.
+
+### 3.3 The config file for a new city
+
+Copy `config/new_city.yaml` and change the six marked lines. Do not start from `config/milan.yaml`:
+that file is set to read stored scores (`offline: true`) and carries the model name, the endpoint
+label, the cache file, the output folder and the data note of the Milan case.
 
 ```yaml
 vlm:
-  offline: false             # default; config/submission.yaml sets true for offline replays
-  allow_remote_images: true  # only after privacy, licence and provider-term review
+  model: your-vision-model          # a model of your endpoint that accepts images
+  provider_id: your-endpoint        # any label for the endpoint; stored with the scores
+  offline: false                    # false: photos not in the cache are sent to the model
+  allow_remote_images: true         # only for photos you are allowed to send
+  cache_db: cache/my_city.sqlite    # one cache file per project
+output:
+  dir: outputs/my_city              # one output folder per project
+provenance:
+  data_status: 120 photos of ..., taken ..., licence ...
 ```
 
-### 2.1 What a live run needs
+- `gpt-6-luna` and `gisphere-newapi` in `config/milan.yaml` are the model and the endpoint label of
+  the Milan run. In your own configuration, use a supported model and a stable label for the
+  endpoint. Changing this label changes the cache key. An unsupported model may return `model_not_found`.
+- With `offline: true` nothing is sent, and every photo that is not in the cache gets the error
+  `offline mode: no cached VLM response`.
+- SegFormer needs the `cv` extra (`uv sync --extra dev --extra app --extra cv`). Without it, pass a stored visual
+  indicator table with `cv_features=`.
+- After a run, look at `quality_report.csv` (numbers of successes and errors) and at
+  `spatial_note` in `provenance.csv`: Moran's I and the map are skipped when fewer than nine
+  photos have a valid score or all scores are equal.
 
-A live run (no precomputed tables) needs all of the following; none of them ships with this
-repository:
-
-1. **Authorised images.** Street-view images you may send to the provider, on disk, and a manifest
-   pointing to them (§3.1). The shipped data cannot be used: `data/demo/images/` holds flat-colour
-   placeholders, and the Shenzhen manifests point to the author's local export, which is not
-   redistributed.
-2. **CV channel.** The optional extra (`uv sync --extra dev --extra cv --frozen`, which installs
-   PyTorch and Transformers and downloads the SegFormer weights on first use), or a precomputed
-   `cv_features` table.
-3. **Credentials.** `OPENAI_API_KEY` and, for a non-OpenAI endpoint, `OPENAI_BASE_URL` (§2).
-4. **Switches.** `vlm.offline: false` and `vlm.allow_remote_images: true`.
+### 3.4 Run
 
 ```python
 from pyrestore import run_task
 
-result = run_task(
-    "my_images/manifest.csv",
-    "tasks/prs11.yaml",
-    {"vlm": {"offline": False, "allow_remote_images": True,
-             "cache_db": "cache/my_prs11.sqlite"}},
-    out_dir="outputs/my_prs11_live",
-)
+result = run_task("my_city/manifest.csv", "tasks/prs11.yaml", "my_city/config.yaml")
+print(result["indicators"].head())
+print(result["quality"])        # how many photos succeeded and failed
 ```
 
-**Cost and cache.** A cache hit sends no request. Every image (or image pair) without a cached
-response needs at least one provider request, which may be billed. A transport error, an
-unparseable reply or a schema violation triggers another attempt; `vlm.max_retries` (default 3) is
-the total number of PyRestore attempts per record. The OpenAI SDK may also retry some connection
-and rate-limit errors on its own, so the provider's usage log, not the image count, is the record
-of what was billed. Only responses that pass the task's schema check are written to the SQLite
-file `vlm.cache_db`, keyed by image content, task, model and request settings (prompt hash,
-provider ID, image size, JPEG quality, token limit). A hit returns the stored JSON without checking
-it again, so do not edit the cache file by hand. A re-run with identical inputs reuses the stored
-responses without new requests; changing the prompt, model or any of these settings, or deleting
-the cache file, triggers new requests. The cache does not make the first model call deterministic.
+Useful arguments of `run_task`:
 
-`data/live_smoke/` holds two template manifests and no images. Both point to the git-ignored
-folder `data/live_smoke/your_authorised_images/`; without your own images there, a run stops at
-the missing-image check before any credential is read (`data/live_smoke/README.md`). The
-`allow_remote_images` switch guards the built-in client only; a client passed as `vlm_client=` is
-not checked.
-
-## 3. Inputs
-
-### 3.1 Image manifest (single-scene tasks)
-
-One row per capture. Required columns: `site_id, capture_id, image_path, lon, lat`.
-Optional provenance: `captured_at, heading, camera, source, licence` (never inferred from
-pixels or filenames). Four-column manifests (`image, image_path, lon, lat`) are adapted
-automatically, with `image` used as both `site_id` and `capture_id`; precomputed CV/VLM tables
-keyed by an `image` column are also accepted — `capture_id` is the contract column, `image` its
-recognised alias. Example:
-
-```csv
-site_id,capture_id,image_path,lon,lat,captured_at,heading,source,licence
-SZ-01,SZ-01-2022,images/sz01_2022.png,114.05229,22.62006,2022-11,270,baidu,restricted
-```
-
-`image_path` may be absolute or relative. A relative path resolves against the **manifest CSV's
-own directory**, not the current working directory — the recommended layout is one data folder
-holding both the manifest and an `images/` subfolder, as in `data/demo/manifest.csv` +
-`data/demo/images/`. Passing a DataFrame instead of a CSV path resolves relative paths against
-the current working directory.
-
-**Image existence check (`check_files`).** By default `load_manifest` and `run_task` check that
-every `image_path` exists and stop with `Manifest references N missing image(s)` otherwise. When
-you replay precomputed CV/VLM tables without having the images — the two Shenzhen cases in this
-repository ship no imagery — pass `check_files=False`:
-
-```python
-from pyrestore import run_task
-
-run_task("data/shenzhen_prs11/manifest.csv", "tasks/prs11.yaml",
-         {"vlm": {"offline": True}},
-         cv_features="data/shenzhen_prs11/cv_features.csv",
-         vlm_scores="data/shenzhen_prs11/vlm_scores.csv",
-         reference="data/shenzhen_prs11/reference.csv",
-         check_files=False, out_dir="outputs/shenzhen_prs11")
-```
-
-Keep the default (`True`) for live runs: a live analyzer needs the pixels.
-
-### 3.2 Pair table (paired-scene tasks)
-
-Either derive pairs with `pyrestore.make_pairs("m.csv")` or supply a table with columns
-`pair_id, site_id, before_capture_id, after_capture_id, before_image_path,
-after_image_path, before_lon, before_lat, after_lon, after_lat`. Relative paths are resolved from
-the pair CSV location. `make_pairs` computes the heading difference from the manifest headings. For a
-supplied pair table, the audit recomputes distance and date order but takes the heading difference
-from its `heading_diff_deg` column and only checks it against the threshold (a blank value is not
-checked). Rows that fail the comparability audit (distance / heading / capture-date
-rules) remain in the table with `comparability_status='excluded'` and an `exclusion_reason`;
-`run_task` processes only `ok` pairs and reports the excluded count in `provenance.csv`.
-
-## 4. Task definitions
-
-A task is a YAML file under `tasks/` plus a prompt template under `tasks/prompts/`. Fields:
-
-| Key | Meaning |
+| Argument | Use |
 |---|---|
-| `id`, `version` | identity recorded in every provenance row |
-| `input_signature` | `single_scene` or `paired_scene` |
-| `prompt.template`, `prompt.temperature` | template path; `temperature: null` omits the sampling parameter (some reasoning models reject it) |
-| `output_fields` | `score` (0–1), bounded `number`, `string`, `category`, or `list` with optional item category/options |
-| `derived_fields` | `mean`/`sum` over declared fields |
-| `validation` | `reference` CSV + `mapping` (continuous) or label columns (classification); `null` keeps runs `not_validated` |
-| `pair_contract` | paired tasks: `max_distance_m`, `max_heading_diff_deg`, `require_captured_at` |
-| `cv_change.delta_columns` | paired tasks: CV columns that get a `_delta` (after − before) |
-| `spatial` | `value_field`, `screening`, `k`, `p_threshold`, `p_adjust: fdr_bh` |
+| `cv_features=`, `vlm_scores=` | give a stored table instead of running SegFormer or the VLM |
+| `reference=` | a table of human ratings with `capture_id`; the scores are compared with it |
+| `labels=` | a table whose columns are added to the output with the prefix `human_` |
+| `make_map=False` | skip Moran's I and the map |
+| `check_files=False` | do not require the image files (for runs from stored tables) |
+| `out_dir=` | output folder |
 
-Copy an existing task as a starting point; validate edits by re-running the demo.
+A second run reads the cache and sends nothing, as long as the photo files, their `capture_id`, the task,
+the model and the request settings are the same and the cache file is still there.
 
-## 5. Running
-
-PyRestore intentionally exposes a Python API rather than a separate command-line interface. The
-notebooks are the primary executable walkthroughs. A direct Python run that works on a fresh clone (offline replay with validation):
+For a map with the photo in the pop-up, as in the Milan case:
 
 ```python
-from pyrestore import make_pairs, run_task
+from pyrestore.map import photo_map
 
-result = run_task(
-    "data/shenzhen_prs11/manifest.csv",
-    "tasks/prs11.yaml",
-    {"vlm": {"offline": True}},            # replay: no request, no image leaves the machine
-    cv_features="data/shenzhen_prs11/cv_features.csv",
-    vlm_scores="data/shenzhen_prs11/vlm_scores.csv",
-    reference="data/shenzhen_prs11/reference.csv",
-    check_files=False,
-    out_dir="outputs/manual_prs11",
-)
-print(result["validation_status"])         # validated
-
-pairs = make_pairs("data/demo_pairs/manifest.csv")   # four synthetic pairs
-pairs.to_csv("outputs/demo_pairs.csv", index=False)
+photo_map(result["indicators"], "vlm_restorative_average", "outputs/my_city/photo_map.html",
+          image_dir="my_city", credit="Photo (c) ...", vmin=0.0, vmax=1.0)
 ```
 
-For a live run see §2.1.
+### 3.5 The task file
 
-`run_task` parameters:
+`tasks/prs11.yaml` holds the prompt file, the fields the reply must contain (four scores between
+0 and 1), the mean that is computed from them, the columns of a reference table they are compared
+with, and the map settings. A different prompt is a new YAML file and a new prompt text; no code
+changes.
 
-| Parameter | Required | Meaning |
-|---|---|---|
-| `source` | yes | manifest CSV/DataFrame (single-scene) or pair table CSV/DataFrame (paired-scene) |
-| `task` | yes | task YAML path or loaded dict |
-| `config` | no | config YAML path, dict, or `None` for the defaults in `DEFAULT_CONFIG` (`pyrestore/config.py`) |
-| `cv_features`, `vlm_scores` | no | precomputed analyzer tables for an offline/reproduced run; omit both to call the live CV/VLM analyzers |
-| `labels` | no | table keyed by `capture_id` (single-scene) or `pair_id` (paired); its columns are attached to the indicator table as `human_*` columns. Labels are not used to compute any metric |
-| `reference` | no | the validation reference. Single-scene tasks: continuous values keyed by `capture_id`, compared through the task's `validation.mapping`. Paired tasks: categorical labels keyed by `pair_id` in the task's `validation.label_column` |
-| `check_files` | no | `True` (default) requires every image file to exist; `False` for replays from precomputed tables without images |
-| `make_map` | no | `True` (default) runs LISA screening and writes the HTML map when the task declares `spatial` |
-| `out_dir` | no | output directory; defaults to `<config output.dir>/<task_id>`, i.e. `outputs/<task_id>/` |
+### 3.6 Optional: the prior rating
 
-Validation runs when a `reference` table is passed, or when the task's `validation.reference`
-names a CSV that exists. A single-scene task given a reference but no `validation.mapping` stops
-with an error; a run without any reference is reported `not_validated`. Continuous
-(single-scene) validation compares only records with `vlm_status = ok`, and each target gets its
-own status (`validated`, `no_overlap`, `insufficient_sample`, `constant_input`, `missing_column`).
-Classification (paired) validation keeps every pair with a reference label: a failed call counts
-as a missing prediction (`n_missing_prediction`), an abstention is counted separately
-(`n_abstain`), and the overall metrics count both as wrong answers.
+When some photos already have human ratings, the model comparison can use one more predictor, the
+prior rating: for each photo, the mean human rating of the k most similar rated photos in other
+parts of the city.
+Similarity is the cosine similarity of image vectors that you supply (the Shenzhen case uses the
+CLIP vectors published with the data; the package does not compute image vectors).
 
-Offline/reproduced runs pass `cv_features=` and/or `vlm_scores=` tables carrying the analyzer
-contract and provenance columns. Standalone validation and map functions remain importable from
-`pyrestore.validate` and `pyrestore.map` for notebook use.
+```python
+import numpy as np
+from pyrestore.benchmark import PRIOR_COLUMN, compare, cosine_similarity, longitude_blocks
 
-## 6. Outputs (identical for every task)
+vectors = np.load("my_city/image_vectors.npy")          # one row per row of the table, same order
+blocks = longitude_blocks(table["lon"], 5)
+scores, settings, predictions = compare(
+    table, "human_mean",
+    {"VLM": vlm_columns, "VLM + prior": vlm_columns + [PRIOR_COLUMN]},
+    blocks, similarity=cosine_similarity(vectors))
+```
 
-Every file below is written under one run directory: `out_dir` if you passed it, otherwise
-`outputs/<task_id>/` relative to the current working directory (for example
-`outputs/restorative_quality_prs11/`). A run first writes to a temporary staging directory next
-to that path. A run that fails before publication (invalid input or task contract, analyzer or
-validation error) leaves the previously published files in place. Publication then replaces the
-managed files one by one, so an interruption during that final step is not covered.
+A photo never finds itself or a photo of its own block, and k is chosen from 2, 5, 10, 20 and 40
+inside the training blocks. A city without human ratings cannot use this step: ratings from another
+city are not carried over, and the Milan case does not use it.
+
+**The same ratings in the prompt.** The human ratings of similar photos can also be given to the VLM
+itself. `run_task` and `score_vlm_batch` take `similar_places`, which is off by default: for a
+`capture_id`, a list of similar photos that people have rated, each with a short description and
+its ratings. They are written into the prompt of that photo, after the task prompt.
+
+```python
+similar = {"photo_017": [
+    {"description": "A quiet street with tall trees on both sides.",
+     "ratings": {"being_away": 0.62, "coherence": 0.48, "scope": 0.55, "fascination": 0.41}},
+    {"description": "A wide road with heavy traffic and no trees.",
+     "ratings": {"being_away": 0.12, "coherence": 0.57, "scope": 0.44, "fascination": 0.15}},
+]}
+result = run_task("my_city/manifest.csv", "tasks/prs11.yaml", "my_city/config.yaml", similar_places=similar)
+```
+
+You choose the similar photos; the toolbox does not search for them and computes no image vectors
+(`pyrestore.benchmark.most_similar` picks the most similar rows of a similarity matrix outside
+given blocks). Leave out the photo itself, and in a test every photo whose rating the test is meant
+to predict. A photo without an entry is scored as usual. The output table gets a column
+`n_similar_places`, and the cache key covers the entries, so other entries mean a new request.
+In Shenzhen this was tried with the published text descriptions in place of the images, which are
+no longer available: see `scripts/shenzhen_text_prior.py` and the three `Text ...` rows of
+`docs/results/table8_model_comparison.csv`.
+
+### 3.7 The upload page for a few photos
+
+You can analyse a few photos in your browser without preparing a manifest or editing the default
+configuration. The page runs on your computer and is accessible only from it (see `.streamlit/config.toml`).
+
+```bash
+uv sync --extra dev --extra cv --extra app
+uv run streamlit run upload_app.py
+```
+
+Open the address that the command prints, `http://127.0.0.1:8501` unless that port is taken.
+
+1. For PRS-11 scores, put your own key in `.env` (section 3.2) before you start the page.
+   Set `PYRESTORE_UPLOAD_MODEL` in `.env` to a vision model supported by your endpoint, or leave
+   it blank to use the model in `config/milan.yaml`. Restart after changing these settings. Tick
+   "I agree that my photos are sent to the scoring service".
+2. Choose up to 50 photos. JPG and PNG are read; HEIC files of a phone are not.
+3. Read "Check before the analysis", which appears when the page proposes to leave photos out.
+   Untick a flagged photo to keep it. Unreadable files are always excluded. The line
+   below states how many photos will be analysed and whether copies of them will be sent.
+4. Press Analyse.
+
+The page shows one row per photo with green view, sky share, enclosure, the four PRS-11 scores and
+their mean, and a button that downloads the table as a CSV file. If a photo carries its position
+(GPS in the EXIF data), a map shows where the photos were taken, with the photo in the pop-up; the
+map loads OpenStreetMap tiles around that place.
+
+- **The check before the analysis.** The page applies the rules with which the photos of the Milan
+  case were chosen. A file that cannot be read as an image is always left out. A photo counts as
+  blurred when its sharpness (variance of the Laplacian at a width of 640 pixels) is below a quarter
+  of the median for the readable photos. The check runs only with at least three readable photos.
+  If OpenCV (the `cv` extra) is missing, the page skips this check and displays a notice. Photos with a position are taken in the
+  order of their capture time, or of their file names when a time is missing, and a photo less than
+  50 m from one already kept is proposed for leaving out; photos without a position are not checked
+  for distance. Nothing is deleted from your computer, and a photo that is left out is neither
+  analysed nor sent. The page does not judge whether a picture shows a street: choose street-level
+  photos yourself.
+- **What is sent.** If you tick the box and have set a key, the page sends a copy of each retained photo
+  to the endpoint in `.env` (section 3.2). The copy has no
+  metadata (no position, device or time) and is downsized as in `run_task`. Do not send photos in
+  which people or number plates can be recognised. Without the tick no photos are sent to the scoring service.
+- **Who pays.** The service charges the key owner. Each photo is scored separately and a failed request may be retried.
+- **Without a key, or without the tick,** the page shows the three visual indicators only. If
+  `cv` is missing, the page flags the missing indicators. Scoring still works with a key and consent.
+- **Temporary files.** The local copies are held in a temporary folder that is deleted after the
+  analysis. The page does not cache replies. If you request scores again, the values may differ slightly.
+
+## 4. Output files
+
+All files go to the output folder.
 
 | File | Content |
 |---|---|
-| `observations.csv` | manifest, or all candidate pairs incl. excluded ones; portable image paths + SHA-256 |
-| `cv_features.csv`, `vlm_scores.csv` | per-capture / per-pair analyzer outputs with `*_status` |
-| `indicators.gpkg`, `indicators.csv` | analysis-ready dataset (EPSG:4326 points) |
-| `quality_report.csv` | counts: inputs, valid coordinates, per-analyzer success/error, labelled rows |
-| `validation_report.csv` | target status, reference type, overlap; continuous targets: Pearson r with p and 95% CI, Spearman ρ, and calibration (predicted/reference mean, SD and range, distinct predicted values, MAE, mean bias); classification: selective + overall metrics, missing/invalid/abstention counts. Continuous targets compare only records with `vlm_status = ok`; classification counts failed calls as missing predictions and abstentions separately |
-| `provenance.csv` | actual source model/hash, current task/request hashes, contract-match flag, analyzer modes (`live`, `precomputed`, `injected`), data status, counts and validation status |
-| `screening_map.html`, `spatial_stats.csv` | LISA screening map + global Moran's I with permutation p |
-| `run_manifest.json` | file set from the latest successful staged run; used to remove stale products |
+| `indicators.csv`, `indicators.gpkg` | one row per photo: manifest columns, visual indicator columns, VLM columns; the GeoPackage has point geometry in EPSG:4326 and opens in QGIS |
+| `cv_features.csv` | class shares (`seg_*`), `GVI`, `SVF`, `enclosure`, colour and edge values, `cv_status`, `cv_error` |
+| `vlm_scores.csv` | `vlm_being_away`, `vlm_coherence`, `vlm_scope`, `vlm_fascination`, `vlm_restorative_average`, `vlm_model`, `prompt_hash`, `cache_hit`, `vlm_status`, `vlm_error` |
+| `observations.csv` | the manifest as read, with `image_sha256` |
+| `validation_report.csv` | per score: n, Pearson r with its 95% Fisher interval, Spearman rho, means, standard deviations, mean difference; only `kind` and `status = not_validated` when no reference was given |
+| `spatial_stats.csv`, `screening_map.html` | global Moran's I and the interactive map (when the map is requested and at least nine photos have a valid score) |
+| `quality_report.csv` | numbers of rows, valid coordinates, successes and errors |
+| `provenance.csv`, `run_manifest.json` | task version, model, hashes of prompt and request, package version, time, list of files of the run |
 
-## 7. Troubleshooting
+Value ranges: `GVI`, `SVF`, `enclosure` and all `vlm_*` scores are between 0 and 1. `cv_status`
+and `vlm_status` are `ok` or `error`.
 
-| Symptom | Cause / fix |
-|---|---|
-| `Manifest references N missing image(s)` | the images are not on disk; for a replay from precomputed tables pass `check_files=False` (§3.1), otherwise fix `image_path` (relative to the manifest CSV) |
-| `FileNotFoundError: Task definition not found` | the task path is relative to the current directory; run from the repository root (§1.1) or pass an absolute path |
-| Jupyter: kernel `pyrestore-gip` not found | register it once (§1.2) or pick any kernel that uses this project's `.venv` |
-| `ModuleNotFoundError: sklearn` in notebook 02 | `uv sync --extra dev --frozen` (or `--extra ml`) |
-| `Precomputed ... has N row(s) with an empty 'vlm_status'` | every analyzer row must say `ok` or `error`; fill the status column |
-| `OPENAI_API_KEY not set` | create `.env` (see §2) or export the variable |
-| `Remote image transmission is disabled` | review privacy/licence/provider terms, then explicitly set `vlm.allow_remote_images: true` |
-| `precomputed_contract_match=false` | scores were produced by a different task/request hash; use source provenance or regenerate them |
-| `offline mode: no cached VLM response` | the config sets `vlm.offline: true` but no cached response exists for (image, task, model, prompt) — run live once or supply precomputed tables |
-| rows with `vlm_status='error'` | inspect `vlm_error` (schema violations, network); fix and re-run — cached successes are reused |
-| `Task ... declares a reference but no validation.mapping` | add the `validation.mapping` (continuous) or label columns (classification) to the task YAML |
-| `too few valid ... values for LISA screening` | fewer valid values than `spatial.k`; lower `k` or score more images |
-| rows with `cv_status='error'` and `cv_error` "No module named 'torch'" | the live CV channel needs the optional extra: `uv sync --extra dev --extra cv --frozen`, or pass a precomputed `cv_features` table; the VLM channel still runs |
-| slow VLM runs / proxy drops | images are auto-downscaled (`vlm.max_image_px`); re-running reuses cached successes and only re-sends the failed or uncached records (§2.1) |
+## 5. Errors on a first run
 
-## 8. Interpretation limits (read before publishing results)
+| Message | Cause | What to do |
+|---|---|---|
+| `Image manifest not found` | wrong path to the manifest | give the path relative to the folder you run from |
+| `Image manifest is missing required columns` | a required column is absent or misspelled | add the column; names are case-sensitive |
+| `Manifest references N missing image(s)` | `image_path` does not point to a file | paths are relative to the manifest file |
+| `Remote image transmission is disabled` | `allow_remote_images` is false | set it to true in the config if the photos may be sent |
+| `offline mode: no cached VLM response` | `offline: true` and the photo is not in the cache | set `offline: false`, or give `vlm_scores=` |
+| `OPENAI_API_KEY not set` | no `.env` or no key in it | copy `.env.example` to `.env` and fill it in |
+| `model_not_found` (HTTP 404) in `vlm_error` | the endpoint does not serve the model named in the config | change `vlm.model` |
+| `No module named 'torch'` in `cv_error` | the `cv` extra is not installed | `uv sync --extra dev --extra app --extra cv`, or give `cv_features=` |
+| a notebook cannot find the repository | Jupyter was started outside the repository | start it inside the repository folder |
+| a map shows the points on a blank background | the base map needs an internet connection: its tiles are loaded from OpenStreetMap servers when the page opens | connect to the internet and reload the page |
 
-- VLM outputs are schema-constrained **interpretations**; validate against a task-appropriate
-  reference before quoting any accuracy.
-- State the reference type and target status: `no_overlap`, `constant_input` and
-  `partially_validated` are not equivalent to `validated`.
-- LISA clusters are screening candidates for follow-up investigation.
-- Renewal detection needs genuine temporal evidence; a single image can never support that claim.
+A photo that fails keeps its row with `vlm_status = error` and the message in `vlm_error`; the
+rest of the run continues. `quality_report.csv` counts the failures.
+
+## 6. Reading the results
+
+- The VLM scores are model estimates. On the 465 Shenzhen photos their mean correlates with the
+  mean human rating at r = 0.34, so a survey is still needed where decisions depend on the ratings.
+- The Milan scores have not been compared with human ratings.
+- The prior rating describes rated photos of the same city. It is a predictor in the model
+  comparison and is not written to `indicators.csv`.
+- GVI counts the vegetation class; grass is in the class terrain. SVF is the share of sky pixels
+  in a forward-looking photo.
+- Licences: the code is MIT; the Milan photos are CC BY-SA 4.0 (© KartaView contributors), the
+  example photo is CC BY-SA 3.0; the Shenzhen images are not distributed. See the `SOURCE.md`
+  file in each data folder.

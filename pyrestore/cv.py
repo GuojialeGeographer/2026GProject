@@ -1,18 +1,15 @@
-"""Computer-vision physical measurements.
+"""Physical scene features from semantic segmentation.
 
-Derived indicators: GVI = vegetation share, SVF = sky share, enclosure = building+wall+fence
-share, plus colour (OpenCV HSV/HLS means) and Canny edge density. Segmentation uses SegFormer
-fine-tuned on Cityscapes, whose 19 classes match the ``seg_*`` columns of the case-study
-reference data — enabling cross-model validation of the live extractor.
+SegFormer-B0 fine-tuned on Cityscapes labels every pixel with one of 19 classes. From the class
+shares: GVI = vegetation share, SVF = sky share, enclosure = building + wall + fence share.
+OpenCV adds mean hue, saturation and lightness and Canny edge density.
 
-Heavy dependencies (torch/transformers/cv2) are imported lazily so the package imports without
-the optional ``cv`` extra; tests inject a fake extractor instead of loading SegFormer.
-
-Framework invariant: these are *physical measurements* of the visible image — never merged with
-VLM semantic interpretations into one type of evidence.
+torch, transformers and cv2 are imported only when an image is actually processed, so the package
+works without the optional ``cv`` extra when a precomputed feature table is used.
 """
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import pandas as pd
@@ -34,8 +31,8 @@ _MODEL_CACHE: dict[str, Any] = {}
 def derive_from_precomputed(row: pd.Series, cfg: dict[str, Any]) -> dict[str, float]:
     """Derive GVI/SVF/enclosure (+ colour/edge) from precomputed ``seg_*`` columns of a row.
 
-    Used when a case study ships reference segmentation values and the live extractor is not
-    needed — the analysis then runs without torch installed.
+    Used when a data set already comes with segmentation shares, as the Shenzhen table does; the
+    analysis then runs without torch installed.
     """
     c = cfg["cv"]
     out: dict[str, float] = {
@@ -63,8 +60,8 @@ def _load_segmenter(model_id: str):
     return _MODEL_CACHE[model_id]
 
 
-def segment_shares(image_path: str, model_id: str = DEFAULT_SEGMENTER) -> dict[str, float]:
-    """Return per-Cityscapes-class pixel share for one image (keys are class names)."""
+def segment_map(image_path: str, model_id: str = DEFAULT_SEGMENTER) -> tuple[Any, dict[int, str]]:
+    """Return the class index of every pixel (uint8 array, image size) and the id-to-name table."""
     import torch
     import torch.nn.functional as F
     from PIL import Image
@@ -75,10 +72,15 @@ def segment_shares(image_path: str, model_id: str = DEFAULT_SEGMENTER) -> dict[s
     with torch.no_grad():
         logits = model(**inputs).logits
     upsampled = F.interpolate(logits, size=img.size[::-1], mode="bilinear", align_corners=False)
-    pred = upsampled.argmax(dim=1)[0].cpu().numpy()
+    pred = upsampled.argmax(dim=1)[0].cpu().numpy().astype("uint8")
+    return pred, {int(cid): name for cid, name in model.config.id2label.items()}
+
+
+def segment_shares(image_path: str, model_id: str = DEFAULT_SEGMENTER) -> dict[str, float]:
+    """Return per-Cityscapes-class pixel share for one image (keys are class names)."""
+    pred, id2label = segment_map(image_path, model_id)
     total = pred.size
-    id2label = model.config.id2label
-    return {name: float((pred == int(cid)).sum()) / total for cid, name in id2label.items()}
+    return {name: float((pred == cid).sum()) / total for cid, name in id2label.items()}
 
 
 def _colour_edge(image_path: str) -> dict[str, float]:
@@ -106,6 +108,9 @@ def extract_cv_features(image_path: str, cfg: dict[str, Any]) -> dict[str, float
     """
     c = cfg["cv"]
     model_id = c.get("segmenter", DEFAULT_SEGMENTER)
+    if not os.path.isfile(image_path):
+        # Checked before the model is loaded: a missing file needs neither the weights nor the network.
+        raise FileNotFoundError(f"image file not found: {image_path}")
     shares = segment_shares(image_path, model_id)
     out: dict[str, float] = {f"seg_{name}": v for name, v in shares.items()}
     out["GVI"] = shares.get(_strip(c["gvi_class"]), 0.0)
@@ -155,7 +160,7 @@ def validate_against(
     """Compare live-extracted ``seg_*`` features to a reference segmentation.
 
     Returns a per-class table with Pearson correlation and mean absolute error over shared images.
-    This is *cross-model agreement*, not field-survey truth — reports must state the reference type.
+    This is agreement between two segmentation models, not a comparison with field measurements.
     """
     merged = extracted.merge(reference, on=id_col, suffixes=("_pred", "_gt"))
     rows = []

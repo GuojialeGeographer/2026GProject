@@ -1,13 +1,9 @@
-"""Runtime configuration: provider settings, model defaults and output locations.
+"""Runtime settings: model, cache, image size and output folder.
 
-Task *semantics* (prompts, output fields, validation contracts) live in task-definition YAML
-files loaded by :func:`pyrestore.vlm.load_task`; this module holds only environment-level settings
-shared by every task. ``load_config`` merges, highest priority last:
-
-1. built-in defaults, 2. a user YAML file, 3. explicit ``overrides``.
-
-Credentials are read from the environment / ``.env`` at call time (see ``pyrestore.vlm``) and are
-never stored in configuration files or source.
+What is measured (prompt, output fields, comparison with a reference) lives in the task file.
+``load_config`` merges built-in defaults, an optional YAML file and explicit overrides, in that
+order. The API key is read from the environment or ``.env`` when a request is made and is never
+stored in a config file.
 """
 from __future__ import annotations
 

@@ -8,7 +8,7 @@ import pytest
 
 from pyrestore.pipeline import run_task
 from pyrestore.vlm import load_task, request_hash, task_prompt_hash
-from tests.conftest import FakeVLMClient, make_image, prs11_reply, renewal_reply
+from tests.conftest import FakeVLMClient, make_image, prs11_reply
 
 
 def _grid_manifest(tmp_path: Path, n: int = 12) -> pd.DataFrame:
@@ -115,9 +115,9 @@ def test_run_task_offline_with_validation_and_map(tmp_path, offline_cfg, prs11_t
 
 
 def test_run_task_high_high_screening_selects_candidate_high_cluster(
-    tmp_path, offline_cfg, renewal_priority_task_file
+    tmp_path, offline_cfg, condition_task_file
 ):
-    """A task declaring ``screening: lisa_high_high`` (renewal-priority style) must be screened
+    """A task declaring ``screening: lisa_high_high`` (a task that looks for high values) must be screened
     on the High-High quadrant, not the historical Low-Low default used by prs11-style tasks."""
     manifest = _grid_manifest(tmp_path)
     # First 4 captures (one grid row) form a tight high-value cluster; the rest are low/flat, so
@@ -130,7 +130,7 @@ def test_run_task_high_high_screening_selects_candidate_high_cluster(
             "vlm_neglect": values,
             "vlm_informality": values,
             "vlm_visual_disorder": values,
-            "vlm_renewal_priority_average": values,
+            "vlm_condition_average": values,
             "vlm_evidence": ["fixture evidence"] * 12,
             "vlm_status": "ok",
             "vlm_error": "",
@@ -142,7 +142,7 @@ def test_run_task_high_high_screening_selects_candidate_high_cluster(
         [{"capture_id": f"g{i}", "GVI": 0.3, "SVF": 0.2, "cv_status": "ok", "cv_error": ""} for i in range(12)]
     )
     result = run_task(
-        manifest, renewal_priority_task_file, offline_cfg,
+        manifest, condition_task_file, offline_cfg,
         cv_features=cv, vlm_scores=vlm,
         out_dir=tmp_path / "single-high-high",
     )
@@ -162,75 +162,6 @@ def test_run_task_high_high_screening_selects_candidate_high_cluster(
     assert stats.loc[0, "candidate_col"] == "candidate_high_cluster"
     assert "n_candidate_high_clusters" in stats.columns
     assert "n_candidate_low_clusters" in stats.columns
-
-
-def test_run_task_paired_end_to_end(tmp_path, paired_manifest, renewal_task_file, fake_cv_extractor, offline_cfg):
-    client = FakeVLMClient(renewal_reply(detected="yes"))
-    cfg = {**offline_cfg, "vlm": {**offline_cfg["vlm"], "offline": False}}
-    result = run_task(
-        paired_manifest, renewal_task_file, cfg,
-        cv_extractor=fake_cv_extractor, vlm_client=client, make_map=False,
-        out_dir=tmp_path / "paired-live",
-    )
-    table = result["indicators"]
-    assert len(table) == 4
-    assert (table["vlm_renewal_detected"] == "yes").all()
-    assert {"GVI_before", "GVI_after", "GVI_delta"}.issubset(table.columns)
-    assert (table["GVI_delta"] == 0.0).all()
-    assert result["provenance"].iloc[0]["n_pairs_excluded"] == 0
-    assert result["provenance"].iloc[0]["input_signature"] == "paired_scene"
-    assert result["provenance"].iloc[0]["n_cv_success"] == 8
-
-
-def test_run_task_paired_counts_excluded_candidates(
-    tmp_path, paired_manifest, renewal_task_file, fake_cv_extractor, offline_cfg
-):
-    # One site loses its dates -> its candidate pair is excluded but remains a record.
-    without_dates = paired_manifest.copy()
-    without_dates.loc[without_dates["site_id"] == "site0", "captured_at"] = None
-    client = FakeVLMClient(renewal_reply(detected="no"))
-    cfg = {**offline_cfg, "vlm": {**offline_cfg["vlm"], "offline": False}}
-    result = run_task(
-        without_dates, renewal_task_file, cfg,
-        cv_extractor=fake_cv_extractor, vlm_client=client, make_map=False,
-        out_dir=tmp_path / "paired-excluded",
-    )
-    assert result["provenance"].iloc[0]["n_pairs_excluded"] == 1
-    assert len(result["indicators"]) == 3
-    assert len(result["observations"]) == 4  # excluded candidate kept as a record
-    assert (result["observations"]["comparability_status"] == "excluded").sum() == 1
-
-
-def test_run_task_paired_from_pairs_csv(tmp_path, paired_manifest, renewal_task_file, fake_cv_extractor, offline_cfg):
-    from pyrestore.pairs import make_pairs
-
-    pairs_path = tmp_path / "pairs.csv"
-    make_pairs(paired_manifest).to_csv(pairs_path, index=False)
-    client = FakeVLMClient(renewal_reply(detected="uncertain"))
-    cfg = {**offline_cfg, "vlm": {**offline_cfg["vlm"], "offline": False}}
-    result = run_task(
-        pairs_path, renewal_task_file, cfg,
-        cv_extractor=fake_cv_extractor, vlm_client=client, make_map=False,
-        out_dir=tmp_path / "paired-csv",
-    )
-    assert (result["indicators"]["vlm_renewal_detected"] == "uncertain").all()
-    assert result["provenance"].iloc[0]["vlm_execution"] == "injected"
-
-
-def test_run_task_paired_empty_contract_error_is_actionable(
-    tmp_path, paired_manifest, renewal_task_file, offline_cfg
-):
-    """When nothing passes the pair contract the error names the exclusion reasons."""
-    no_dates = paired_manifest.copy()
-    no_dates["captured_at"] = None
-    with pytest.raises(ValueError, match="Exclusion reasons"):
-        run_task(
-            no_dates,
-            renewal_task_file,
-            offline_cfg,
-            make_map=False,
-            out_dir=tmp_path / "paired-empty",
-        )
 
 
 def test_run_task_provenance_marks_precomputed_execution(tmp_path, offline_cfg, prs11_task_file):

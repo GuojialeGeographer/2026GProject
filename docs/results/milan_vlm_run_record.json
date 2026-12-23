@@ -1,0 +1,28 @@
+{
+ "model": "gpt-6-luna",
+ "provider_id": "gisphere-newapi",
+ "task_id": "restorative_quality_prs11",
+ "task_version": "1.1",
+ "prompt_file": "tasks/prompts/prs11.txt (unchanged)",
+ "task_prompt_hash": "8e3bf22c99fcf485",
+ "request_hash": "7d4d2d8bc7babfae",
+ "temperature": "not sent (task sets temperature: null; provider default applies)",
+ "max_completion_tokens": 800,
+ "max_image_px": 1024,
+ "jpeg_quality": 85,
+ "max_retries": 2,
+ "photos": 59,
+ "vlm_ok": 59,
+ "vlm_error": 0,
+ "requests_first_pass": 59,
+ "requests_repeat": 10,
+ "cache_hits_first_pass": 0,
+ "usd_list_price_first_pass": 0.00954,
+ "usd_list_price_repeat": 0.00162,
+ "list_price_usd_per_mtok_in_out": [
+  0.1,
+  0.5
+ ],
+ "seconds": 152.0,
+ "run_started_utc": "2026-12-22T01:28:23+00:00"
+}

@@ -1,0 +1,6 @@
+feature,pearson_r,mae,mean_pred,mean_ref,n
+seg_road,0.781,0.0643,0.197,0.24,933
+seg_building,0.783,0.0582,0.15,0.148,933
+seg_vegetation,0.951,0.0329,0.304,0.278,933
+seg_terrain,0.715,0.038,0.054,0.088,933
+seg_sky,0.862,0.0368,0.165,0.145,933

@@ -1,0 +1,12 @@
+# Settings for the Shenzhen case (notebook 01). Nothing is sent anywhere: the notebook reads the
+# CV table, the 465 stored VLM scores and the human ratings from data/shenzhen/.
+vlm:
+  model: gpt-5.4-mini        # the model that produced the stored scores
+  offline: true
+  allow_remote_images: false
+  cache_db: cache/shenzhen_vlm.sqlite
+output:
+  dir: outputs/shenzhen
+provenance:
+  data_status: 465 Shenzhen street-view records with human PRS-11 ratings (Ma and Kwan, 2026)
+  run_note: CV values and VLM scores are read from data/shenzhen/; images are not distributed

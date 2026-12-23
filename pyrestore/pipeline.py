@@ -1,12 +1,11 @@
-"""``run_task`` — the single orchestration entry point for every task.
+"""``run_task``: from an image manifest to one table of CV features and VLM scores.
 
-One function, two input signatures (single_scene | paired_scene). Nothing here knows the
-semantics of any particular task: prompts, output fields, validation mappings, pair contracts and
-spatial screening all come from the task definition. Every run exports the same product family:
+The prompt, the output fields, the comparison with a human reference and the map settings all
+come from the task file. Every run writes the same files:
 
-``observations.csv`` (manifest or audited pairs), ``cv_features.csv``, ``vlm_scores.csv``,
-``indicators.gpkg`` + ``indicators.csv`` (the analysis-ready dataset), ``quality_report.csv``,
-``validation_report.csv`` and ``provenance.csv``.
+``observations.csv`` (the manifest), ``cv_features.csv``, ``vlm_scores.csv``, ``indicators.gpkg``
+and ``indicators.csv`` (one row per image), ``quality_report.csv``, ``validation_report.csv`` and
+``provenance.csv``.
 """
 from __future__ import annotations
 
@@ -15,6 +14,7 @@ import hashlib
 import json
 import os
 import tempfile
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -26,7 +26,6 @@ from .config import load_config
 from .cv import extract_cv_batch
 from .harmonise import (
     export_dataset,
-    harmonise_paired,
     harmonise_single,
     quality_summary,
     to_geodataframe,
@@ -34,8 +33,7 @@ from .harmonise import (
 from .manifest import load_manifest
 from .map import local_moran
 from .map import make_map as render_map
-from .pairs import audit_pairs, load_pairs, make_pairs
-from .validate import validate_classification, validate_continuous
+from .validate import validate_continuous
 from .vlm import (
     apply_derived_fields,
     load_task,
@@ -55,9 +53,8 @@ _SPATIAL_COLUMNS = [
     "candidate_high_cluster",
 ]
 
-# A task's ``spatial.screening`` value selects which LISA quadrant is the relevant "candidate"
-# for that task's own value_col — e.g. a low restorative-quality score or a high renewal-priority
-# score. Unrecognised or missing values fall back to the historical Low-Low behaviour.
+# A task's ``spatial.screening`` value says which LISA quadrant is flagged on the map: clusters of
+# low values (the default) or clusters of high values.
 _SCREENING_CANDIDATE_COLUMNS = {
     "lisa_low_low": "candidate_low_cluster",
     "lisa_high_high": "candidate_high_cluster",
@@ -233,30 +230,6 @@ def _validate_precomputed_vlm(
     return out
 
 
-def _manifest_from_pairs(pairs_ok: pd.DataFrame) -> pd.DataFrame:
-    """Build a capture-level pseudo-manifest from a pair table so live CV extraction can run."""
-    rows: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for record in pairs_ok.to_dict("records"):
-        for leg in ("before", "after"):
-            capture_id = str(record[f"{leg}_capture_id"])
-            if capture_id in seen:
-                continue
-            seen.add(capture_id)
-            rows.append(
-                {
-                    "site_id": record["site_id"],
-                    "capture_id": capture_id,
-                    "image_path": record[f"{leg}_image_path"],
-                    "lon": record[f"{leg}_lon"],
-                    "lat": record[f"{leg}_lat"],
-                    "captured_at": record.get(f"{leg}_captured_at"),
-                    "heading": None,
-                }
-            )
-    return pd.DataFrame(rows)
-
-
 def _portable_image_paths(table: pd.DataFrame, output_root: Path) -> pd.DataFrame:
     """Write image paths relative to the product directory when possible.
 
@@ -277,7 +250,7 @@ def _portable_image_paths(table: pd.DataFrame, output_root: Path) -> pd.DataFram
 
 
 def _attach_image_hashes(table: pd.DataFrame) -> pd.DataFrame:
-    """Attach full SHA-256 input identities without re-reading repeated pair legs."""
+    """Add the SHA-256 hash of every image file, reading each distinct file once."""
     out = table.copy()
     cache: dict[str, str] = {}
     for column in [name for name in out.columns if name.endswith("image_path")]:
@@ -302,53 +275,6 @@ def _attach_image_hashes(table: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _resolve_source(
-    source: str | os.PathLike[str] | pd.DataFrame,
-    task: dict[str, Any],
-    cfg: dict[str, Any],
-    check_files: bool,
-) -> tuple[pd.DataFrame, pd.DataFrame | None]:
-    """Return ``(pairs_ok, manifest_or_none)`` for a paired task.
-
-    Accepts a pair table (its own CSV or DataFrame) or an image manifest; in the latter case
-    candidate pairs are derived with the task's ``pair_contract``. Excluded candidates are counted
-    and kept in the returned observations table as records.
-    """
-    contract = task.get("pair_contract") or {}
-    if isinstance(source, pd.DataFrame) and "pair_id" in source.columns:
-        pairs_table = load_pairs(source, check_files=check_files)
-        pairs_table = audit_pairs(
-            pairs_table,
-            max_distance_m=float(contract.get("max_distance_m", 20.0)),
-            max_heading_diff_deg=float(contract.get("max_heading_diff_deg", 30.0)),
-            require_captured_at=bool(contract.get("require_captured_at", True)),
-        )
-        return pairs_table, None
-    if not isinstance(source, pd.DataFrame):
-        header = pd.read_csv(Path(source).expanduser(), nrows=0).columns
-        if "pair_id" in header:
-            pairs_table = load_pairs(source, check_files=check_files)
-            pairs_table = audit_pairs(
-                pairs_table,
-                max_distance_m=float(contract.get("max_distance_m", 20.0)),
-                max_heading_diff_deg=float(contract.get("max_heading_diff_deg", 30.0)),
-                require_captured_at=bool(contract.get("require_captured_at", True)),
-            )
-            return pairs_table, None
-    manifest = load_manifest(source, check_files=check_files)
-    pairs_all = make_pairs(
-        manifest,
-        max_distance_m=float(contract.get("max_distance_m", 20.0)),
-        max_heading_diff_deg=float(contract.get("max_heading_diff_deg", 30.0)),
-        require_captured_at=bool(contract.get("require_captured_at", True)),
-    )
-    if pairs_all.empty:
-        raise ValueError(
-            "No candidate pairs could be derived from the manifest: sites need at least two captures."
-        )
-    return pairs_all, manifest
-
-
 def run_task(
     source: str | os.PathLike[str] | pd.DataFrame,
     task: str | os.PathLike[str] | dict[str, Any],
@@ -363,6 +289,7 @@ def run_task(
     out_dir: str | os.PathLike[str] | None = None,
     vlm_client: Any = None,
     cv_extractor: Any = None,
+    similar_places: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Run a task into a staging directory, then publish a complete product family.
 
@@ -370,6 +297,10 @@ def run_task(
     success, files owned by the previous run but not produced this time (for example a skipped
     map) are removed using the run manifest, preventing stale products from being mistaken for
     current results.
+
+    ``similar_places`` is optional prior knowledge for live VLM scoring: for a ``capture_id``, the
+    descriptions and human ratings of similar places, written into the prompt of that image (see
+    ``pyrestore.vlm.score_vlm_batch``). It is off by default and ignored when ``vlm_scores`` is given.
     """
     task_def = load_task(task)
     cfg = load_config(config)
@@ -396,6 +327,7 @@ def run_task(
             out_dir=staging_root,
             vlm_client=vlm_client,
             cv_extractor=cv_extractor,
+            similar_places=similar_places,
         )
         _publish_staged_outputs(staging_root, final_output_root)
         result["paths"] = _remap_paths(result["paths"], staging_root, final_output_root)
@@ -470,8 +402,9 @@ def _run_task_impl(
     out_dir: str | os.PathLike[str] | None = None,
     vlm_client: Any = None,
     cv_extractor: Any = None,
+    similar_places: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Run one task end-to-end and export the full product family; return tables and paths.
+    """Run one task end-to-end and write all output files; return tables and paths.
 
     Precomputed ``cv_features`` / ``vlm_scores`` tables may be supplied for offline or reproduced
     runs (they must carry the analyzer status columns); otherwise the corresponding analyzer is
@@ -505,39 +438,15 @@ def _run_task_impl(
     if cv_table is not None:
         cv_table = _validate_precomputed_cv(cv_table)
     if vlm_table is not None:
-        vlm_id_col = "capture_id" if signature == "single_scene" else "pair_id"
-        vlm_table = _validate_precomputed_vlm(vlm_table, task_def, vlm_id_col)
+        vlm_table = _validate_precomputed_vlm(vlm_table, task_def, "capture_id")
 
-    if signature == "single_scene":
-        manifest = load_manifest(source, check_files=check_files)
-        if cv_table is None:
-            cv_table = extract_cv_batch(manifest, cfg, extractor=cv_extractor)
-        if vlm_table is None:
-            vlm_table = score_vlm_batch(manifest, task_def, cfg, client=vlm_client)
-        table = harmonise_single(manifest, cv_table, vlm_table, labels=label_table)
-        observations = manifest
-        excluded = 0
-    else:
-        pairs_all, manifest = _resolve_source(source, task_def, cfg, check_files)
-        excluded = int((pairs_all["comparability_status"] != "ok").sum())
-        pairs_ok = pairs_all[pairs_all["comparability_status"] == "ok"].reset_index(drop=True)
-        if pairs_ok.empty:
-            reasons = pairs_all["exclusion_reason"].value_counts().to_dict()
-            raise ValueError(
-                "No candidate pairs passed the pair contract — nothing to process. "
-                f"Exclusion reasons: {reasons}. "
-                "Most common cause: captured_at is missing (or identical) for some captures."
-            )
-        if cv_table is None:
-            cv_source = manifest if manifest is not None else _manifest_from_pairs(pairs_ok)
-            cv_table = extract_cv_batch(cv_source, cfg, extractor=cv_extractor)
-        if vlm_table is None:
-            vlm_table = score_vlm_batch(pairs_ok, task_def, cfg, client=vlm_client)
-        delta_columns = (task_def.get("cv_change") or {}).get("delta_columns")
-        table = harmonise_paired(
-            pairs_ok, cv_table, vlm_table, labels=label_table, cv_delta_columns=delta_columns
-        )
-        observations = pairs_all
+    manifest = load_manifest(source, check_files=check_files)
+    if cv_table is None:
+        cv_table = extract_cv_batch(manifest, cfg, extractor=cv_extractor)
+    if vlm_table is None:
+        vlm_table = score_vlm_batch(manifest, task_def, cfg, client=vlm_client, similar_places=similar_places)
+    table = harmonise_single(manifest, cv_table, vlm_table, labels=label_table)
+    observations = manifest
 
     # ------------------------------------------------------------- validation (optional)
     validation_status = "not_validated"
@@ -553,33 +462,21 @@ def _run_task_impl(
                 ref_source = pd.read_csv(ref_path)
     if ref_source is not None:
         validation_cfg = task_def.get("validation") or {}
-        if signature == "single_scene":
-            mapping = validation_cfg.get("mapping")
-            if not mapping:
-                raise ValueError(
-                    f"Task {task_def['id']!r} declares a reference but no validation.mapping."
-                )
-            # Only records whose VLM call succeeded are compared with the reference.
-            validated_rows = (
-                table[table["vlm_status"].eq("ok")] if "vlm_status" in table.columns else table
+        mapping = validation_cfg.get("mapping")
+        if not mapping:
+            raise ValueError(
+                f"Task {task_def['id']!r} declares a reference but no validation.mapping."
             )
-            validation_df = validate_continuous(
-                validated_rows,
-                ref_source,
-                mapping,
-                reference_type=validation_cfg.get("reference_type", "unspecified_reference"),
-            )
-        else:
-            validation_df = validate_classification(
-                table,
-                ref_source,
-                label_column=validation_cfg["label_column"],
-                prediction_column=validation_cfg["prediction_column"],
-                positive_value=validation_cfg["positive_value"],
-                abstain_values=tuple(validation_cfg.get("abstain_values", ("uncertain",))),
-                negative_values=tuple(validation_cfg.get("negative_values", ("no",))),
-                reference_type=validation_cfg.get("reference_type", "unspecified_reference"),
-            )
+        # Only records whose VLM call succeeded are compared with the reference.
+        validated_rows = (
+            table[table["vlm_status"].eq("ok")] if "vlm_status" in table.columns else table
+        )
+        validation_df = validate_continuous(
+            validated_rows,
+            ref_source,
+            mapping,
+            reference_type=validation_cfg.get("reference_type", "unspecified_reference"),
+        )
         validation_status = _overall_validation_status(validation_df)
 
     # ------------------------------------------------------------- spatial screening (single)
@@ -587,7 +484,7 @@ def _run_task_impl(
     spatial_cfg = task_def.get("spatial") or {}
     map_path: str | None = None
     stats_path: str | None = None
-    if signature == "single_scene" and make_map and spatial_cfg.get("screening"):
+    if make_map and spatial_cfg.get("screening"):
         value_col = spatial_cfg.get("value_field")
         k = int(spatial_cfg.get("k", 8))
         if value_col not in table.columns:
@@ -754,7 +651,6 @@ def _run_task_impl(
                 "pyrestore_version": __version__,
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "n_records": int(len(table)),
-                "n_pairs_excluded": excluded,
                 "cv_execution": cv_execution,
                 "vlm_execution": vlm_execution,
                 "remote_images_authorized": bool(cfg["vlm"].get("allow_remote_images", False)),

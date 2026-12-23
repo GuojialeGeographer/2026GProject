@@ -11,7 +11,7 @@ from tests.conftest import make_image
 
 def test_put_get_roundtrip(tmp_path):
     cache = Cache(str(tmp_path / "cache.sqlite"))
-    response = {"being_away": 0.5, "renewal_types": ["greening_landscape"]}
+    response = {"being_away": 0.5, "tag_list": ["trees"]}
     cache.put("key1", "task_a", "fake-model", "hash1", response, "raw text")
     assert cache.get("key1", "task_a", "fake-model", "hash1") == response
     cache.close()
@@ -33,7 +33,7 @@ def test_task_and_prompt_scope_prevent_collisions(tmp_path):
 
 
 def test_scene_cache_key_covers_every_image(tmp_path):
-    """A pair's cache key must change when the follow-up image changes, not only the baseline."""
+    """A key built from two images must change when either image changes."""
     baseline = make_image(tmp_path / "base.png", color=(10, 10, 10))
     followup_x = make_image(tmp_path / "x.png", color=(100, 10, 10))
     followup_y = make_image(tmp_path / "y.png", color=(200, 10, 10))
@@ -41,7 +41,7 @@ def test_scene_cache_key_covers_every_image(tmp_path):
 
     key_bx = scene_cache_key([str(baseline), str(followup_x)])
     key_by = scene_cache_key([str(baseline), str(followup_y)])
-    assert key_bx != key_by, "pairs sharing a baseline must not collide"
+    assert key_bx != key_by, "keys sharing the first image must not collide"
 
     # Same content + same explicit label → same key, regardless of file name.
     assert scene_cache_key([str(baseline)], label="k") == scene_cache_key(

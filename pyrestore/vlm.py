@@ -1,13 +1,13 @@
-"""Task-configurable VLM semantic interpretation with caching, retries and provenance.
+"""Vision-language-model scoring driven by a task file.
 
-The task definition (``tasks/*.yaml``) owns everything semantic: the prompt template, the
-output-field contract, derived fields and how results are validated. This module owns everything
-operational: message construction, caching, retries, offline mode and per-record failure records.
-A failed record is returned with ``vlm_status='error'`` — batch failures never silently disappear.
+The task file (``tasks/*.yaml``) holds the prompt, the output fields and the derived fields. This
+module builds the request, checks the reply against the declared fields, caches valid replies and
+retries failed ones. A record that still fails is returned with ``vlm_status='error'``, so one bad
+image never stops a batch. Output columns are prefixed ``vlm_``.
 
-Output columns are prefixed ``vlm_`` to keep the semantic-interpretation family distinct from CV
-physical measurements (framework invariant: the two families are never merged into one type of
-evidence).
+Optional prior knowledge: ``score_vlm_batch(..., similar_places=...)`` adds to the prompt of an image
+the descriptions and human ratings of similar places that the user supplies. It is off by default.
+The tool does not search for similar places itself.
 """
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ import hashlib
 import io as _io
 import json
 import math
+import numbers
 import os
 import re
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +31,7 @@ import yaml
 from .cache import Cache, scene_cache_key
 
 _TRANSIENT = ("timeout", "rate limit", "429", "500", "502", "503", "overloaded", "connection")
-_INPUT_SIGNATURES = ("single_scene", "paired_scene")
+_INPUT_SIGNATURES = ("single_scene",)
 _FIELD_TYPES = ("score", "number", "string", "category", "list")
 _RESERVED_OUTPUT_NAMES = {"status", "error", "model", "task_id", "prompt_hash", "cache_hit"}
 
@@ -38,7 +40,7 @@ _RESERVED_OUTPUT_NAMES = {"status", "error", "model", "task_id", "prompt_hash", 
 def load_task(task: str | os.PathLike[str] | dict[str, Any]) -> dict[str, Any]:
     """Load and validate a task definition from a YAML path (or accept an in-memory dict).
 
-    Required keys: ``id``, ``input_signature`` (single_scene | paired_scene), ``prompt.template``
+    Required keys: ``id``, ``input_signature`` (``single_scene``), ``prompt.template``
     and a non-empty ``output_fields`` mapping. Field specs accept the shorthand ``"score"`` or a
     mapping like ``{type: category, options: [yes, no]}``. The prompt template path is resolved
     relative to the YAML file's directory. Validation of *results* (validation section) is
@@ -198,6 +200,13 @@ def request_hash(task: dict[str, Any], cfg: dict[str, Any]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
+def prior_request_hash(base_hash: str, prior_text: str | None) -> str:
+    """The request hash itself without prior knowledge; with it, a hash of both."""
+    if not prior_text:
+        return base_hash
+    return hashlib.sha256(f"{base_hash}\n{prior_text}".encode()).hexdigest()[:16]
+
+
 # ------------------------------------------------------------------ response contract
 def parse_response(content: str | None, task: dict[str, Any]) -> dict[str, Any]:
     """Extract and validate the task's output fields from a model reply.
@@ -230,10 +239,10 @@ def validate_response_object(obj: dict[str, Any], task: dict[str, Any]) -> dict[
         value = obj[name]
         field_type = spec["type"]
         if field_type in ("score", "number"):
-            try:
-                numeric = float(value)
-            except (TypeError, ValueError) as exc:
-                raise ValueError(f"field {name!r} is not numeric: {value!r}") from exc
+            # A JSON number only: true/false and numbers written as text are rejected.
+            if isinstance(value, bool) or not isinstance(value, numbers.Real):
+                raise ValueError(f"field {name!r} is not numeric: {value!r}")
+            numeric = float(value)
             if not math.isfinite(numeric):
                 raise ValueError(f"field {name!r} must be a finite number")
             if field_type == "score" and not 0.0 <= numeric <= 1.0:
@@ -325,11 +334,45 @@ def _credentials() -> tuple[str, str]:
     return key, os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
 
+PRIOR_HEADING = (
+    "Prior knowledge: the most similar places that already have human ratings, each with a short "
+    "description and the mean rating that people gave on every dimension. Use them to calibrate the "
+    "level and the spread of your scores."
+)
+
+
+def similar_places_text(places: Sequence[Mapping[str, Any]]) -> str:
+    """The paragraph that gives the model similar places that people have already rated.
+
+    Every place is a mapping with ``description`` (text) and ``ratings`` (name -> number). The
+    caller chooses the places; they must not include the image being scored.
+    """
+    if not places:
+        raise ValueError("similar_places needs at least one place")
+    lines = [PRIOR_HEADING]
+    for number, place in enumerate(places, start=1):
+        description = str(place.get("description") or "").strip()
+        ratings = place.get("ratings")
+        if not description or not isinstance(ratings, Mapping) or not ratings:
+            raise ValueError(f"similar place {number} needs a description and a mapping of ratings")
+        values = []
+        for name, value in ratings.items():
+            if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(float(value)):
+                raise ValueError(f"similar place {number}: rating {name!r} is not a finite number")
+            values.append(f"{name} {float(value):.2f}")
+        lines.append(f"\nPlace {number}: {description}\nHuman ratings: {', '.join(values)}")
+    return "\n".join(lines)
+
+
 def build_messages(
-    task: dict[str, Any], image_paths: list[str], max_px: int, jpeg_quality: int = 85
+    task: dict[str, Any], image_paths: list[str], max_px: int, jpeg_quality: int = 85, prior_text: str | None = None
 ) -> list[dict]:
-    """Assemble one user message: the task prompt text followed by one image per capture."""
-    content: list[dict[str, Any]] = [{"type": "text", "text": template_text(task)}]
+    """Assemble one user message: the task prompt text followed by one image per capture.
+
+    ``prior_text`` (see :func:`similar_places_text`) is appended to the prompt text when given.
+    """
+    text = template_text(task) if not prior_text else f"{template_text(task).rstrip()}\n\n{prior_text}"
+    content: list[dict[str, Any]] = [{"type": "text", "text": text}]
     for path in image_paths:
         content.append(
             {
@@ -348,17 +391,20 @@ def analyse_images(
     cache: Cache | None = None,
     client: Any = None,
     cache_key: str | None = None,
+    prior_text: str | None = None,
 ) -> tuple[dict[str, Any], str, bool]:
-    """One VLM call for one SceneSet (1 image = single scene, 2 = before/after pair).
+    """One VLM call for one record (normally one image).
 
     Cache-first; honours ``cfg['vlm']['offline']``. Returns ``(response, raw_text, cache_hit)``.
     ``client`` may be injected for testing; otherwise an OpenAI-compatible client is built from
     the environment. Raises ``RuntimeError`` on an offline cache miss or after exhausting retries.
+    ``prior_text`` is added to the prompt and to the cache key, so a reply obtained with other
+    similar places, or with none, is never reused.
     """
     vcfg = cfg["vlm"]
     model = vcfg.get("model", "gpt-4o")
     task_id = task["id"]
-    prompt_hash = request_hash(task, cfg)
+    prompt_hash = prior_request_hash(request_hash(task, cfg), prior_text)
     paths = [str(p) for p in image_paths]
     if not paths:
         raise ValueError("analyse_images requires at least one image path")
@@ -371,6 +417,7 @@ def analyse_images(
                 cache=owned_cache,
                 client=client,
                 cache_key=cache_key,
+                prior_text=prior_text,
             )
     key = cache_key or scene_cache_key(
         paths, content_addressed=bool(vcfg.get("content_addressed_cache", True))
@@ -384,7 +431,7 @@ def analyse_images(
     if vcfg.get("offline", False):
         raise RuntimeError(f"offline mode: no cached VLM response for {key!r} (task {task_id!r})")
 
-    # Every image of the SceneSet must be readable before anything leaves the machine: check the
+    # Every image must be readable before anything leaves the machine: check the
     # files and encode the message locally first, so a missing image never reaches the credential
     # lookup or the client (with content_addressed_cache off, the cache key reads no file).
     missing = [p for p in paths if not os.path.isfile(p)]
@@ -401,6 +448,7 @@ def analyse_images(
         paths,
         int(vcfg.get("max_image_px", 1024)),
         int(vcfg.get("jpeg_quality", 85)),
+        prior_text,
     )
     if client is None:
         from openai import OpenAI
@@ -442,20 +490,23 @@ def score_vlm_batch(
     *,
     cache: Cache | None = None,
     client: Any = None,
+    similar_places: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
 ) -> pd.DataFrame:
-    """Score a single-scene manifest or a paired table; one output row per input record.
+    """Score every image of a manifest; one output row per input row.
 
-    Single-scene inputs need ``capture_id`` and ``image_path``; paired inputs need ``pair_id``,
-    ``before_image_path`` and ``after_image_path``. Every row records model, prompt hash, task id
-    and cache use; failures are recorded with ``vlm_status='error'`` and never dropped.
+    The input needs ``capture_id`` and ``image_path``. Every row records the model, the prompt
+    hash, the task id and whether the cache was used; failures are kept as rows with
+    ``vlm_status='error'``.
+
+    ``similar_places`` is optional and off by default. It maps a ``capture_id`` to a list of similar
+    places that people have rated, each ``{"description": text, "ratings": {name: number}}``; they
+    are written into the prompt of that image (see :func:`similar_places_text`). The user chooses
+    them and must leave out the image itself. An image without an entry is scored as usual. With
+    this argument the table gets a column ``n_similar_places``, and ``prompt_hash`` of a row also
+    covers the places it was given.
     """
-    signature = task["input_signature"]
-    if signature == "single_scene":
-        required = {"capture_id", "image_path"}
-        id_col, path_cols = "capture_id", ["image_path"]
-    else:
-        required = {"pair_id", "before_image_path", "after_image_path"}
-        id_col, path_cols = "pair_id", ["before_image_path", "after_image_path"]
+    required = {"capture_id", "image_path"}
+    id_col, path_cols = "capture_id", ["image_path"]
     if not required.issubset(inputs.columns):
         raise ValueError(f"Input table is missing required columns: {sorted(required)}")
 
@@ -470,8 +521,7 @@ def score_vlm_batch(
     for record in inputs.to_dict("records"):
         record_id = str(record[id_col])
         paths = [str(record[column]) for column in path_cols]
-        # The key covers every image of the SceneSet — for pairs, hashing only the baseline
-        # would let a different follow-up image reuse the baseline's cached judgement.
+        # The key is a hash of the image bytes, so a changed file never reuses an old reply.
         key = scene_cache_key(
             paths,
             content_addressed=bool(vcfg.get("content_addressed_cache", True)),
@@ -483,9 +533,15 @@ def score_vlm_batch(
             "vlm_model": model,
             "prompt_hash": prompt_hash,
         }
+        prior_text = None
         try:
+            if similar_places is not None:
+                places = similar_places.get(record_id) or []
+                row["n_similar_places"] = len(places)
+                prior_text = similar_places_text(places) if places else None
+                row["prompt_hash"] = prior_request_hash(prompt_hash, prior_text)
             response, _raw, cache_hit = analyse_images(
-                paths, task, cfg, cache=cache, client=client, cache_key=key
+                paths, task, cfg, cache=cache, client=client, cache_key=key, prior_text=prior_text
             )
             row["cache_hit"] = cache_hit
             for name, value in response.items():

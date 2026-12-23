@@ -1,0 +1,18 @@
+# Template for your own photos. Copy this file, then go through the six points marked "change".
+vlm:
+  model: your-vision-model          # change: a model of your endpoint that accepts images
+  provider_id: your-endpoint        # change: any label for the endpoint; it is stored with the scores
+  max_image_px: 1024
+  jpeg_quality: 85
+  max_completion_tokens: 800
+  max_retries: 2
+  offline: false                    # false: photos that are not in the cache are sent to the model
+  allow_remote_images: false        # change to true only for photos you are allowed to send
+  cache_db: cache/my_city.sqlite    # change: one cache file per project
+cv:
+  segmenter: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+output:
+  dir: outputs/my_city              # change: one output folder per project
+provenance:
+  data_status: describe your photos here (source, date, licence)   # change
+  run_note: ""

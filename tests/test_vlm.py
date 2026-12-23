@@ -12,7 +12,7 @@ from pyrestore.vlm import (
     score_vlm_batch,
     task_prompt_hash,
 )
-from tests.conftest import FakeVLMClient, make_image, prs11_reply, renewal_reply
+from tests.conftest import FakeVLMClient, category_reply, make_image, prs11_reply
 
 
 @pytest.fixture
@@ -21,8 +21,8 @@ def prs11_task(prs11_task_file):
 
 
 @pytest.fixture
-def renewal_task(renewal_task_file):
-    return load_task(renewal_task_file)
+def category_task(category_task_file):
+    return load_task(category_task_file)
 
 
 def test_parse_response_handles_fences_and_prose(prs11_task):
@@ -41,28 +41,28 @@ def test_parse_response_out_of_range_score_raises(prs11_task):
         parse_response(prs11_reply(being_away=1.7), prs11_task)
 
 
-def test_parse_response_invalid_category_raises(renewal_task):
-    content = renewal_reply(detected="maybe")
+def test_parse_response_invalid_category_raises(category_task):
+    content = category_reply(detected="maybe")
     with pytest.raises(ValueError, match="not in options"):
-        parse_response(content, renewal_task)
+        parse_response(content, category_task)
 
 
-def test_renewal_nested_categories_and_confidence_are_enforced(renewal_task):
-    bad_type = renewal_reply().replace("greening_landscape", "invented_type")
+def test_category_nested_categories_and_confidence_are_enforced(category_task):
+    bad_type = category_reply().replace("trees", "invented_type")
     with pytest.raises(ValueError, match="not in options"):
-        parse_response(bad_type, renewal_task)
-    bad_confidence = renewal_reply().replace('"confidence": 0.8', '"confidence": 9.5')
+        parse_response(bad_type, category_task)
+    bad_confidence = category_reply().replace('"confidence": 0.8', '"confidence": 9.5')
     with pytest.raises(ValueError, match="between 0 and 1"):
-        parse_response(bad_confidence, renewal_task)
+        parse_response(bad_confidence, category_task)
 
 
-def test_parse_response_list_field_coerces_to_strings(renewal_task):
+def test_parse_response_list_field_coerces_to_strings(category_task):
     content = (
-        '{"renewal_detected": "yes", "renewal_types": "greening_landscape", '
+        '{"label_value": "yes", "tag_list": "trees", '
         '"nuisance": [], "confidence": 0.8, "evidence": "x"}'
     )
     with pytest.raises(ValueError, match="must be a list"):
-        parse_response(content, renewal_task)
+        parse_response(content, category_task)
 
 
 def test_derived_fields_mean(prs11_task):
@@ -149,29 +149,6 @@ def test_live_default_client_requires_remote_image_authorisation(
     assert "Remote image transmission is disabled" in table.loc[0, "vlm_error"]
 
 
-def test_pair_cache_keys_distinguish_followup_images(tmp_path, renewal_task_file, offline_cfg):
-    """Regression: hashing only the baseline let a different follow-up reuse a cached judgement."""
-    task = load_task(renewal_task_file)
-    cfg = {**offline_cfg, "vlm": {**offline_cfg["vlm"], "offline": False}}
-    baseline = make_image(tmp_path / "base.png", color=(10, 10, 10))
-    followup_1 = make_image(tmp_path / "f1.png", color=(20, 10, 10))
-    followup_2 = make_image(tmp_path / "f2.png", color=(30, 10, 10))
-    pairs = pd.DataFrame(
-        [
-            {"pair_id": "p1", "before_image_path": str(baseline), "after_image_path": str(followup_1)},
-            {"pair_id": "p2", "before_image_path": str(baseline), "after_image_path": str(followup_2)},
-        ]
-    )
-    client = FakeVLMClient(renewal_reply())
-    first = score_vlm_batch(pairs, task, cfg, client=client)
-    assert (first["vlm_status"] == "ok").all()
-    assert client.calls == 2, "different follow-up images must not share a cache entry"
-
-    second = score_vlm_batch(pairs, task, cfg, client=client)
-    assert (second["cache_hit"] == True).all()  # noqa: E712
-    assert client.calls == 2  # both served from cache on the second run
-
-
 def test_image_data_url_roundtrip_and_downscale(tmp_path):
     """Regression guard for the image encoding path (imports, JPEG re-encode, downscaling)."""
     import base64
@@ -191,3 +168,60 @@ def test_image_data_url_roundtrip_and_downscale(tmp_path):
     small_url = image_data_url(str(wide), max_px=1024)
     small = Image.open(io.BytesIO(base64.b64decode(small_url.split(",", 1)[1])))
     assert max(small.size) <= 1024
+
+
+def test_scores_must_be_json_numbers():
+    """true/false and numbers written as text are not accepted as scores."""
+    from pathlib import Path
+
+    import pytest
+
+    from pyrestore.vlm import load_task, validate_response_object
+
+    task = load_task(Path(__file__).resolve().parents[1] / "tasks" / "prs11.yaml")
+    good = {"being_away": 0.5, "coherence": 1, "scope": 0.0, "fascination": 0.25}
+    assert validate_response_object(good, task)["coherence"] == 1.0
+    for bad in (True, "0.5", None, [0.5]):
+        with pytest.raises(ValueError, match="not numeric"):
+            validate_response_object({**good, "scope": bad}, task)
+
+
+def test_similar_places_are_written_into_the_prompt_only_when_given(tmp_path, manifest, prs11_task, offline_cfg):
+    """Optional prior knowledge: off by default, per image, and part of the cache key."""
+    from pyrestore.vlm import similar_places_text
+
+    cfg = {**offline_cfg, "vlm": {**offline_cfg["vlm"], "offline": False}}
+    sent: list[str] = []
+
+    def record(payload) -> bool:
+        sent.append(str(payload))
+        return False
+
+    client = FakeVLMClient(prs11_reply(), fail_when=record)
+    plain = score_vlm_batch(manifest, prs11_task, cfg, client=client)
+    assert client.calls == 6 and "n_similar_places" not in plain.columns
+    assert not any("Prior knowledge" in text for text in sent)
+
+    places = {"c1": [
+        {"description": "A quiet street with tall trees.", "ratings": {"being_away": 0.7, "coherence": 0.5}},
+        {"description": "A wide road with heavy traffic.", "ratings": {"being_away": 0.1, "coherence": 0.6}}]}
+    sent.clear()
+    with_prior = score_vlm_batch(manifest, prs11_task, cfg, client=client, similar_places=places)
+    assert client.calls == 7                      # only c1 has a new prompt; the others come from the cache
+    assert list(with_prior["n_similar_places"]) == [0, 2, 0, 0, 0, 0]
+    assert len(sent) == 1 and "A quiet street with tall trees." in sent[0]
+    assert "being_away 0.70, coherence 0.50" in sent[0]
+    changed = with_prior["prompt_hash"] != plain["prompt_hash"]
+    assert list(changed) == [False, True, False, False, False, False]
+    again = score_vlm_batch(manifest, prs11_task, cfg, client=client, similar_places=places)
+    assert client.calls == 7 and again["cache_hit"].all()
+
+    text = similar_places_text(places["c1"])
+    assert text.count("Human ratings:") == 2 and text.index("Place 1") < text.index("Place 2")
+    for bad in ([], [{"description": "", "ratings": {"a": 0.5}}], [{"description": "x", "ratings": {}}],
+                [{"description": "x", "ratings": {"a": "0.5"}}]):
+        with pytest.raises(ValueError, match="similar.place"):
+            similar_places_text(bad)
+    broken = score_vlm_batch(manifest.head(1), prs11_task, cfg, client=client,
+                             similar_places={"c0": [{"description": "x", "ratings": {"a": float("nan")}}]})
+    assert broken.loc[0, "vlm_status"] == "error" and "not a finite number" in broken.loc[0, "vlm_error"]

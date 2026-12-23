@@ -1,25 +1,20 @@
-# Cartographic boundary layers
+# assets/boundaries: district outlines of Shenzhen
 
-Reference layers for cartography only, not inputs to indicator extraction or validation.
+Used only as a backdrop in the map figure (`scripts/make_shenzhen_map.py`) and, optionally, in the
+interactive map. No indicator or statistic is computed from it.
 
-| File | Layers | Source and licence | Native CRS |
-|---|---|---|---|
-| `shenzhen_districts.gpkg` | 9 district-level polygons (Luohu, Futian, Nanshan, Baoan, Longgang, Yantian, Longhua, Pingshan, Guangming) | Alibaba Cloud DataV.GeoAtlas administrative boundaries (GB/T 2260 adcode 4403xx), as redistributed in `shenzhen.json` of the Ma and Kwan repository | WGS 84 (EPSG:4326) |
+| File | Content | Coordinate system |
+|---|---|---|
+| `shenzhen_districts.gpkg` | 9 district polygons: Luohu, Futian, Nanshan, Baoan, Longgang, Yantian, Longhua, Pingshan, Guangming | stored as EPSG:4326 |
 
-Prepared on 2026-09-08 from `shenzhen.json`. Coordinates were checked against the 465-location
-Shenzhen manifest used by the restorative-quality and six-dimension tasks: 463/465 points (99.6%)
-fall inside the district union, with the two remaining points within 180 m of a district edge, so
-no coordinate-system correction (e.g. GCJ-02 offset) is applied. The previous OSM municipality
-outline (`shenzhen_boundaries.gpkg`, relation 3464353) is no longer used because its coastline
-generalisation excluded a visible fraction of the same manifest points.
+**Source.** DataV.GeoAtlas (https://datav.aliyun.com/portal/school/atlas/area_selector), Shenzhen,
+adcode 440300, district level. The file was converted from `shenzhen.json` in
+the data package of Ma and Kwan (https://github.com/MMHHRR/VLM_restorative-quality).
 
-## Source and terms
+**Terms.** DataV.GeoAtlas offers these outlines for map display and attaches no open-data licence
+to them. They are not an authoritative boundary and should not be reused as one. The MIT licence
+of this repository does not cover this file.
 
-- Original service: DataV.GeoAtlas, https://datav.aliyun.com/portal/school/atlas/area_selector
-  (Shenzhen, adcode 440300, district level). The file used here is the copy shipped as
-  `shenzhen.json` in https://github.com/MMHHRR/VLM_restorative-quality.
-- DataV.GeoAtlas publishes these outlines for map visualisation and does not attach a separate
-  open-data licence. PyRestore therefore uses the layer only as a cartographic backdrop for
-  Figure 7: no indicator, validation value or spatial statistic is computed from it.
-- Administrative boundaries of China are subject to national surveying and mapping rules; the
-  layer is not an authoritative boundary and should not be reused as one.
+**Check.** Both layers were treated as EPSG:4326 for display. 463 of the 465 image locations fall
+inside the polygons and the other two lie within 180 m of an edge, so the two layers fit each other
+at the scale of the map. Containment alone does not establish their original datum.

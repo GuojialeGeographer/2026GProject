@@ -1,0 +1,4 @@
+feature_set,buffer_km,images_left_out_of_training,r2_with_buffer,rmse_with_buffer,r2_all_images
+VLM (4),1.0,82,0.149977,0.118897,0.150405
+Prior (1),1.0,82,0.222045,0.113745,0.24618
+VLM + prior (5),1.0,82,0.294033,0.108354,0.313978

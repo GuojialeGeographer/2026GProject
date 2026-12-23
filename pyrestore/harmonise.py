@@ -1,18 +1,12 @@
-"""Harmonise analyzer outputs into analysis-ready geo-referenced tables.
+"""Join the manifest, the CV table and the VLM table into one row per image.
 
-The manifest (or pair table) is the left-hand data contract: every input record stays visible
-even when one analyzer failed — missing values and ``*_status='error'`` rows are part of the
-product, not noise to drop (framework invariant). CV columns keep their names/family and VLM
-columns keep the ``vlm_`` prefix; the two families are never merged into one type of evidence.
-
-``harmonise_single`` serves ``single_scene`` tasks; ``harmonise_paired`` serves ``paired_scene``
-tasks, renaming the shared CV columns per leg (``*_before`` / ``*_after``) and optionally adding
-per-leg differences (``*_delta``).
+The manifest is the left side of every join, so an image stays in the table even when one of the
+two analyzers failed for it; the failure is visible in ``cv_status`` / ``vlm_status``. CV columns
+keep their names and VLM columns keep the ``vlm_`` prefix.
 """
 from __future__ import annotations
 
 import os
-from collections.abc import Iterable
 from typing import Any
 
 import pandas as pd
@@ -80,73 +74,6 @@ def harmonise_single(
     return table
 
 
-def harmonise_paired(
-    pairs: pd.DataFrame,
-    cv_features: pd.DataFrame | None,
-    vlm_scores: pd.DataFrame,
-    *,
-    labels: pd.DataFrame | None = None,
-    id_col: str = "pair_id",
-    label_prefix: str = "human_",
-    cv_delta_columns: Iterable[str] | None = None,
-) -> pd.DataFrame:
-    """Join pairs + CV (both legs) + VLM pair scores (+ optional labels) by pair id.
-
-    ``cv_features`` is one table keyed by capture id; its columns are attached twice, suffixed
-    ``_before`` / ``_after``. ``cv_delta_columns`` names CV columns for which a ``_delta``
-    (after − before) column is added. Geometry columns ``lon``/``lat`` are taken from the
-    baseline leg.
-    """
-    required = {
-        id_col,
-        "site_id",
-        "before_capture_id",
-        "after_capture_id",
-        "before_lon",
-        "before_lat",
-    }
-    if not required.issubset(pairs.columns):
-        raise ValueError(f"Pairs table must contain columns {sorted(required)}")
-
-    pairs_table = _check_ids(pairs, "pairs", id_col)
-    table = pairs_table.copy()
-    table["lon"] = pd.to_numeric(table["before_lon"], errors="coerce")
-    table["lat"] = pd.to_numeric(table["before_lat"], errors="coerce")
-
-    if cv_features is not None and len(cv_features) > 0:
-        cv = _check_ids(cv_features, "cv_features", "capture_id")
-        value_cols = [c for c in cv.columns if c != "capture_id"]
-        before = cv.rename(columns={c: f"{c}_before" for c in value_cols}).rename(
-            columns={"capture_id": "before_capture_id"}
-        )
-        after = cv.rename(columns={c: f"{c}_after" for c in value_cols}).rename(
-            columns={"capture_id": "after_capture_id"}
-        )
-        table = table.merge(before, on="before_capture_id", how="left", validate="many_to_one")
-        table = table.merge(after, on="after_capture_id", how="left", validate="many_to_one")
-        if cv_delta_columns:
-            for column in cv_delta_columns:
-                b, a = f"{column}_before", f"{column}_after"
-                if b in table.columns and a in table.columns:
-                    table[f"{column}_delta"] = pd.to_numeric(table[a], errors="coerce") - pd.to_numeric(
-                        table[b], errors="coerce"
-                    )
-
-    vlm_table = _check_ids(vlm_scores, "vlm_scores", id_col)
-    table = table.merge(vlm_table, on=id_col, how="left", validate="one_to_one")
-
-    if labels is not None:
-        label_table = _check_ids(labels, "labels", id_col)
-        rename = {
-            column: f"{label_prefix}{column}"
-            for column in label_table.columns
-            if column != id_col and not column.startswith(label_prefix)
-        }
-        label_table = label_table.rename(columns=rename)
-        table = table.merge(label_table, on=id_col, how="left", validate="one_to_one")
-    return table
-
-
 def quality_summary(table: pd.DataFrame) -> pd.DataFrame:
     """Return a one-row processing summary for a harmonised table.
 
@@ -160,10 +87,6 @@ def quality_summary(table: pd.DataFrame) -> pd.DataFrame:
     for column in table.columns:
         if column in {"cv_status", "vlm_status"}:
             status_columns.append((column, column.removesuffix("_status")))
-        elif column.startswith("cv_status_"):
-            status_columns.append((column, f"cv_{column.removeprefix('cv_status_')}"))
-        elif column.startswith("vlm_status_"):
-            status_columns.append((column, f"vlm_{column.removeprefix('vlm_status_')}"))
     for status_col, name in sorted(status_columns):
         values = table[status_col]
         summary[f"n_{name}_success"] = int((values == "ok").sum())

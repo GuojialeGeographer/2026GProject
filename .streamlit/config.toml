@@ -1,0 +1,10 @@
+# Settings for the local upload page (upload_app.py), read when Streamlit starts in this folder.
+[server]
+address = "127.0.0.1"    # reachable from this computer only
+headless = true          # do not ask for an e-mail address on the first start
+
+[client]
+toolbarMode = "viewer"   # no Deploy button: the page is meant to run locally
+
+[browser]
+gatherUsageStats = false

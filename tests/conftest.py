@@ -43,30 +43,6 @@ def manifest(tmp_path: Path) -> pd.DataFrame:
 
 
 @pytest.fixture
-def paired_manifest(tmp_path: Path) -> pd.DataFrame:
-    """Four sites × two capture dates = four admissible candidate pairs."""
-    rows = []
-    for site in range(4):
-        for year, month in ((2017, "03"), (2022, "09")):
-            capture_id = f"s{site}_{year}"
-            image = make_image(tmp_path / f"{capture_id}.png", color=(90, 60 + 25 * (year == 2022), 70))
-            rows.append(
-                {
-                    "site_id": f"site{site}",
-                    "capture_id": capture_id,
-                    "image_path": str(image),
-                    "lon": 2.17 + site * 0.01,
-                    "lat": 41.40 + site * 0.008,
-                    "captured_at": f"{year}-{month}",
-                    "heading": 90,
-                    "source": "demo",
-                    "licence": "demo",
-                }
-            )
-    return pd.DataFrame(rows)
-
-
-@pytest.fixture
 def fake_cv_extractor():
     """Deterministic stand-in for the SegFormer extractor (no torch needed)."""
 
@@ -122,11 +98,11 @@ def prs11_reply(being_away: float = 0.4, coherence: float = 0.5, scope: float = 
     )
 
 
-def renewal_reply(detected: str = "yes") -> str:
+def category_reply(detected: str = "yes") -> str:
     return json.dumps(
         {
-            "renewal_detected": detected,
-            "renewal_types": ["greening_landscape"] if detected == "yes" else [],
+            "label_value": detected,
+            "tag_list": ["trees"] if detected == "yes" else [],
             "nuisance": ["season"],
             "confidence": 0.8,
             "evidence": "new trees appeared between the captures",
@@ -194,13 +170,13 @@ def prs11_task_file(tmp_path: Path) -> str:
 
 
 @pytest.fixture
-def renewal_priority_task_file(tmp_path: Path) -> str:
+def condition_task_file(tmp_path: Path) -> str:
     """A single-scene task using ``lisa_high_high`` screening (the opposite quadrant from
     prs11_task_file's ``lisa_low_low``), so pipeline tests can exercise the
     ``candidate_high_cluster`` wiring end to end."""
     return write_task(
         tmp_path,
-        "test_renewal_priority",
+        "test_condition",
         fields={
             "disrepair": "score",
             "neglect": "score",
@@ -219,13 +195,13 @@ def renewal_priority_task_file(tmp_path: Path) -> str:
         ),
         extra={
             "derived_fields": {
-                "renewal_priority_average": {
+                "condition_average": {
                     "func": "mean",
                     "fields": ["disrepair", "neglect", "informality", "visual_disorder"],
                 }
             },
             "spatial": {
-                "value_field": "vlm_renewal_priority_average",
+                "value_field": "vlm_condition_average",
                 "screening": "lisa_high_high",
                 "k": 3,
                 "p_threshold": 0.05,
@@ -235,18 +211,17 @@ def renewal_priority_task_file(tmp_path: Path) -> str:
 
 
 @pytest.fixture
-def renewal_task_file(tmp_path: Path) -> str:
+def category_task_file(tmp_path: Path) -> str:
     return write_task(
         tmp_path,
-        "test_renewal",
-        input_signature="paired_scene",
+        "test_category",
         fields={
-            "renewal_detected": {"type": "category", "options": ["yes", "no", "uncertain"]},
-            "renewal_types": {
+            "label_value": {"type": "category", "options": ["yes", "no", "uncertain"]},
+            "tag_list": {
                 "type": "list",
                 "items": {
                     "type": "category",
-                    "options": ["greening_landscape", "road_traffic", "other"],
+                    "options": ["trees", "traffic", "other"],
                 },
                 "unique_items": True,
             },
@@ -254,11 +229,7 @@ def renewal_task_file(tmp_path: Path) -> str:
             "confidence": "score",
             "evidence": "string",
         },
-        template_text=renewal_reply(),
-        extra={
-            "pair_contract": {"max_distance_m": 20, "max_heading_diff_deg": 30, "require_captured_at": True},
-            "cv_change": {"delta_columns": ["GVI", "SVF", "enclosure"]},
-        },
+        template_text=category_reply(),
     )
 
 

@@ -1,0 +1,6 @@
+feature_set,n_features,r2_ridgecv
+CV (3),3,0.061684
+CV (7 descriptors),7,0.117684
+VLM (4),4,0.150405
+CV7 + VLM4 (11),11,0.171956
+CV3 + VLM4 (7),7,0.156745

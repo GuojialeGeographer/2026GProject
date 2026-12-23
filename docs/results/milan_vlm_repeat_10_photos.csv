@@ -1,0 +1,6 @@
+field,n,mean_abs_difference,max_abs_difference,pearson_r,identical_values
+vlm_being_away,10,0.015,0.04,0.9606,6
+vlm_coherence,10,0.042,0.14,0.5469,3
+vlm_scope,10,0.041,0.09,0.8351,0
+vlm_fascination,10,0.038,0.1,0.8734,2
+vlm_restorative_average,10,0.016,0.0375,0.9399,0

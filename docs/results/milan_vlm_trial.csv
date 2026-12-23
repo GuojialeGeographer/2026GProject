@@ -1,0 +1,3 @@
+model,photos,valid_json,requests,failed_requests,mean_prompt_tokens,mean_completion_tokens,mean_seconds,usd_per_photo_list_price,usd_estimate_full_run,errors
+gpt-6-luna,3,3,3,0,1142.0,98.666667,3.126667,0.000164,0.011284,
+claude-haiku-5-5,3,3,3,0,1359.0,42.0,2.043333,0.000157,0.010826,

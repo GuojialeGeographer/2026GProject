@@ -1,0 +1,639 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="481.889764pt" height="308.976378pt" viewBox="0 0 481.889764 308.976378" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-23T02:04:48.851654</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 308.976378 
+L 481.889764 308.976378 
+L 481.889764 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 4.251969 74.267717 
+L 134.645669 74.267717 
+L 134.645669 5.669291 
+L 4.251969 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #d55e00; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 4.251969 30.047244 
+L 134.645669 30.047244 
+L 134.645669 5.669291 
+L 4.251969 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #fbe8dc; stroke: #d55e00; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 4.251969 173.480315 
+L 134.645669 173.480315 
+L 134.645669 104.88189 
+L 4.251969 104.88189 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #d55e00; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 4.251969 129.259843 
+L 134.645669 129.259843 
+L 134.645669 104.88189 
+L 4.251969 104.88189 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #fbe8dc; stroke: #d55e00; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 4.251969 264.188976 
+L 134.645669 264.188976 
+L 134.645669 195.590551 
+L 4.251969 195.590551 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke-dasharray: 3.2,1.6; stroke-dashoffset: 0; stroke: #009e73; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 4.251969 219.968504 
+L 134.645669 219.968504 
+L 134.645669 195.590551 
+L 4.251969 195.590551 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #dff2ec; stroke-dasharray: 3.2,1.6; stroke-dashoffset: 0; stroke: #009e73; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 177.165354 84.188976 
+L 304.724409 84.188976 
+L 304.724409 5.669291 
+L 177.165354 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 177.165354 30.047244 
+L 304.724409 30.047244 
+L 304.724409 5.669291 
+L 177.165354 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #e1eef7; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 177.165354 191.905512 
+L 304.724409 191.905512 
+L 304.724409 113.385827 
+L 177.165354 113.385827 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #009e73; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 177.165354 137.76378 
+L 304.724409 137.76378 
+L 304.724409 113.385827 
+L 177.165354 113.385827 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #dff2ec; stroke: #009e73; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 177.165354 302.456693 
+L 304.724409 302.456693 
+L 304.724409 223.937008 
+L 177.165354 223.937008 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #4a4a4a; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 177.165354 248.314961 
+L 304.724409 248.314961 
+L 304.724409 223.937008 
+L 177.165354 223.937008 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #f1f1f1; stroke: #4a4a4a; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 342.992126 84.188976 
+L 477.637795 84.188976 
+L 477.637795 5.669291 
+L 342.992126 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 342.992126 30.047244 
+L 477.637795 30.047244 
+L 477.637795 5.669291 
+L 342.992126 5.669291 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #e1eef7; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 342.992126 196.15748 
+L 477.637795 196.15748 
+L 477.637795 107.716535 
+L 342.992126 107.716535 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 342.992126 132.094488 
+L 477.637795 132.094488 
+L 477.637795 107.716535 
+L 342.992126 107.716535 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #e1eef7; stroke: #0072b2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 342.992126 302.456693 
+L 477.637795 302.456693 
+L 477.637795 223.937008 
+L 342.992126 223.937008 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #ffffff; stroke: #4a4a4a; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 342.992126 248.314961 
+L 477.637795 248.314961 
+L 477.637795 223.937008 
+L 342.992126 223.937008 
+z
+" clip-path="url(#p2305dcbdd1)" style="fill: #f1f1f1; stroke: #4a4a4a; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 304.724409 45.354331 
+L 342.992126 45.354331 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 304.724409 70.866142 
+L 323.858268 70.866142 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 323.858268 70.866142 
+L 323.858268 150.23622 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 323.858268 150.23622 
+L 342.992126 150.23622 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 177.165354 45.354331 
+L 134.645669 45.354331 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 177.165354 70.866142 
+L 155.905512 70.866142 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 155.905512 70.866142 
+L 155.905512 138.897638 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 155.905512 138.897638 
+L 134.645669 138.897638 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 240.944882 84.188976 
+L 240.944882 113.385827 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 134.645669 229.606299 
+L 155.905512 229.606299 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4a4a4a; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 155.905512 229.606299 
+L 155.905512 178.582677 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4a4a4a; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 155.905512 178.582677 
+L 177.165354 178.582677 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4a4a4a; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 304.724409 269.291339 
+L 342.992126 269.291339 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 277.795276 223.937008 
+L 277.795276 212.598425 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 277.795276 212.598425 
+L 323.858268 212.598425 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 323.858268 212.598425 
+L 323.858268 178.582677 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 323.858268 178.582677 
+L 342.992126 178.582677 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 411.023622 223.937008 
+L 411.023622 196.15748 
+" clip-path="url(#p2305dcbdd1)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="69.448819" y="15.829163" transform="rotate(-0 69.448819 15.829163)">人工评分</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="69.448819" y="25.185012" transform="rotate(-0 69.448819 25.185012)">data/shenzhen/reference.csv</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="7.653543" y="39.074776" transform="rotate(-0 7.653543 39.074776)">PK FK</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="39.074776" transform="rotate(-0 33.165354 39.074776)">capture_id</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="48.995963" transform="rotate(-0 33.165354 48.995963)">Being-away, Coherence,</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="58.917296" transform="rotate(-0 33.165354 58.917296)">Scope, Fascination</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="68.838483" transform="rotate(-0 33.165354 68.838483)">Average</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="69.448819" y="115.125511" transform="rotate(-0 69.448819 115.125511)">署名</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="69.448819" y="124.397611" transform="rotate(-0 69.448819 124.397611)">data/milan/attribution.csv</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="7.653543" y="138.287375" transform="rotate(-0 7.653543 138.287375)">PK FK</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="138.287375" transform="rotate(-0 33.165354 138.287375)">capture_id</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="148.208561" transform="rotate(-0 33.165354 148.208561)">setting</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="158.129894" transform="rotate(-0 33.165354 158.129894)">source_url, credit</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="33.165354" y="168.051154" transform="rotate(-0 33.165354 168.051154)">licence</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="69.448819" y="205.794173" transform="rotate(-0 69.448819 205.794173)">运行记录（一行）</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="69.448819" y="215.106272" transform="rotate(-0 69.448819 215.106272)">provenance.csv</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="8.787402" y="228.996036" transform="rotate(-0 8.787402 228.996036)">task_id, task_version,</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="8.787402" y="238.917296" transform="rotate(-0 8.787402 238.917296)">vlm_model, cv_model,</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="8.787402" y="248.838556" transform="rotate(-0 8.787402 248.838556)">request_hash, created_at,</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="8.787402" y="258.759816" transform="rotate(-0 8.787402 258.759816)">n_records, validation_status</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="240.944882" y="15.837288" transform="rotate(-0 240.944882 15.837288)">照片</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="240.944882" y="25.185012" transform="rotate(-0 240.944882 25.185012)">manifest.csv</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="180.566929" y="39.074776" transform="rotate(-0 180.566929 39.074776)">PK</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="39.074776" transform="rotate(-0 206.07874 39.074776)">capture_id</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="48.996036" transform="rotate(-0 206.07874 48.996036)">site_id</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="58.917223" transform="rotate(-0 206.07874 58.917223)">image_path</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="68.838556" transform="rotate(-0 206.07874 68.838556)">lon, lat</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="78.759816" transform="rotate(-0 206.07874 78.759816)">source, licence</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="240.944882" y="123.617573" transform="rotate(-0 240.944882 123.617573)">合并表</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="240.944882" y="132.901475" transform="rotate(-0 240.944882 132.901475)">indicators.csv / indicators.gpkg</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="180.566929" y="146.791312" transform="rotate(-0 180.566929 146.791312)">PK FK</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="146.791312" transform="rotate(-0 206.07874 146.791312)">capture_id</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="157.151219" transform="rotate(-0 206.07874 157.151219)">照片表的各列</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="167.072479" transform="rotate(-0 206.07874 167.072479)">视觉指标表的各列</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="176.993739" transform="rotate(-0 206.07874 176.993739)">VLM 评分表的各列</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="186.862191" transform="rotate(-0 206.07874 186.862191)">geometry：点，EPSG:4326</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="240.944882" y="234.145004" transform="rotate(-0 240.944882 234.145004)">任务</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="240.944882" y="243.452656" transform="rotate(-0 240.944882 243.452656)">tasks/prs11.yaml</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="180.566929" y="257.342493" transform="rotate(-0 180.566929 257.342493)">PK</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="257.342493" transform="rotate(-0 206.07874 257.342493)">id</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="267.263753" transform="rotate(-0 206.07874 267.263753)">version</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="277.185012" transform="rotate(-0 206.07874 277.185012)">prompt.template</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="287.106272" transform="rotate(-0 206.07874 287.106272)">output_fields</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="206.07874" y="297.027532" transform="rotate(-0 206.07874 297.027532)">derived_fields</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="410.314961" y="15.904788" transform="rotate(-0 410.314961 15.904788)">视觉指标</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="410.314961" y="25.185012" transform="rotate(-0 410.314961 25.185012)">cv_features.csv</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="39.074776" transform="rotate(-0 346.393701 39.074776)">PK FK</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="39.074776" transform="rotate(-0 371.905512 39.074776)">capture_id</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="48.996036" transform="rotate(-0 371.905512 48.996036)">GVI</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="58.917296" transform="rotate(-0 371.905512 58.917296)">SVF</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="68.838556" transform="rotate(-0 371.905512 68.838556)">enclosure</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="78.759816" transform="rotate(-0 371.905512 78.759816)">cv_status</text>
+   </g>
+   <g id="text_53">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="410.314961" y="117.876407" transform="rotate(-0 410.314961 117.876407)">VLM 评分</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="410.314961" y="127.232257" transform="rotate(-0 410.314961 127.232257)">vlm_scores.csv</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="141.12202" transform="rotate(-0 346.393701 141.12202)">PK FK</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="141.12202" transform="rotate(-0 371.905512 141.12202)">capture_id</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="151.538104" transform="rotate(-0 371.905512 151.538104)">vlm_being_away 等 4 个评分</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="160.964467" transform="rotate(-0 371.905512 160.964467)">vlm_restorative_average</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="170.8858" transform="rotate(-0 371.905512 170.8858)">vlm_model, prompt_hash</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="180.80706" transform="rotate(-0 371.905512 180.80706)">vlm_status</text>
+   </g>
+   <g id="text_61">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="190.72832" transform="rotate(-0 346.393701 190.72832)">FK</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="191.155834" transform="rotate(-0 371.905512 191.155834)">task_id（新运行才有）</text>
+   </g>
+   <g id="text_63">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="410.314961" y="234.168754" transform="rotate(-0 410.314961 234.168754)">缓存的 VLM 回复</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="410.314961" y="243.842744" transform="rotate(-0 410.314961 243.842744)">cache/*.sqlite，表 vlm_response</text>
+   </g>
+   <g id="text_65">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="257.342493" transform="rotate(-0 346.393701 257.342493)">PK</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="257.34242" transform="rotate(-0 371.905512 257.34242)">cache_key</text>
+   </g>
+   <g id="text_67">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="267.263753" transform="rotate(-0 346.393701 267.263753)">PK FK</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="267.263753" transform="rotate(-0 371.905512 267.263753)">task_id</text>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="277.185012" transform="rotate(-0 346.393701 277.185012)">PK</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="277.185012" transform="rotate(-0 371.905512 277.185012)">model</text>
+   </g>
+   <g id="text_71">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #d55e00" x="346.393701" y="287.106272" transform="rotate(-0 346.393701 287.106272)">PK</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="287.106272" transform="rotate(-0 371.905512 287.106272)">prompt_hash</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: start; fill: #1a1a1a" x="371.905512" y="297.027459" transform="rotate(-0 371.905512 297.027459)">response_json</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="309.259843" y="41.625957" transform="rotate(-0 309.259843 41.625957)">1</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="333.92126" y="41.625957" transform="rotate(-0 333.92126 41.625957)">0..1</text>
+   </g>
+   <g id="text_76">
+    <g id="patch_20">
+     <path d="M 319.508268 56.674399 
+L 328.208268 56.674399 
+L 328.208268 47.640561 
+L 319.508268 47.640561 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="323.858268" y="54.49603" transform="rotate(-0 323.858268 54.49603)">有</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="309.259843" y="67.137768" transform="rotate(-0 309.259843 67.137768)">1</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="333.92126" y="146.507847" transform="rotate(-0 333.92126 146.507847)">0..1</text>
+   </g>
+   <g id="text_79">
+    <g id="patch_21">
+     <path d="M 319.508268 115.0681 
+L 328.208268 115.0681 
+L 328.208268 106.034262 
+L 319.508268 106.034262 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="323.858268" y="112.889731" transform="rotate(-0 323.858268 112.889731)">有</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="172.629921" y="41.625957" transform="rotate(-0 172.629921 41.625957)">1</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="143.716535" y="41.625957" transform="rotate(-0 143.716535 41.625957)">0..1</text>
+   </g>
+   <g id="text_82">
+    <g id="patch_22">
+     <path d="M 144.055512 56.674399 
+L 167.755512 56.674399 
+L 167.755512 47.640561 
+L 144.055512 47.640561 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="155.905512" y="54.49603" transform="rotate(-0 155.905512 54.49603)">有评分</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="172.629921" y="67.137768" transform="rotate(-0 172.629921 67.137768)">1</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="143.716535" y="135.169264" transform="rotate(-0 143.716535 135.169264)">0..1</text>
+   </g>
+   <g id="text_85">
+    <g id="patch_23">
+     <path d="M 144.055512 109.458574 
+L 167.755512 109.458574 
+L 167.755512 100.305205 
+L 144.055512 100.305205 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="155.905512" y="107.280205" transform="rotate(-0 155.905512 107.280205)">有署名</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="246.047244" y="91.515721" transform="rotate(-0 246.047244 91.515721)">1</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="246.047244" y="109.940918" transform="rotate(-0 246.047244 109.940918)">1</text>
+   </g>
+   <g id="text_88">
+    <g id="patch_24">
+     <path d="M 232.844882 103.348852 
+L 249.044882 103.348852 
+L 249.044882 94.225951 
+L 232.844882 94.225951 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="240.944882" y="101.170483" transform="rotate(-0 240.944882 101.170483)">并入</text>
+   </g>
+   <g id="text_89">
+    <g id="patch_25">
+     <path d="M 147.805512 208.599688 
+L 164.005512 208.599688 
+L 164.005512 199.589288 
+L 147.805512 199.589288 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="155.905512" y="206.421319" transform="rotate(-0 155.905512 206.421319)">描述</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="309.259843" y="265.562965" transform="rotate(-0 309.259843 265.562965)">1</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="333.354331" y="265.562965" transform="rotate(-0 333.354331 265.562965)">0..n</text>
+   </g>
+   <g id="text_92">
+    <g id="patch_26">
+     <path d="M 312.008268 280.637188 
+L 335.708268 280.637188 
+L 335.708268 271.551788 
+L 312.008268 271.551788 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="323.858268" y="278.458819" transform="rotate(-0 323.858268 278.458819)">作为键</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="282.897638" y="220.208635" transform="rotate(-0 282.897638 220.208635)">1</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="333.354331" y="174.854304" transform="rotate(-0 333.354331 174.854304)">0..n</text>
+   </g>
+   <g id="text_95">
+    <g id="patch_27">
+     <path d="M 315.758268 200.140869 
+L 331.958268 200.140869 
+L 331.958268 191.040234 
+L 315.758268 191.040234 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="323.858268" y="197.962499" transform="rotate(-0 323.858268 197.962499)">定义</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="421.228346" y="220.492099" transform="rotate(-0 421.228346 220.492099)">0..1</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #1a1a1a" x="421.228346" y="203.484225" transform="rotate(-0 421.228346 203.484225)">0..n</text>
+   </g>
+   <g id="text_98">
+    <g id="patch_28">
+     <path d="M 399.173622 214.030632 
+L 422.873622 214.030632 
+L 422.873622 204.929998 
+L 399.173622 204.929998 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Hiragino Sans GB', 'PingFang SC', 'Heiti SC', 'Arial Unicode MS'; text-anchor: middle; fill: #5f5f5f" x="411.023622" y="211.852263" transform="rotate(-0 411.023622 211.852263)">缓存为</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2305dcbdd1">
+   <rect x="0" y="0" width="481.889764" height="308.976378"/>
+  </clipPath>
+ </defs>
+</svg>

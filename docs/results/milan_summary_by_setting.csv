@@ -1,0 +1,5 @@
+,GVI,GVI,GVI,SVF,SVF,SVF,enclosure,enclosure,enclosure,vlm_restorative_average,vlm_restorative_average,vlm_restorative_average
+,mean,std,count,mean,std,count,mean,std,count,mean,std,count
+setting,,,,,,,,,,,,
+park edge,0.165,0.131,13,0.29,0.095,13,0.243,0.161,13,0.51,0.064,13
+street,0.021,0.046,46,0.21,0.093,46,0.493,0.099,46,0.401,0.053,46

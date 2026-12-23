@@ -1,2 +1,0 @@
-case,value_column,n,k,permutations,local_p,multiple_testing,global_moran_i,global_moran_p,n_candidate_low_clusters,p_threshold,n_low_low_unadjusted
-urban_perception_sixdim,vlm_beautiful,465,8,999,two-sided permutation pseudo-p,Benjamini-Hochberg FDR,0.1815186343009932,0.001,0,0.05,26

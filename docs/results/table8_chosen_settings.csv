@@ -1,0 +1,241 @@
+feature_set,model,seed,held_out_block,ridge__alpha,max_features,min_samples_leaf,prior_k
+CV (3),ridge,-1,0,100.0,,,
+CV (3),ridge,-1,1,100.0,,,
+CV (3),ridge,-1,2,100.0,,,
+CV (3),ridge,-1,3,100.0,,,
+CV (3),ridge,-1,4,31.622776601683793,,,
+CV (3),forest,42,0,,0.5,15.0,
+CV (3),forest,42,1,,0.5,15.0,
+CV (3),forest,42,2,,0.5,15.0,
+CV (3),forest,42,3,,0.5,15.0,
+CV (3),forest,42,4,,0.5,15.0,
+CV (3),forest,0,0,,0.5,15.0,
+CV (3),forest,0,1,,0.5,15.0,
+CV (3),forest,0,2,,0.5,15.0,
+CV (3),forest,0,3,,0.5,15.0,
+CV (3),forest,0,4,,0.5,15.0,
+CV (3),forest,1,0,,0.5,15.0,
+CV (3),forest,1,1,,0.5,15.0,
+CV (3),forest,1,2,,0.5,15.0,
+CV (3),forest,1,3,,0.5,15.0,
+CV (3),forest,1,4,,0.5,15.0,
+CV (3),forest,2,0,,0.5,15.0,
+CV (3),forest,2,1,,0.5,15.0,
+CV (3),forest,2,2,,0.5,15.0,
+CV (3),forest,2,3,,0.5,15.0,
+CV (3),forest,2,4,,0.5,15.0,
+CV (3),forest,3,0,,0.5,15.0,
+CV (3),forest,3,1,,0.5,15.0,
+CV (3),forest,3,2,,0.5,15.0,
+CV (3),forest,3,3,,0.5,15.0,
+CV (3),forest,3,4,,0.5,15.0,
+VLM (4),ridge,-1,0,10.0,,,
+VLM (4),ridge,-1,1,3.1622776601683795,,,
+VLM (4),ridge,-1,2,10.0,,,
+VLM (4),ridge,-1,3,10.0,,,
+VLM (4),ridge,-1,4,10.0,,,
+VLM (4),forest,42,0,,0.5,15.0,
+VLM (4),forest,42,1,,0.5,15.0,
+VLM (4),forest,42,2,,1.0,15.0,
+VLM (4),forest,42,3,,0.5,15.0,
+VLM (4),forest,42,4,,1.0,15.0,
+VLM (4),forest,0,0,,1.0,15.0,
+VLM (4),forest,0,1,,0.5,15.0,
+VLM (4),forest,0,2,,0.5,15.0,
+VLM (4),forest,0,3,,0.5,15.0,
+VLM (4),forest,0,4,,1.0,15.0,
+VLM (4),forest,1,0,,0.5,15.0,
+VLM (4),forest,1,1,,0.5,15.0,
+VLM (4),forest,1,2,,0.5,15.0,
+VLM (4),forest,1,3,,0.5,15.0,
+VLM (4),forest,1,4,,1.0,15.0,
+VLM (4),forest,2,0,,0.5,15.0,
+VLM (4),forest,2,1,,1.0,15.0,
+VLM (4),forest,2,2,,0.5,15.0,
+VLM (4),forest,2,3,,0.5,15.0,
+VLM (4),forest,2,4,,1.0,15.0,
+VLM (4),forest,3,0,,0.5,15.0,
+VLM (4),forest,3,1,,0.5,15.0,
+VLM (4),forest,3,2,,1.0,15.0,
+VLM (4),forest,3,3,,0.5,15.0,
+VLM (4),forest,3,4,,1.0,15.0,
+CV + VLM (7),ridge,-1,0,31.622776601683793,,,
+CV + VLM (7),ridge,-1,1,31.622776601683793,,,
+CV + VLM (7),ridge,-1,2,31.622776601683793,,,
+CV + VLM (7),ridge,-1,3,31.622776601683793,,,
+CV + VLM (7),ridge,-1,4,10.0,,,
+CV + VLM (7),forest,42,0,,0.5,15.0,
+CV + VLM (7),forest,42,1,,0.5,15.0,
+CV + VLM (7),forest,42,2,,1.0,15.0,
+CV + VLM (7),forest,42,3,,1.0,15.0,
+CV + VLM (7),forest,42,4,,0.5,15.0,
+CV + VLM (7),forest,0,0,,0.5,15.0,
+CV + VLM (7),forest,0,1,,1.0,15.0,
+CV + VLM (7),forest,0,2,,1.0,15.0,
+CV + VLM (7),forest,0,3,,1.0,15.0,
+CV + VLM (7),forest,0,4,,0.5,15.0,
+CV + VLM (7),forest,1,0,,0.5,15.0,
+CV + VLM (7),forest,1,1,,0.5,15.0,
+CV + VLM (7),forest,1,2,,1.0,15.0,
+CV + VLM (7),forest,1,3,,1.0,15.0,
+CV + VLM (7),forest,1,4,,0.5,15.0,
+CV + VLM (7),forest,2,0,,0.5,15.0,
+CV + VLM (7),forest,2,1,,0.5,15.0,
+CV + VLM (7),forest,2,2,,1.0,15.0,
+CV + VLM (7),forest,2,3,,0.5,15.0,
+CV + VLM (7),forest,2,4,,0.5,15.0,
+CV + VLM (7),forest,3,0,,0.5,15.0,
+CV + VLM (7),forest,3,1,,0.5,15.0,
+CV + VLM (7),forest,3,2,,1.0,15.0,
+CV + VLM (7),forest,3,3,,1.0,15.0,
+CV + VLM (7),forest,3,4,,0.5,15.0,
+Prior (1),ridge,-1,0,0.001,,,10.0
+Prior (1),ridge,-1,1,10.0,,,20.0
+Prior (1),ridge,-1,2,0.001,,,10.0
+Prior (1),ridge,-1,3,0.001,,,10.0
+Prior (1),ridge,-1,4,0.001,,,10.0
+Prior (1),forest,42,0,,0.5,15.0,10.0
+Prior (1),forest,42,1,,1.0,15.0,20.0
+Prior (1),forest,42,2,,1.0,15.0,10.0
+Prior (1),forest,42,3,,1.0,15.0,10.0
+Prior (1),forest,42,4,,0.5,15.0,10.0
+Prior (1),forest,0,0,,1.0,15.0,10.0
+Prior (1),forest,0,1,,1.0,15.0,20.0
+Prior (1),forest,0,2,,1.0,15.0,10.0
+Prior (1),forest,0,3,,1.0,15.0,10.0
+Prior (1),forest,0,4,,1.0,15.0,10.0
+Prior (1),forest,1,0,,1.0,15.0,10.0
+Prior (1),forest,1,1,,1.0,15.0,20.0
+Prior (1),forest,1,2,,1.0,15.0,10.0
+Prior (1),forest,1,3,,1.0,15.0,10.0
+Prior (1),forest,1,4,,1.0,15.0,10.0
+Prior (1),forest,2,0,,1.0,15.0,10.0
+Prior (1),forest,2,1,,1.0,15.0,20.0
+Prior (1),forest,2,2,,0.5,15.0,10.0
+Prior (1),forest,2,3,,1.0,15.0,10.0
+Prior (1),forest,2,4,,0.5,15.0,10.0
+Prior (1),forest,3,0,,1.0,15.0,10.0
+Prior (1),forest,3,1,,0.5,15.0,20.0
+Prior (1),forest,3,2,,1.0,15.0,10.0
+Prior (1),forest,3,3,,1.0,15.0,10.0
+Prior (1),forest,3,4,,1.0,15.0,10.0
+VLM + prior (5),ridge,-1,0,31.622776601683793,,,10.0
+VLM + prior (5),ridge,-1,1,31.622776601683793,,,20.0
+VLM + prior (5),ridge,-1,2,10.0,,,10.0
+VLM + prior (5),ridge,-1,3,10.0,,,10.0
+VLM + prior (5),ridge,-1,4,10.0,,,10.0
+VLM + prior (5),forest,42,0,,0.5,15.0,10.0
+VLM + prior (5),forest,42,1,,1.0,15.0,20.0
+VLM + prior (5),forest,42,2,,0.5,15.0,10.0
+VLM + prior (5),forest,42,3,,0.5,15.0,10.0
+VLM + prior (5),forest,42,4,,0.5,15.0,10.0
+VLM + prior (5),forest,0,0,,0.5,15.0,10.0
+VLM + prior (5),forest,0,1,,1.0,15.0,20.0
+VLM + prior (5),forest,0,2,,0.5,15.0,10.0
+VLM + prior (5),forest,0,3,,0.5,15.0,10.0
+VLM + prior (5),forest,0,4,,0.5,15.0,10.0
+VLM + prior (5),forest,1,0,,0.5,15.0,10.0
+VLM + prior (5),forest,1,1,,1.0,15.0,20.0
+VLM + prior (5),forest,1,2,,0.5,15.0,10.0
+VLM + prior (5),forest,1,3,,0.5,15.0,10.0
+VLM + prior (5),forest,1,4,,0.5,15.0,10.0
+VLM + prior (5),forest,2,0,,0.5,15.0,10.0
+VLM + prior (5),forest,2,1,,1.0,15.0,20.0
+VLM + prior (5),forest,2,2,,0.5,15.0,10.0
+VLM + prior (5),forest,2,3,,0.5,15.0,10.0
+VLM + prior (5),forest,2,4,,0.5,15.0,10.0
+VLM + prior (5),forest,3,0,,0.5,15.0,10.0
+VLM + prior (5),forest,3,1,,1.0,15.0,20.0
+VLM + prior (5),forest,3,2,,0.5,15.0,10.0
+VLM + prior (5),forest,3,3,,0.5,15.0,10.0
+VLM + prior (5),forest,3,4,,0.5,15.0,10.0
+Text (4),ridge,-1,0,1.0,,,
+Text (4),ridge,-1,1,3.1622776601683795,,,
+Text (4),ridge,-1,2,1.0,,,
+Text (4),ridge,-1,3,1.0,,,
+Text (4),ridge,-1,4,1.0,,,
+Text (4),forest,42,0,,0.5,5.0,
+Text (4),forest,42,1,,0.5,5.0,
+Text (4),forest,42,2,,0.5,15.0,
+Text (4),forest,42,3,,1.0,15.0,
+Text (4),forest,42,4,,0.5,5.0,
+Text (4),forest,0,0,,0.5,5.0,
+Text (4),forest,0,1,,0.5,5.0,
+Text (4),forest,0,2,,0.5,15.0,
+Text (4),forest,0,3,,1.0,15.0,
+Text (4),forest,0,4,,0.5,15.0,
+Text (4),forest,1,0,,0.5,15.0,
+Text (4),forest,1,1,,0.5,5.0,
+Text (4),forest,1,2,,0.5,15.0,
+Text (4),forest,1,3,,1.0,15.0,
+Text (4),forest,1,4,,0.5,15.0,
+Text (4),forest,2,0,,0.5,15.0,
+Text (4),forest,2,1,,0.5,5.0,
+Text (4),forest,2,2,,0.5,15.0,
+Text (4),forest,2,3,,1.0,15.0,
+Text (4),forest,2,4,,0.5,5.0,
+Text (4),forest,3,0,,0.5,5.0,
+Text (4),forest,3,1,,0.5,5.0,
+Text (4),forest,3,2,,0.5,15.0,
+Text (4),forest,3,3,,1.0,15.0,
+Text (4),forest,3,4,,0.5,15.0,
+"Text, prior in prompt (4)",ridge,-1,0,10.0,,,
+"Text, prior in prompt (4)",ridge,-1,1,10.0,,,
+"Text, prior in prompt (4)",ridge,-1,2,10.0,,,
+"Text, prior in prompt (4)",ridge,-1,3,31.622776601683793,,,
+"Text, prior in prompt (4)",ridge,-1,4,10.0,,,
+"Text, prior in prompt (4)",forest,42,0,,1.0,5.0,
+"Text, prior in prompt (4)",forest,42,1,,0.5,15.0,
+"Text, prior in prompt (4)",forest,42,2,,1.0,15.0,
+"Text, prior in prompt (4)",forest,42,3,,0.5,15.0,
+"Text, prior in prompt (4)",forest,42,4,,0.5,5.0,
+"Text, prior in prompt (4)",forest,0,0,,1.0,5.0,
+"Text, prior in prompt (4)",forest,0,1,,0.5,15.0,
+"Text, prior in prompt (4)",forest,0,2,,1.0,15.0,
+"Text, prior in prompt (4)",forest,0,3,,0.5,15.0,
+"Text, prior in prompt (4)",forest,0,4,,0.5,5.0,
+"Text, prior in prompt (4)",forest,1,0,,1.0,5.0,
+"Text, prior in prompt (4)",forest,1,1,,0.5,15.0,
+"Text, prior in prompt (4)",forest,1,2,,1.0,15.0,
+"Text, prior in prompt (4)",forest,1,3,,0.5,15.0,
+"Text, prior in prompt (4)",forest,1,4,,0.5,5.0,
+"Text, prior in prompt (4)",forest,2,0,,1.0,5.0,
+"Text, prior in prompt (4)",forest,2,1,,0.5,15.0,
+"Text, prior in prompt (4)",forest,2,2,,1.0,15.0,
+"Text, prior in prompt (4)",forest,2,3,,0.5,15.0,
+"Text, prior in prompt (4)",forest,2,4,,0.5,5.0,
+"Text, prior in prompt (4)",forest,3,0,,1.0,5.0,
+"Text, prior in prompt (4)",forest,3,1,,0.5,15.0,
+"Text, prior in prompt (4)",forest,3,2,,1.0,15.0,
+"Text, prior in prompt (4)",forest,3,3,,0.5,15.0,
+"Text, prior in prompt (4)",forest,3,4,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",ridge,-1,0,31.622776601683793,,,
+"Text, prior in prompt + VLM (8)",ridge,-1,1,31.622776601683793,,,
+"Text, prior in prompt + VLM (8)",ridge,-1,2,31.622776601683793,,,
+"Text, prior in prompt + VLM (8)",ridge,-1,3,31.622776601683793,,,
+"Text, prior in prompt + VLM (8)",ridge,-1,4,31.622776601683793,,,
+"Text, prior in prompt + VLM (8)",forest,42,0,,1.0,5.0,
+"Text, prior in prompt + VLM (8)",forest,42,1,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,42,2,,1.0,15.0,
+"Text, prior in prompt + VLM (8)",forest,42,3,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,42,4,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,0,0,,1.0,5.0,
+"Text, prior in prompt + VLM (8)",forest,0,1,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,0,2,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,0,3,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,0,4,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,1,0,,0.5,1.0,
+"Text, prior in prompt + VLM (8)",forest,1,1,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,1,2,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,1,3,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,1,4,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,2,0,,1.0,5.0,
+"Text, prior in prompt + VLM (8)",forest,2,1,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,2,2,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,2,3,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,2,4,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,3,0,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,3,1,,0.5,15.0,
+"Text, prior in prompt + VLM (8)",forest,3,2,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,3,3,,0.5,5.0,
+"Text, prior in prompt + VLM (8)",forest,3,4,,0.5,5.0,

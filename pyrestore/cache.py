@@ -1,12 +1,8 @@
-"""Content-addressed SQLite cache of VLM responses.
+"""SQLite cache of VLM replies.
 
-One row per (image content, task, model, prompt). The response is stored as JSON so any task's
-output shape fits the same table; the cache must never encode the semantics of one particular
-task. Keeping one JSON column instead of one column per task field is what keeps the cache
-task-agnostic.
-
-Content addressing (hashing the image file itself) prevents two different files that happen to
-share an id from returning each other's cached response.
+One row per (image content, task, model, request settings). The reply is stored as JSON, so any
+task's fields fit the same table. The key is a hash of the image bytes: a file that changes never
+gets the cached reply of the old file.
 """
 from __future__ import annotations
 
@@ -77,12 +73,9 @@ class Cache:
 def scene_cache_key(
     image_paths: list[str], *, content_addressed: bool = True, label: str | None = None
 ) -> str:
-    """Return a stable cache key covering the content of EVERY image in a SceneSet.
+    """Return a cache key built from the bytes of every image passed in.
 
-    For a paired task, hashing only the baseline would let a different follow-up image reuse
-    the baseline's cached judgement (cache poisoning: two pairs sharing a before image would
-    collide). The key is a digest of per-file digests, so a change to *any* image — baseline or
-    follow-up — changes the key.
+    The key is a digest of the per-file digests, so a change to any image changes the key.
     """
     paths = [str(p) for p in image_paths]
     if not paths:
@@ -98,10 +91,3 @@ def scene_cache_key(
                 digest.update(chunk)
         combined.update(digest.digest())
     return f"{label}:{combined.hexdigest()[:16]}"
-
-
-def image_cache_key(
-    image_id: str, image_path: str, *, content_addressed: bool = True
-) -> str:
-    """Single-image cache key (thin wrapper over :func:`scene_cache_key`)."""
-    return scene_cache_key([image_path], content_addressed=content_addressed, label=image_id)

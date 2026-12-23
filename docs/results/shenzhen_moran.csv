@@ -1,0 +1,3 @@
+variable,label,n,k_neighbours,permutations,global_moran_i,pseudo_p,mean,sd
+vlm_restorative_average,"VLM score, mean of the four dimensions",465,8,999,0.0979,0.001,0.4247,0.0938
+Average,"Human rating, mean of the four dimensions",465,8,999,0.1143,0.001,0.4468,0.1291

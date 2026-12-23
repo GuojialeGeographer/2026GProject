@@ -1,22 +1,25 @@
-"""Image-manifest contract: the spatial-identity layer every task shares.
+"""Image manifest: one row per street-view image.
 
-A manifest is one row per **capture** — one image observation at a site, time and direction.
-Required columns are ``site_id, capture_id, image_path, lon, lat``; optional provenance columns
-are ``captured_at, heading, camera, source, licence``. ``site_id`` owns spatial identity; file
-names do not. Four-column manifests (``image, image_path, lon, lat``) are adapted
-automatically, with ``image`` used as both site and capture identity, so simple image lists
-load without preprocessing.
+Required columns are ``site_id, capture_id, image_path, lon, lat``; optional columns are
+``captured_at, heading, camera, source, licence``. A four-column file (``image, image_path, lon,
+lat``) is also accepted, with ``image`` used as both site and capture id.
 
-Optional columns are never inferred from pixels or file names: when absent they are added empty
-and stay empty. In particular ``captured_at`` must be supplied by the data provider when a task
-needs time information (see ``pyrestore.pairs``).
+Optional columns are never guessed from pixels or file names: when absent they are added empty
+and stay empty.
+
+The last part holds the rules for choosing the photos that enter a manifest: blurred photos and photos
+taken close together are left out. The photos of the Milan case were chosen with these rules
+(scripts/milan_02_select_download.py), and the upload page proposes the same check for the photos of
+a user (upload_app.py).
 """
 from __future__ import annotations
 
 import glob
 import os
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 import pandas as pd
 
 REQUIRED_COLUMNS = ["site_id", "capture_id", "image_path", "lon", "lat"]
@@ -111,8 +114,8 @@ def load_manifest(
 def parse_lonlat(image_id: str) -> tuple[float, float]:
     """Parse ``(lon, lat)`` from an id like ``201601_114.0055_22.6300.png``.
 
-    Case-study convenience for the Shenzhen/Wuxi naming convention; manifests for new study
-    areas should carry explicit coordinates instead of relying on this helper.
+    Used for the Shenzhen file names; a manifest for another city should carry its coordinates
+    in the ``lon`` and ``lat`` columns.
     """
     stem = os.path.basename(image_id)
     for ext in (".png", ".jpg", ".jpeg"):
@@ -190,3 +193,45 @@ def resolve_image_path(
     except ValueError:
         return None
     return coord_index.get((round(lon, precision), round(lat, precision)))
+
+
+# ------------------------------------------------------------------ choosing photos
+BLUR_FRACTION_OF_MEDIAN = 0.25
+SPACING_M = 50.0
+
+
+def sharpness(path: Any) -> float:
+    """Variance of the Laplacian of the grey picture at 640 px width. Needs OpenCV (the ``cv`` extra)."""
+    import cv2
+
+    grey = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    grey = cv2.resize(grey, (640, int(grey.shape[0] * 640 / grey.shape[1])), interpolation=cv2.INTER_AREA)
+    return float(cv2.Laplacian(grey, cv2.CV_64F).var())
+
+
+def blur_threshold(values: Any, fraction: float = BLUR_FRACTION_OF_MEDIAN) -> float:
+    """A photo counts as blurred when its sharpness is below this value: a share of the median of its group."""
+    return fraction * float(np.median(np.asarray(values, dtype=float)))
+
+
+def utm_xy(lon: Any, lat: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Positions in metres: WGS 84 coordinates projected to the UTM zone of their mean longitude."""
+    from pyproj import Transformer
+
+    lon, lat = np.asarray(lon, dtype=float), np.asarray(lat, dtype=float)
+    zone = int((lon.mean() + 180.0) // 6.0) + 1
+    x, y = Transformer.from_crs(4326, (32600 if lat.mean() >= 0 else 32700) + zone, always_xy=True).transform(lon, lat)
+    return np.asarray(x), np.asarray(y)
+
+
+def spaced(x: Any, y: Any, spacing_m: float = SPACING_M) -> np.ndarray:
+    """Take the photos in the given order and keep one only if it is at least ``spacing_m`` from every photo
+    already kept. ``x`` and ``y`` are in metres. Returns True for the photos that are kept."""
+    kept: list[tuple[float, float]] = []
+    keep = []
+    for px, py in zip(np.asarray(x, dtype=float), np.asarray(y, dtype=float), strict=True):
+        far = all((px - kx) ** 2 + (py - ky) ** 2 >= spacing_m**2 for kx, ky in kept)
+        keep.append(far)
+        if far:
+            kept.append((px, py))
+    return np.array(keep, dtype=bool)

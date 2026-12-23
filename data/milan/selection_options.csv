@@ -1,0 +1,19 @@
+season_group,radius_m,photos_available,after_50m_thinning,park_edge,street
+2016-06 (sequence 7461),400,108,22,10,12
+2016-06 (sequence 7461),600,184,39,13,26
+2016-06 (sequence 7461),800,271,61,15,46
+2018-10 (sequence 1302669),400,129,15,7,8
+2018-10 (sequence 1302669),600,179,22,7,15
+2018-10 (sequence 1302669),800,249,30,7,23
+2019-01 (sequences 1353725 + 1324269),400,98,23,0,23
+2019-01 (sequences 1353725 + 1324269),600,169,38,0,38
+2019-01 (sequences 1353725 + 1324269),800,246,55,0,55
+"2017-02 (sequence 51043, images unavailable)",400,51,14,6,8
+"2017-02 (sequence 51043, images unavailable)",600,72,20,6,14
+"2017-02 (sequence 51043, images unavailable)",800,106,28,6,22
+leaf-on months 2016-06 + 2018-10,400,237,22,10,12
+leaf-on months 2016-06 + 2018-10,600,363,39,13,26
+leaf-on months 2016-06 + 2018-10,800,520,62,15,47
+all four usable sequences,400,335,39,10,29
+all four usable sequences,600,532,67,13,54
+all four usable sequences,800,766,104,15,89
